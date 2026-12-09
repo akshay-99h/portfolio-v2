@@ -296,7 +296,7 @@ export const CASE_STUDIES = [
     slug: "api-contract-desk",
     name: "API Contract Desk",
     screenshot: {
-      src: "/work-previews/api-contract-desk.png",
+      src: "/work-previews/api-contract-desk-v2.jpg",
       alt: "A sample OpenAPI comparison in API Contract Desk",
     },
     summary:
@@ -490,7 +490,7 @@ export const CASE_STUDIES = [
     slug: "comqui",
     name: "Comqui",
     screenshot: {
-      src: "/work-previews/comqui-stock-desk.jpg",
+      src: "/work-previews/comqui-stock-desk-v2.jpg",
       alt: "The Comqui sample desk showing stock, a basket and reservation history",
     },
     summary:

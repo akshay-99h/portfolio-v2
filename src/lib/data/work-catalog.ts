@@ -158,19 +158,19 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "comqui",
-    image: "comqui-stock-desk.jpg",
-    imageSize: [1091, 854],
+    image: "comqui-stock-desk-v2.jpg",
+    imageSize: [1280, 720],
     name: "Comqui",
     description:
       "Check stock, reserve a sample basket atomically, and retry the same request without making a second reservation.",
-    alt: "Comqui’s local stock desk showing available products, a sample basket, and a prior reservation",
+    alt: "Comqui’s local stock desk showing available products and a filled sample basket",
     stack: "Node.js · SQLite",
     caseStudy: "comqui",
   },
   {
     slug: "api-contract-desk",
-    image: "api-contract-desk.png",
-    imageSize: [1265, 712],
+    image: "api-contract-desk-v2.jpg",
+    imageSize: [1280, 720],
     name: "API Contract Desk",
     description:
       "Compare two OpenAPI JSON documents and see which changes need client review.",
