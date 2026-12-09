@@ -4,15 +4,17 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { ProjectsSection } from "@/components/sections/projects";
 
+import styles from "@/components/sections/studio-pages.module.css";
+
 const DESCRIPTION =
-  "The full Akxost work index — mobile products, public platforms, operational web systems, and browser games, each drawn from its real entry page.";
+  "Software projects by Akshay Prabhat Mishra. Screenshots, technical notes, and links to the work.";
 
 export const metadata: Metadata = {
   title: "Work",
   description: DESCRIPTION,
   alternates: { canonical: "/projects" },
   openGraph: {
-    title: "Work index — Akxost",
+    title: "Work | Akxost",
     description: DESCRIPTION,
     url: "/projects",
   },
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="relative min-h-screen text-foreground">
+    <div className={styles.page}>
       <Header />
       <ProjectsSection />
       <Footer />
