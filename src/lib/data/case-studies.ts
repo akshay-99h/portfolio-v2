@@ -98,7 +98,7 @@ export const CASE_STUDIES = [
     slug: "cohortlab",
     name: "CohortLab",
     screenshot: {
-      src: "/work-previews/cohortlab-report.png",
+      src: "/work-previews/cohortlab-report-v2.jpg",
       alt: "CohortLab's sample retention report with the cohort grid and period controls",
     },
     summary:
@@ -147,7 +147,7 @@ export const CASE_STUDIES = [
     slug: "diffguard",
     name: "DiffGuard",
     screenshot: {
-      src: "/work-previews/diffguard.png",
+      src: "/work-previews/diffguard-current.jpg",
       alt: "DiffGuard reviewing a sample set of changes in risk order",
     },
     summary:
@@ -442,8 +442,8 @@ export const CASE_STUDIES = [
     slug: "big-buck-real-estates",
     name: "Big Buck",
     screenshot: {
-      src: "/work-previews/big-buck-followups.png",
-      alt: "Big Buck showing five example enquiries and the selected follow-up",
+      src: "/work-previews/big-buck-desk-v2.jpg",
+      alt: "Big Buck’s broker inbox showing the enquiry queue and editable next steps",
     },
     summary:
       "Give brokers a focused follow-up queue and a mobile companion for logging activity.",

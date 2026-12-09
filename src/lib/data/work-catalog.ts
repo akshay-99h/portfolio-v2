@@ -1,5 +1,86 @@
 export const WORK_PREVIEWS = [
   {
+    slug: "open-circuit",
+    image: "open-circuit.jpg",
+    imageSize: [1096, 675],
+    name: "Open Circuit",
+    description:
+      "An event portal for hackathon organizers, from applications and team formation to judging and prize announcements.",
+    alt: "Open Circuit hackathon site with its registration button, January schedule, and countdown",
+    stack: "Next.js · React · TypeScript",
+    demo: "/demos/hackathon",
+  },
+  {
+    slug: "employee-attendance",
+    image: "employee-attendance.jpg",
+    imageSize: [1280, 720],
+    name: "EmployeeGenAI Attendance",
+    description:
+      "An operations dashboard for attendance linked to face profiles. The sample uses simulated checks and fictional employees.",
+    alt: "EmployeeGenAI’s synthetic attendance register and sample check-in terminal",
+    stack: "Next.js · TypeScript · MongoDB",
+  },
+  {
+    slug: "god-of-photon",
+    image: "god-of-photon.jpg",
+    imageSize: [1280, 720],
+    name: "God of Photon",
+    description:
+      "A developer console for inspecting the local orchestration scaffold's execution stages, memory layers, and registered tools.",
+    alt: "The Photon runtime inspector showing agent roles and the active reflection stage",
+    stack: "TypeScript · Node.js",
+  },
+  {
+    slug: "carpool",
+    image: "carpool-pg2.jpg",
+    imageSize: [1280, 720],
+    name: "Carpool PG2",
+    description:
+      "Browse rides and request a seat in a residential carpool service.",
+    alt: "Carpool PG2 showing sample rides and a pending seat request",
+    stack: "Next.js · Prisma · PWA",
+  },
+  {
+    slug: "link-awesome",
+    image: "link-awesome.jpg",
+    imageSize: [1280, 720],
+    name: "Link Awesome",
+    description:
+      "Build a personal profile page, arrange links, and preview its theme live.",
+    alt: "Link Awesome’s profile editor and link preview",
+    stack: "Next.js · React · TypeScript",
+  },
+  {
+    slug: "raksha-ai",
+    image: "raksha-ai.jpg",
+    imageSize: [1280, 720],
+    name: "RakshaAI (Open Router)",
+    description:
+      "Break a government-service question into a checklist with a guided sample workflow.",
+    alt: "RakshaAI’s guided service walkthrough using a fictional case",
+    stack: "React · FastAPI",
+  },
+  {
+    slug: "vastutva",
+    image: "vastutva.jpg",
+    imageSize: [1280, 720],
+    name: "Vastutva",
+    description:
+      "Explore a floor plan with a directional compass and overlay for 8, 16, or 32 zones.",
+    alt: "Vastutva’s sample floor plan and compass controls",
+    stack: "React Native · Expo",
+  },
+  {
+    slug: "budget-2025",
+    image: "budget-2025.jpg",
+    imageSize: [1280, 720],
+    name: "Budget 2025",
+    description:
+      "Track spending, category budgets, and loans in a personal finance workspace.",
+    alt: "Budget 2025’s public introduction to its budgeting and loan tools",
+    stack: "Next.js · MongoDB · Auth.js",
+  },
+  {
     slug: "roamline",
     image: "roamline-studio-2026.jpg",
     imageSize: [1106, 865],
@@ -12,8 +93,8 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "diffguard",
-    image: "diffguard.png",
-    imageSize: [1265, 712],
+    image: "diffguard-current.jpg",
+    imageSize: [1280, 720],
     name: "DiffGuard",
     description:
       "Ranks changed files by review risk and explains what drove each score.",
@@ -23,8 +104,8 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "cohortlab",
-    image: "cohortlab-report.png",
-    imageSize: [1265, 712],
+    image: "cohortlab-report-v2.jpg",
+    imageSize: [1280, 720],
     caseStudy: "cohortlab",
     name: "CohortLab",
     description:
@@ -45,7 +126,7 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "big-buck-real-estates",
-    image: "big-buck-property-search.jpg",
+    image: "big-buck-property-search-v2.jpg",
     imageSize: [1280, 720],
     caseStudy: "big-buck-real-estates",
     name: "Big Buck",
@@ -151,12 +232,12 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "chrono-explorers",
-    image: "chrono-explorers-landmarks.jpg",
+    image: "chrono-explorers-island-v2.jpg",
     imageSize: [1280, 720],
     name: "Chrono Explorers",
     description:
-      "Math puzzles with difficulty and progress shared across web and mobile.",
-    alt: "Chrono Explorers showing the Number Bridge, Shape Works, and Word Archive on Math Planet",
+      "An explorable learning world with spatial, word, number, pattern, and memory games across web and mobile.",
+    alt: "Chrono Explorers’ walkable Math Planet island in whole-island view",
     stack: "React · Three.js · Expo",
   },
   {
@@ -211,19 +292,19 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "verve",
-    image: "verve-prompts.jpg",
-    imageSize: [1091, 854],
+    image: "verve-current.jpg",
+    imageSize: [1280, 720],
     name: "Verve",
     description:
       "A conversation prompt library with saved collections on web and mobile.",
-    alt: "Verve’s sample prompt library with its filters and conversation controls",
+    alt: "Verve’s landing page with a prompt to try",
     stack: "Next.js · Expo · PostgreSQL",
     href: "https://verve.akxost.com",
   },
   {
     slug: "voxa",
-    image: "voxa-captions.jpg",
-    imageSize: [1091, 854],
+    image: "voxa-current.jpg",
+    imageSize: [1280, 720],
     name: "Voxa",
     description: "A searchable library of profile prompts and captions.",
     alt: "Voxa’s sample caption library with search, filters, and prompt cards",
@@ -232,8 +313,8 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "relume",
-    image: "relume-spark.jpg",
-    imageSize: [1106, 865],
+    image: "relume-current.jpg",
+    imageSize: [1280, 720],
     name: "Relume",
     description: "A library of conversation prompts for couples.",
     alt: "Relume’s Spark screen showing a sample prompt and topic filters",
@@ -242,12 +323,93 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "flair",
-    image: "flair-friends.jpg",
-    imageSize: [1094, 856],
+    image: "flair-current.jpg",
+    imageSize: [1280, 720],
     name: "Flair",
     description: "A web and mobile prompt library for starting conversations.",
     alt: "Flair’s Friends screen showing searchable conversation starters",
     stack: "Next.js · Expo",
     href: "https://flair.akxost.com",
+  },
+  {
+    slug: "avalanche-defense",
+    image: "avalanche-defense.jpg",
+    imageSize: [1280, 720],
+    name: "Avalanche Defense",
+    description:
+      "Place towers, manage upgrades, and hold five lanes through rising waves.",
+    alt: "Avalanche Defense showing the wave board and tower deployment controls",
+    stack: "Next.js · Strategy simulation",
+  },
+  {
+    slug: "blizzard-market",
+    image: "blizzard-market.jpg",
+    imageSize: [1280, 720],
+    name: "Blizzard Market",
+    description:
+      "Trade fictional commodities and manage exposure to a changing market.",
+    alt: "Blizzard Market’s simulated commodity prices and trading console",
+    stack: "Next.js · Market simulation",
+  },
+  {
+    slug: "frost-runner",
+    image: "frost-runner.jpg",
+    imageSize: [1280, 720],
+    name: "Frost Runner",
+    description:
+      "Jump obstacles, collect shards, and beat your distance in an endless runner.",
+    alt: "Frost Runner’s playable track and run controls",
+    stack: "Next.js · Canvas",
+    href: "https://frost-runner.akxost.com",
+  },
+  {
+    slug: "ice-climber-clicker",
+    image: "ice-climber-clicker.jpg",
+    imageSize: [1280, 720],
+    name: "Ice Climber Clicker",
+    description:
+      "Drive a mining rig up icy slopes, extract ore, and upgrade the vehicle.",
+    alt: "Ice Climber Clicker’s climb, mining controls, and vehicle readouts",
+    stack: "Next.js · Canvas",
+  },
+  {
+    slug: "puzzle-drift",
+    image: "puzzle-drift.jpg",
+    imageSize: [1280, 720],
+    name: "Puzzle Drift",
+    description:
+      "Keep your drift clean and solve number puzzles to earn nitro during a 60-second race.",
+    alt: "Puzzle Drift’s arcade race and drift HUD",
+    stack: "Next.js · Canvas",
+  },
+  {
+    slug: "snow-heist",
+    image: "snow-heist.jpg",
+    imageSize: [1280, 720],
+    name: "Snow Heist",
+    description:
+      "Pick a route through a branching heist while balancing stealth, time, and risk.",
+    alt: "Snow Heist’s infiltration scene and decision controls",
+    stack: "Next.js · State machine",
+  },
+  {
+    slug: "squad-rescue-relay",
+    image: "squad-rescue-relay.jpg",
+    imageSize: [1280, 720],
+    name: "Squad Rescue Relay",
+    description:
+      "Guide a rescue team to safety through a spreading fire and a timed relay.",
+    alt: "Squad Rescue Relay’s top-down playfield and rescue controls",
+    stack: "Next.js · Canvas",
+  },
+  {
+    slug: "tap-to-thaw",
+    image: "tap-to-thaw.jpg",
+    imageSize: [1280, 720],
+    name: "Tap-to-Thaw",
+    description:
+      "Rotate a cube puzzle and slide each arrow block out along its clear lane.",
+    alt: "Tap-to-Thaw’s rotatable arrow-block cube and game controls",
+    stack: "Next.js · Three.js",
   },
 ] as const;

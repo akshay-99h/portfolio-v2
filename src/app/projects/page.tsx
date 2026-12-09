@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { ProjectsSection } from "@/components/sections/projects";
-
 import styles from "@/components/sections/studio-pages.module.css";
+import { hostedWorkPreviews } from "@/lib/data/hosted-work-previews";
 
 const DESCRIPTION =
-  "Software projects by Akshay Prabhat Mishra. Screenshots, technical notes, and links to the work.";
+  "Browse software by Akshay Prabhat Mishra across business tools, developer tooling, event platforms, and games. See case studies and try sample demos.";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -24,7 +24,7 @@ export default function ProjectsPage() {
   return (
     <div className={styles.page}>
       <Header />
-      <ProjectsSection />
+      <ProjectsSection hostedPreviews={hostedWorkPreviews()} />
       <Footer />
     </div>
   );

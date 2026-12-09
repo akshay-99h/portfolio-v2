@@ -7,6 +7,133 @@ import type { Project } from "@/types/project";
  */
 export const PROJECTS: Project[] = [
   {
+    slug: "open-circuit",
+    name: "Open Circuit",
+    group: "community",
+    platform: "Event platform",
+    summary:
+      "A hackathon portal for registrations, teams, submissions, judging, and event updates.",
+    details:
+      "Interactive sample event with an organizer approval queue, team formation, track selection, prize announcements, and a moderated event wall.",
+    stack: ["Next.js", "React", "TypeScript"],
+    year: "2026",
+    link: { href: "/demos/hackathon", label: "Try the sample event" },
+    preview: {
+      frame: "browser",
+      bg: "#08090b",
+      fg: "#f8fafc",
+      accent: "#cbff54",
+      muted: "#303641",
+      font: "sans",
+      headline: "A weekend to build it.",
+      brand: "Open Circuit",
+    },
+  },
+  {
+    slug: "xpresseato",
+    name: "Xpresseato Admin",
+    group: "product",
+    platform: "Food delivery admin web app",
+    summary: "The admin application for the Xpresseato food delivery platform.",
+    details:
+      "Administration software for the Xpresseato food delivery platform.",
+    stack: ["Administration", "Food delivery"],
+    year: "2026",
+    preview: {
+      frame: "browser",
+      bg: "#18202c",
+      fg: "#f8faff",
+      accent: "#ec6654",
+      muted: "#3c485a",
+      font: "sans",
+      headline: "Xpresseato Admin",
+    },
+  },
+  {
+    slug: "employee-attendance",
+    name: "EmployeeGenAI Attendance",
+    group: "product",
+    platform: "Attendance operations",
+    summary:
+      "An attendance dashboard that connects check-in and check-out records to employee face profiles.",
+    details:
+      "The attendance service models face profiles separately from time records and provides filtering and reporting for attendance administrators.",
+    stack: ["Next.js", "TypeScript", "MongoDB"],
+    year: "2025",
+    preview: {
+      frame: "browser",
+      bg: "#0c1727",
+      fg: "#e7f3ff",
+      accent: "#64d8ff",
+      muted: "#263448",
+      font: "sans",
+      headline: "Review check-ins, check-outs, and attendance exceptions.",
+    },
+  },
+  {
+    slug: "budget-2025",
+    name: "Budget 2025",
+    group: "product",
+    platform: "Personal finance web app",
+    summary:
+      "Track income, expenses, monthly category budgets, and loans in one workspace.",
+    details:
+      "Account-based budgeting with transaction reports, category limits, loan payments, and CSV export.",
+    stack: ["Next.js", "MongoDB", "Auth.js", "Recharts"],
+    year: "2025",
+    preview: {
+      frame: "browser",
+      bg: "#101828",
+      fg: "#f1f4fb",
+      accent: "#28b4dd",
+      muted: "#334155",
+      font: "sans",
+      headline: "See where your money went and plan the next month.",
+    },
+  },
+  {
+    slug: "link-awesome",
+    name: "Link Awesome",
+    group: "community",
+    platform: "Profile web app",
+    summary:
+      "A personal link page that brings a creator’s profiles and work into one place.",
+    details:
+      "A compact, mobile-first home for the links people share from a public profile.",
+    stack: ["Next.js", "React", "TypeScript"],
+    year: "2026",
+    preview: {
+      frame: "phone",
+      bg: "#251636",
+      fg: "#fff7fd",
+      accent: "#f7809a",
+      muted: "#573c6c",
+      font: "sans",
+      headline: "One page for your work, profiles, and links.",
+    },
+  },
+  {
+    slug: "god-of-photon",
+    name: "God of Photon",
+    group: "product",
+    platform: "Developer tool",
+    summary:
+      "A TypeScript agent orchestration workspace with runtime snapshots for review.",
+    details:
+      "The local scaffold tracks execution state and exposes the run snapshot for inspection.",
+    stack: ["TypeScript", "Node.js"],
+    year: "2026",
+    preview: {
+      frame: "desktop",
+      bg: "#100b18",
+      fg: "#f4e7fa",
+      accent: "#ffa26b",
+      muted: "#3a2945",
+      font: "mono",
+      headline: "Inspect an agent run from the runtime snapshot.",
+    },
+  },
+  {
     slug: "akxost-os",
     name: "Akxost OS",
     group: "product",
@@ -278,31 +405,6 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    slug: "v-day-2026",
-    name: "Valentine Week",
-    group: "lifestyle",
-    platform: "Web experience",
-    summary:
-      "A gentle, playful Valentine's ask unfolding across seven days — rose to promise to the question itself.",
-    details:
-      "Date-aware day-by-day reveals, a breathing pause animation, comfort slider, and soft confetti on yes — GSAP and canvas built to feel calm, never pushy.",
-    stack: ["Next.js", "GSAP", "Canvas", "Tailwind"],
-    year: "2026",
-    link: {
-      label: "be-my-valentine.akxost.com",
-      href: "https://be-my-valentine.akxost.com",
-    },
-    preview: {
-      frame: "browser",
-      bg: "#fff7f7",
-      fg: "#3a2b2f",
-      accent: "#d77f8f",
-      muted: "#f6e1e6",
-      font: "serif",
-      headline: "A few quiet moments, spread across a week.",
-    },
-  },
-  {
     slug: "zen-imf",
     name: "ZenIMF",
     group: "product",
@@ -392,7 +494,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "raksha-ai",
-    name: "RakshaAI",
+    name: "RakshaAI (Open Router)",
     group: "product",
     platform: "Web platform + voice",
     summary:
@@ -605,6 +707,7 @@ export const PROJECTS: Project[] = [
  * the studio: flagship product work plus live, verifiable deployments.
  */
 const FEATURED_SLUGS = [
+  "open-circuit",
   "akxost-os",
   "raksha-ai",
   "zen-imf",
