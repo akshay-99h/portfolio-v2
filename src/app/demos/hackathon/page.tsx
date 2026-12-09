@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { HackathonPortal } from "./hackathon-portal";
 
@@ -28,6 +28,11 @@ export const metadata: Metadata = {
     description: "A sample event registration and organizer portal.",
     images: ["/work-previews/open-circuit.jpg"],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#08090b",
+  colorScheme: "dark",
 };
 
 export default function HackathonPage() {
