@@ -1,12 +1,12 @@
 export const WORK_PREVIEWS = [
   {
     slug: "roamline",
-    image: "roamline-studio.jpg",
-    imageSize: [1091, 854],
+    image: "roamline-studio-2026.jpg",
+    imageSize: [1106, 865],
     name: "Roamline",
     description:
       "I built the in-browser preview and video renderer for trips made from location history.",
-    alt: "Roamline’s offline map preview with the route timeline visible",
+    alt: "Roamline’s offline 2026 sample journey with the route timeline visible",
     stack: "TypeScript · Next.js · WebGL",
     caseStudy: "roamline",
   },
@@ -45,13 +45,13 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "big-buck-real-estates",
-    image: "big-buck-followups.png",
-    imageSize: [1265, 712],
+    image: "big-buck-property-search.jpg",
+    imageSize: [1280, 720],
     caseStudy: "big-buck-real-estates",
     name: "Big Buck",
     description:
-      "A lead desk and offline companion app for real estate brokers.",
-    alt: "Big Buck showing a synthetic follow-up queue and the selected enquiry",
+      "A Bengaluru property search and shortlist with a separate lead desk for brokers.",
+    alt: "Big Buck’s property search with a sample Bengaluru apartment and filters for neighbourhood, property type, and budget",
     stack: "React · Expo · TypeScript",
   },
   {
@@ -151,12 +151,12 @@ export const WORK_PREVIEWS = [
   },
   {
     slug: "chrono-explorers",
-    image: "chrono-explorers-game.jpg",
-    imageSize: [1106, 865],
+    image: "chrono-explorers-landmarks.jpg",
+    imageSize: [1280, 720],
     name: "Chrono Explorers",
     description:
       "Math puzzles with difficulty and progress shared across web and mobile.",
-    alt: "Chrono Explorers showing the Math Planet sample world and quick-play controls",
+    alt: "Chrono Explorers showing the Number Bridge, Shape Works, and Word Archive on Math Planet",
     stack: "React · Three.js · Expo",
   },
   {

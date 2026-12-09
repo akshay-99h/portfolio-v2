@@ -49,7 +49,7 @@ export const CASE_STUDIES = [
     slug: "roamline",
     name: "Roamline",
     screenshot: {
-      src: "/work-previews/roamline-studio.jpg",
+      src: "/work-previews/roamline-studio-2026.jpg",
       alt: "Roamline Studio playing a sample trip with the editing controls visible",
     },
     summary:
