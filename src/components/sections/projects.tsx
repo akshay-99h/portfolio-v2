@@ -3,16 +3,31 @@
 import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
+import { localWorkPreview } from "@/lib/data/local-work-previews";
 import { PROJECTS } from "@/lib/data/projects";
 import { WORK_PREVIEWS } from "@/lib/data/work-catalog";
+import localPreviewStyles from "./local-preview.module.css";
 import styles from "./studio-pages.module.css";
 
 const shown = new Set<string>(WORK_PREVIEWS.map(({ slug }) => slug));
 const archive = PROJECTS.filter(({ slug }) => !shown.has(slug));
 
+// The hostname only changes when the document itself is replaced.
+const subscribeToHost = () => () => {};
+const serverIsLoopback = () => false;
+
+function isLoopback() {
+  return ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+}
+
 function ProjectsSection() {
+  const showLocalPreviews = useSyncExternalStore(
+    subscribeToHost,
+    isLoopback,
+    serverIsLoopback,
+  );
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const search = query.trim().toLowerCase();
@@ -103,23 +118,37 @@ function ProjectsSection() {
                   {project.description}
                 </p>
                 <p className={styles.projectStack}>{project.stack}</p>
-                {"caseStudy" in project ? (
-                  <Link
-                    href={`/projects/${project.caseStudy}`}
-                    className={styles.projectLink}
-                    aria-label={`Read the ${project.name} case study`}
-                  >
-                    Case study <ArrowRight aria-hidden="true" size={17} />
-                  </Link>
-                ) : "href" in project ? (
-                  <a
-                    href={project.href}
-                    className={styles.projectLink}
-                    aria-label={`Open ${project.name}`}
-                  >
-                    Open app <ArrowUpRight aria-hidden="true" size={17} />
-                  </a>
-                ) : null}
+                <div className={localPreviewStyles.actions}>
+                  {showLocalPreviews && (
+                    <a
+                      href={localWorkPreview(project.slug)}
+                      className={localPreviewStyles.preview}
+                      aria-label={`Local preview of ${project.name} (opens in a new tab)`}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      Local preview{" "}
+                      <ArrowUpRight aria-hidden="true" size={16} />
+                    </a>
+                  )}
+                  {"caseStudy" in project ? (
+                    <Link
+                      href={`/projects/${project.caseStudy}`}
+                      className={styles.projectLink}
+                      aria-label={`Read the ${project.name} case study`}
+                    >
+                      Case study <ArrowRight aria-hidden="true" size={17} />
+                    </Link>
+                  ) : "href" in project ? (
+                    <a
+                      href={project.href}
+                      className={styles.projectLink}
+                      aria-label={`Open ${project.name}`}
+                    >
+                      Open app <ArrowUpRight aria-hidden="true" size={17} />
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </article>
           ))}
