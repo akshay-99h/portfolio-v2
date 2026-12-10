@@ -2,18 +2,17 @@
 
 ## Portfolio
 
-Import this repository into Vercel with the Next.js preset. Run the lockfile install and `pnpm build` from the repository root. Attach `akxost.com` to the production project and direct `www.akxost.com` to the canonical host. Configure `RESEND_API_KEY` and `CONTACT_EMAIL` when the live contact form should send email.
+Import this repository into Vercel with the Next.js preset. Run the lockfile install and `pnpm build` from the repository root. Keep `www.akxost.com` as the canonical production host and redirect `akxost.com` to it. Configure `RESEND_API_KEY` and `CONTACT_EMAIL` when the live contact form should send email.
 
-Work uses the built-in Open Circuit demo and loopback URLs during local review. For hosted demos, set the server environment variable `WORK_DEMO_URLS` before building. Use a JSON object whose keys match Work project slugs and whose values are the HTTPS URLs of first-party sample routes.
+Work links to verified live project sites using `src/lib/data/work-live-sites.ts`. Verify the destination serves the intended project before adding it. Projects without a live site can use the built-in Open Circuit demo, a loopback demo during local review, or a hosted sample. For hosted samples, set `WORK_DEMO_URLS` before building. Use a JSON object whose keys match Work project slugs and whose values are the HTTPS URLs of first-party sample routes.
 
 ```json
 {
-  "cohortlab": "https://cohortlab.akxost.com/",
-  "carpool": "https://carpool.akxost.com/demo"
+  "cohortlab": "https://cohortlab.akxost.com/"
 }
 ```
 
-Add a URL after its sample route is confirmed live and safe for the public. The portfolio accepts HTTPS subdomains of `akxost.com`. The sample site's frame policy must include `https://akxost.com` as an allowed ancestor. For a third-party custom domain, link to the public product page from Work. Keep sample and live account routes separate.
+Add a URL after its sample route is confirmed live and safe for the public. The portfolio accepts HTTPS subdomains of `akxost.com`. The sample site's frame policy must include `https://www.akxost.com` as an allowed ancestor. For a third-party custom domain, link to the public product page from Work. Keep sample and live account routes separate.
 
 ## Hosting by project
 
@@ -27,7 +26,7 @@ Add a URL after its sample route is confirmed live and safe for the public. The 
 | API Contract Desk, Reconcile Desk | Static sites. Use each folder as the Vercel root with the Other preset. | Comparison runs entirely in the browser. Use the canonical configured in each folder or update its HTML, robots, and sitemap to the domain you attach. |
 | Roamline, Patchbay | Next.js public site and safe sample routes. | Studio and account routes need their own privacy boundaries. Keep real user routes outside the sitemap. |
 | Tool Selector, Catalog Cleaner | Next.js sites with public landing pages and authenticated workspaces. | Configure documented database, authentication, and storage variables before enabling hosted accounts. Set `SITE_URL` for the production canonical and verify tenant isolation before accepting customer data. |
-| Carpool PG2 | Vercel Next.js site with the sample at `/demo`. | Live rides require the documented Postgres, sign-in, and resident approval setup. Use the sample route for portfolio embeds. |
+| Carpool PG2 | Vercel Next.js site with the sample at `/demo`. | Live rides require the documented Postgres, sign-in, and resident approval setup. Work links to the existing hosted site. |
 | Budget 2025 | Vercel Next.js project. Public entry is `/landing`. | Set the production site URL and configure private MongoDB, Auth.js, and any mail providers you enable. The public page is the only sitemap entry. Cron requests need `CRON_SECRET`. |
 | ZenIMF | Vercel Next.js project. | Use the project’s canonical production origin and verify the locked production build before release. |
 | Link Awesome | Next.js project with browser-local editing. | Configure its production URL for indexable canonical and social metadata. |

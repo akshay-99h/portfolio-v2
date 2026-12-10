@@ -92,7 +92,6 @@ export const CASE_STUDIES = [
         },
       ],
     },
-    href: "https://roamline.akxost.com",
   },
   {
     slug: "cohortlab",
@@ -191,7 +190,6 @@ export const CASE_STUDIES = [
         },
       ],
     },
-    href: "https://diffguard.akxost.com/",
   },
   {
     slug: "tool-selector",

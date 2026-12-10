@@ -1,5 +1,6 @@
 import { PROJECTS } from "./projects";
 import { WORK_PREVIEWS } from "./work-catalog";
+import { liveWorkSite } from "./work-live-sites";
 
 const projectSlugs = new Set<string>([
   ...PROJECTS.map(({ slug }) => slug),
@@ -20,6 +21,8 @@ export function hostedWorkPreviews() {
 
   const previews: Record<string, string> = {};
   for (const [slug, value] of Object.entries(input)) {
+    // Ignore older demo configuration for projects with a live site.
+    if (liveWorkSite(slug) || slug === "xpresseato") continue;
     if (!projectSlugs.has(slug) || typeof value !== "string") {
       throw new Error(`Invalid hosted work demo for ${slug}.`);
     }

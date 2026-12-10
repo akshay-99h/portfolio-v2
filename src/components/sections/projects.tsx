@@ -13,6 +13,7 @@ import {
   type WorkCategory,
   workCategory,
 } from "@/lib/data/work-categories";
+import { liveWorkSite } from "@/lib/data/work-live-sites";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import localPreviewStyles from "./local-preview.module.css";
 import styles from "./studio-pages.module.css";
@@ -138,12 +139,34 @@ function ProjectsSection({
     );
   }
 
+  function projectAction(slug: string, name: string, builtInDemo?: string) {
+    const liveSite = liveWorkSite(slug);
+    if (liveSite) {
+      return (
+        <a
+          href={liveSite}
+          className={localPreviewStyles.preview}
+          aria-label={`Visit ${name}`}
+        >
+          Visit site <ArrowUpRight aria-hidden="true" size={16} />
+        </a>
+      );
+    }
+
+    const href = builtInDemo ?? demoUrl(slug);
+    return href ? demoButton(name, href) : null;
+  }
+
   function preview(project: WorkPreview, priority = false) {
-    const href = "demo" in project ? project.demo : demoUrl(project.slug);
-    const brokerDesk =
-      project.slug === "big-buck-real-estates" && href
-        ? new URL("/desk", href).href
+    const localBrokerApp =
+      project.slug === "big-buck-real-estates" &&
+      showLocalPreviews &&
+      !liveWorkSite(project.slug)
+        ? localWorkPreview(project.slug)
         : undefined;
+    const brokerDesk = localBrokerApp
+      ? new URL("/desk", localBrokerApp).href
+      : undefined;
     return (
       <article
         data-reveal
@@ -176,7 +199,11 @@ function ProjectsSection({
           <p className={styles.projectDescription}>{project.description}</p>
           <p className={styles.projectStack}>{project.stack}</p>
           <div className={localPreviewStyles.actions}>
-            {href && demoButton(project.name, href)}
+            {projectAction(
+              project.slug,
+              project.name,
+              "demo" in project ? project.demo : undefined,
+            )}
             {brokerDesk && (
               <button
                 type="button"
@@ -199,14 +226,6 @@ function ProjectsSection({
               >
                 Case study <ArrowRight aria-hidden="true" size={17} />
               </Link>
-            ) : "href" in project ? (
-              <a
-                href={project.href}
-                className={styles.projectLink}
-                aria-label={`Visit ${project.name}`}
-              >
-                Visit site <ArrowUpRight aria-hidden="true" size={17} />
-              </a>
             ) : null}
           </div>
         </div>
@@ -220,7 +239,7 @@ function ProjectsSection({
         <div>
           <h1 className={styles.heading}>Work</h1>
           <p className={styles.lede}>
-            Software I build for teams. Try the workflows with sample data.
+            Software I build for teams. Visit a live site or try a sample.
           </p>
         </div>
         <div className={styles.search}>
@@ -294,28 +313,15 @@ function ProjectsSection({
           )}
           {group.index.length > 0 && (
             <ul className={localPreviewStyles.index}>
-              {group.index.map((project) => {
-                const href = demoUrl(project.slug);
-                return (
-                  <li key={project.slug} id={project.slug}>
-                    <h3>{project.name}</h3>
-                    <p>{project.summary}</p>
-                    <div className={localPreviewStyles.actions}>
-                      {href && demoButton(project.name, href)}
-                      {project.link && (
-                        <a
-                          href={project.link.href}
-                          aria-label={`Visit ${project.name}`}
-                          className={styles.projectLink}
-                        >
-                          Visit site{" "}
-                          <ArrowUpRight aria-hidden="true" size={16} />
-                        </a>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
+              {group.index.map((project) => (
+                <li key={project.slug} id={project.slug}>
+                  <h3>{project.name}</h3>
+                  <p>{project.summary}</p>
+                  <div className={localPreviewStyles.actions}>
+                    {projectAction(project.slug, project.name)}
+                  </div>
+                </li>
+              ))}
             </ul>
           )}
         </section>

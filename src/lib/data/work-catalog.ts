@@ -299,7 +299,6 @@ export const WORK_PREVIEWS = [
       "A conversation prompt library with saved collections on web and mobile.",
     alt: "Verve’s landing page with a prompt to try",
     stack: "Next.js · Expo · PostgreSQL",
-    href: "https://verve.akxost.com",
   },
   {
     slug: "voxa",
@@ -309,7 +308,6 @@ export const WORK_PREVIEWS = [
     description: "A searchable library of profile prompts and captions.",
     alt: "Voxa’s sample caption library with search, filters, and prompt cards",
     stack: "Next.js · Expo",
-    href: "https://voxa.akxost.com",
   },
   {
     slug: "relume",
@@ -319,7 +317,6 @@ export const WORK_PREVIEWS = [
     description: "A library of conversation prompts for couples.",
     alt: "Relume’s Spark screen showing a sample prompt and topic filters",
     stack: "Next.js · Expo",
-    href: "https://relume.akxost.com",
   },
   {
     slug: "flair",
@@ -329,7 +326,6 @@ export const WORK_PREVIEWS = [
     description: "A web and mobile prompt library for starting conversations.",
     alt: "Flair’s Friends screen showing searchable conversation starters",
     stack: "Next.js · Expo",
-    href: "https://flair.akxost.com",
   },
   {
     slug: "avalanche-defense",
@@ -360,7 +356,6 @@ export const WORK_PREVIEWS = [
       "Jump obstacles, collect shards, and beat your distance in an endless runner.",
     alt: "Frost Runner’s playable track and run controls",
     stack: "Next.js · Canvas",
-    href: "https://frost-runner.akxost.com",
   },
   {
     slug: "ice-climber-clicker",

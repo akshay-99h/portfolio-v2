@@ -1,4 +1,4 @@
-export const SITE_URL = "https://akxost.com";
+export const SITE_URL = "https://www.akxost.com";
 
 export const SITE_NAME = "Akxost";
 

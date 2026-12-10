@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import styles from "@/components/sections/studio-pages.module.css";
 import { CASE_STUDIES } from "@/lib/data/case-studies";
+import { liveWorkSite } from "@/lib/data/work-live-sites";
 
 type CaseStudyPageProps = { params: Promise<{ slug: string }> };
 
@@ -34,6 +35,10 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const study = CASE_STUDIES.find((item) => item.slug === slug);
   if (!study) notFound();
 
+  const projectSlug =
+    study.slug === "catalog-cleaner" ? "supplier-catalog-cleaner" : study.slug;
+  const liveSite = liveWorkSite(projectSlug);
+
   return (
     <div className={styles.page}>
       <Header />
@@ -46,8 +51,8 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             <h1 className={styles.heading}>{study.name}</h1>
             <p className={styles.lede}>{study.summary}</p>
           </div>
-          {"href" in study && (
-            <a className={styles.projectLink} href={study.href}>
+          {liveSite && (
+            <a className={styles.projectLink} href={liveSite}>
               Open {study.name} <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           )}
