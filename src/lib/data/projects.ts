@@ -7,6 +7,27 @@ import type { Project } from "@/types/project";
  */
 export const PROJECTS: Project[] = [
   {
+    slug: "akxost-studio",
+    name: "AKXOST Studio",
+    group: "community",
+    platform: "Interactive portfolio",
+    summary:
+      "A software portfolio with a scroll-driven world tour and a drivable rover.",
+    details:
+      "Follow the cube as it becomes a rover, explore with keyboard or touch, and find real project previews across the world.",
+    stack: ["Next.js", "Three.js", "React Three Fiber"],
+    year: "2026",
+    preview: {
+      frame: "browser",
+      bg: "#14262e",
+      fg: "#fff8ef",
+      accent: "#79efdf",
+      muted: "#314b53",
+      font: "sans",
+      headline: "Software for the work you do.",
+    },
+  },
+  {
     slug: "open-circuit",
     name: "Open Circuit",
     group: "community",
@@ -51,14 +72,14 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "employee-attendance",
-    name: "EmployeeGenAI Attendance",
+    name: "ERP Portal",
     group: "product",
     platform: "Attendance operations",
     summary:
-      "An attendance dashboard that connects check-in and check-out records to employee face profiles.",
+      "An attendance and ERP portal that connects check-in and check-out records to employee face profiles.",
     details:
-      "The attendance service models face profiles separately from time records and provides filtering and reporting for attendance administrators.",
-    stack: ["Next.js", "TypeScript", "MongoDB"],
+      "Four photos from different angles form the enrollment reference set for the Django ML matching design. The ERP stores employee profiles and time records separately and gives administrators attendance reports.",
+    stack: ["Next.js", "MongoDB", "Django face-matching design"],
     year: "2025",
     preview: {
       frame: "browser",

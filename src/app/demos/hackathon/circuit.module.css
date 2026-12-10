@@ -67,7 +67,7 @@
 
 .organizerLink {
   border: 1px solid var(--rule);
-  padding-inline: 0.6rem;
+  padding-inline: 0.8rem;
   font-size: 0.86rem;
   cursor: pointer;
 }
@@ -156,9 +156,13 @@
 .textLink {
   min-height: 44px;
   justify-content: center;
-  padding: 0.55rem 0.8rem;
+  padding: 0.55rem 1rem;
   font-weight: 720;
   cursor: pointer;
+}
+
+:is(.organizerLink, .button, .smallButton, .textLink) svg {
+  flex: none;
 }
 
 .button {
@@ -729,7 +733,7 @@
   }
 
   .organizerLink {
-    padding-inline: 0.35rem;
+    padding-inline: 0.6rem;
   }
 }
 

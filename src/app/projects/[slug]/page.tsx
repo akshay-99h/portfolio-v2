@@ -7,20 +7,19 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import styles from "@/components/sections/studio-pages.module.css";
-import { CASE_STUDIES } from "@/lib/data/case-studies";
-import { liveWorkSite } from "@/lib/data/work-live-sites";
+import { getProjectCase, PROJECT_CASES } from "@/lib/data/project-cases";
 
 type CaseStudyPageProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return CASE_STUDIES.map(({ slug }) => ({ slug }));
+  return PROJECT_CASES.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: CaseStudyPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const study = CASE_STUDIES.find((item) => item.slug === slug);
+  const study = getProjectCase(slug);
   if (!study) return {};
 
   return {
@@ -32,12 +31,10 @@ export async function generateMetadata({
 
 export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const { slug } = await params;
-  const study = CASE_STUDIES.find((item) => item.slug === slug);
+  const study = getProjectCase(slug);
   if (!study) notFound();
 
-  const projectSlug =
-    study.slug === "catalog-cleaner" ? "supplier-catalog-cleaner" : study.slug;
-  const liveSite = liveWorkSite(projectSlug);
+  const demoHref = `/projects/${study.slug}/demo`;
 
   return (
     <div className={styles.page}>
@@ -50,28 +47,32 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           <div>
             <h1 className={styles.heading}>{study.name}</h1>
             <p className={styles.lede}>{study.summary}</p>
+            {study.stack && (
+              <p className={styles.projectStack}>{study.stack}</p>
+            )}
           </div>
-          {liveSite && (
-            <a className={styles.projectLink} href={liveSite}>
-              Open {study.name} <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-          )}
+          <Link className={styles.projectLink} href={demoHref}>
+            {study.builtInDemo ? "View demo guide" : "Try the demo"}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
         </header>
 
-        <figure>
-          <Image
-            src={study.screenshot.src}
-            alt={study.screenshot.alt}
-            width={1440}
-            height={900}
-            sizes="(min-width: 1100px) 1010px, 92vw"
-            className={styles.projectImage}
-            preload
-          />
-          <figcaption className={styles.caseCaption}>
-            {study.screenshot.alt}
-          </figcaption>
-        </figure>
+        {study.screenshot && (
+          <figure>
+            <Image
+              src={study.screenshot.src}
+              alt={study.screenshot.alt}
+              width={study.screenshot.width}
+              height={study.screenshot.height}
+              sizes="(min-width: 1100px) 1010px, 92vw"
+              className={styles.projectImage}
+              preload
+            />
+            <figcaption className={styles.caseCaption}>
+              {study.screenshot.alt}
+            </figcaption>
+          </figure>
+        )}
 
         <nav aria-label="In this case study" className={styles.caseNav}>
           <a className={styles.projectLink} href="#problem">
@@ -106,16 +107,28 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             className={styles.caseArtifact}
             aria-labelledby="artifact-heading"
           >
-            <p>{study.artifact.caption}</p>
-            <h2 id="artifact-heading">{study.artifact.title}</h2>
+            <p>{study.artifact?.caption ?? "Walkthrough"}</p>
+            <h2 id="artifact-heading">
+              {study.artifact?.title ?? study.walkthrough.title}
+            </h2>
+            {!study.artifact && <p>{study.walkthrough.setup}</p>}
             <ol>
-              {study.artifact.steps.map(({ label, value }) => (
+              {(
+                study.artifact?.steps ??
+                study.walkthrough.choices.map(([label, value]) => ({
+                  label,
+                  value,
+                }))
+              ).map(({ label, value }) => (
                 <li key={label}>
                   <h3>{label}</h3>
                   <p>{value}</p>
                 </li>
               ))}
             </ol>
+            <Link className={styles.projectLink} href={demoHref}>
+              Open walkthrough <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
           </section>
         </div>
         <div className={styles.caseNext}>

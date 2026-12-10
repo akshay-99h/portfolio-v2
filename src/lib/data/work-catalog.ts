@@ -14,11 +14,11 @@ export const WORK_PREVIEWS = [
     slug: "employee-attendance",
     image: "employee-attendance.jpg",
     imageSize: [1280, 720],
-    name: "EmployeeGenAI Attendance",
+    name: "ERP Portal",
     description:
-      "An operations dashboard for attendance linked to face profiles. The sample uses simulated checks and fictional employees.",
-    alt: "EmployeeGenAI’s synthetic attendance register and sample check-in terminal",
-    stack: "Next.js · TypeScript · MongoDB",
+      "Enroll employees with four photos taken from different angles, then link matched check-ins to their ERP attendance records.",
+    alt: "Synthetic employee attendance register and sample check-in terminal",
+    stack: "Next.js · MongoDB · Django face-matching design",
   },
   {
     slug: "god-of-photon",

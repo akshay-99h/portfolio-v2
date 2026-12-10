@@ -3,9 +3,9 @@
 import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 
-import { localWorkPreview } from "@/lib/data/local-work-previews";
+import { projectCasePath } from "@/lib/data/project-case-path";
 import { PROJECTS } from "@/lib/data/projects";
 import { WORK_PREVIEWS } from "@/lib/data/work-catalog";
 import {
@@ -14,12 +14,10 @@ import {
   workCategory,
 } from "@/lib/data/work-categories";
 import { liveWorkSite } from "@/lib/data/work-live-sites";
-import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import localPreviewStyles from "./local-preview.module.css";
 import styles from "./studio-pages.module.css";
 
 type WorkPreview = (typeof WORK_PREVIEWS)[number];
-type Demo = { name: string; href: string };
 type CategoryFilter = WorkCategory | "all";
 
 const featured = WORK_PREVIEWS[0];
@@ -38,57 +36,10 @@ const groups = WORK_CATEGORIES.map((category) => ({
   ),
 }));
 
-const subscribeToHost = () => () => {};
-const serverIsLoopback = () => false;
-
-function isLoopback() {
-  return ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
-}
-
-function ProjectsSection({
-  hostedPreviews,
-}: {
-  hostedPreviews: Record<string, string>;
-}) {
-  const showLocalPreviews = useSyncExternalStore(
-    subscribeToHost,
-    isLoopback,
-    serverIsLoopback,
-  );
+function ProjectsSection() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
-  const [demo, setDemo] = useState<Demo>();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const element = dialog.current;
-    return () => {
-      if (element?.open) unlockScroll();
-    };
-  }, []);
-
-  function openDemo(next: Demo, trigger: HTMLButtonElement) {
-    if (!dialog.current) return;
-    opener.current = trigger;
-    setDemo(next);
-    dialog.current.showModal();
-    lockScroll();
-  }
-
-  function closeDemo() {
-    setDemo(undefined);
-    unlockScroll();
-    opener.current?.focus();
-  }
-
-  function demoUrl(slug: string) {
-    return (
-      (showLocalPreviews ? localWorkPreview(slug) : undefined) ??
-      (Object.hasOwn(hostedPreviews, slug) ? hostedPreviews[slug] : undefined)
-    );
-  }
 
   const search = query.trim().toLowerCase();
   const showFeatured = !search && category === "all";
@@ -126,47 +77,44 @@ function ProjectsSection({
     Number(showFeatured),
   );
 
-  function demoButton(name: string, href: string) {
+  function projectActions(slug: string, name: string) {
+    const liveSite = liveWorkSite(slug);
     return (
-      <button
-        type="button"
-        className={localPreviewStyles.preview}
-        aria-label={`Try the ${name} sample demo`}
-        onClick={(event) => openDemo({ name, href }, event.currentTarget)}
-      >
-        Try demo <ArrowRight aria-hidden="true" size={16} />
-      </button>
+      <>
+        <Link
+          href={`${projectCasePath(slug)}/demo`}
+          className={localPreviewStyles.preview}
+          aria-label={`Try the ${name} demo`}
+        >
+          Try demo <ArrowRight aria-hidden="true" size={16} />
+        </Link>
+        {caseLink(slug, name)}
+        {liveSite && (
+          <a
+            href={liveSite}
+            className={styles.projectLink}
+            aria-label={`Visit ${name}`}
+          >
+            Visit site <ArrowUpRight aria-hidden="true" size={16} />
+          </a>
+        )}
+      </>
     );
   }
 
-  function projectAction(slug: string, name: string, builtInDemo?: string) {
-    const liveSite = liveWorkSite(slug);
-    if (liveSite) {
-      return (
-        <a
-          href={liveSite}
-          className={localPreviewStyles.preview}
-          aria-label={`Visit ${name}`}
-        >
-          Visit site <ArrowUpRight aria-hidden="true" size={16} />
-        </a>
-      );
-    }
-
-    const href = builtInDemo ?? demoUrl(slug);
-    return href ? demoButton(name, href) : null;
+  function caseLink(slug: string, name: string) {
+    return (
+      <Link
+        href={projectCasePath(slug)}
+        className={styles.projectLink}
+        aria-label={`Read the ${name} case study`}
+      >
+        Case study <ArrowRight aria-hidden="true" size={17} />
+      </Link>
+    );
   }
 
   function preview(project: WorkPreview, priority = false) {
-    const localBrokerApp =
-      project.slug === "big-buck-real-estates" &&
-      showLocalPreviews &&
-      !liveWorkSite(project.slug)
-        ? localWorkPreview(project.slug)
-        : undefined;
-    const brokerDesk = localBrokerApp
-      ? new URL("/desk", localBrokerApp).href
-      : undefined;
     return (
       <article
         data-reveal
@@ -199,34 +147,7 @@ function ProjectsSection({
           <p className={styles.projectDescription}>{project.description}</p>
           <p className={styles.projectStack}>{project.stack}</p>
           <div className={localPreviewStyles.actions}>
-            {projectAction(
-              project.slug,
-              project.name,
-              "demo" in project ? project.demo : undefined,
-            )}
-            {brokerDesk && (
-              <button
-                type="button"
-                className={styles.projectLink}
-                onClick={(event) =>
-                  openDemo(
-                    { name: "Big Buck Broker Desk", href: brokerDesk },
-                    event.currentTarget,
-                  )
-                }
-              >
-                Broker desk <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            )}
-            {"caseStudy" in project ? (
-              <Link
-                href={`/projects/${project.caseStudy}`}
-                className={styles.projectLink}
-                aria-label={`Read the ${project.name} case study`}
-              >
-                Case study <ArrowRight aria-hidden="true" size={17} />
-              </Link>
-            ) : null}
+            {projectActions(project.slug, project.name)}
           </div>
         </div>
       </article>
@@ -239,7 +160,7 @@ function ProjectsSection({
         <div>
           <h1 className={styles.heading}>Work</h1>
           <p className={styles.lede}>
-            Software I build for teams. Visit a live site or try a sample.
+            Software I build for teams. Explore a case study or try a demo.
           </p>
         </div>
         <div className={styles.search}>
@@ -318,7 +239,7 @@ function ProjectsSection({
                   <h3>{project.name}</h3>
                   <p>{project.summary}</p>
                   <div className={localPreviewStyles.actions}>
-                    {projectAction(project.slug, project.name)}
+                    {projectActions(project.slug, project.name)}
                   </div>
                 </li>
               ))}
@@ -326,52 +247,6 @@ function ProjectsSection({
           )}
         </section>
       ))}
-      <dialog
-        ref={dialog}
-        aria-labelledby="work-demo-title"
-        className={localPreviewStyles.dialog}
-        onClose={closeDemo}
-      >
-        <div className={localPreviewStyles.dialogLayout}>
-          <header className={localPreviewStyles.bar}>
-            <h2 id="work-demo-title">{demo?.name ?? "Project demo"}</h2>
-            <div className={localPreviewStyles.actions}>
-              {demo && (
-                <a
-                  href={demo.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={localPreviewStyles.external}
-                >
-                  <span>Open full page</span>{" "}
-                  <ArrowUpRight aria-hidden="true" size={16} />
-                </a>
-              )}
-              <button
-                type="button"
-                aria-label="Close demo"
-                className={localPreviewStyles.close}
-                onClick={() => dialog.current?.close()}
-              >
-                <X aria-hidden="true" size={20} />
-              </button>
-            </div>
-          </header>
-          {demo && (
-            <iframe
-              className={localPreviewStyles.frame}
-              src={demo.href}
-              title={`${demo.name} sample demo`}
-              referrerPolicy="no-referrer"
-              sandbox={
-                demo.href.startsWith("/")
-                  ? undefined
-                  : "allow-scripts allow-same-origin allow-forms allow-downloads"
-              }
-            />
-          )}
-        </div>
-      </dialog>
     </main>
   );
 }

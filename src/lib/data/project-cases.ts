@@ -1,0 +1,62 @@
+import { CASE_STUDIES } from "./case-studies";
+import { projectCaseSlug } from "./project-case-path";
+import { PROJECT_WALKTHROUGHS } from "./project-walkthroughs";
+import { PROJECTS } from "./projects";
+import { WORK_PREVIEWS } from "./work-catalog";
+
+const projects = new Map(PROJECTS.map((project) => [project.slug, project]));
+const previews = new Map<string, (typeof WORK_PREVIEWS)[number]>(
+  WORK_PREVIEWS.map((project) => [project.slug, project]),
+);
+const existing = new Map<string, (typeof CASE_STUDIES)[number]>(
+  CASE_STUDIES.map((study) => [study.slug, study]),
+);
+
+export const PROJECT_CASES = [
+  ...new Set([...previews.keys(), ...projects.keys()]),
+].map((projectSlug) => {
+  const slug = projectCaseSlug(projectSlug);
+  const fullStudy = existing.get(slug);
+  const project = projects.get(projectSlug);
+  const preview = previews.get(projectSlug);
+  const walkthrough = PROJECT_WALKTHROUGHS[projectSlug];
+  if (!walkthrough)
+    throw new Error(`Missing project walkthrough for ${projectSlug}`);
+
+  const screenshot =
+    fullStudy?.screenshot ??
+    (preview && {
+      src: `/work-previews/${preview.image}`,
+      alt: preview.alt,
+    });
+
+  return {
+    slug,
+    projectSlug,
+    name: fullStudy?.name ?? preview?.name ?? project?.name ?? slug,
+    summary:
+      fullStudy?.summary ?? preview?.description ?? project?.summary ?? "",
+    stack: preview?.stack ?? project?.stack.join(" · "),
+    screenshot: screenshot && {
+      ...screenshot,
+      width: preview?.imageSize[0] ?? 1440,
+      height: preview?.imageSize[1] ?? 900,
+    },
+    challenge: fullStudy?.challenge ?? walkthrough.challenge,
+    decisions:
+      fullStudy?.decisions ??
+      walkthrough.decisions.map(([title, detail]) => ({ title, detail })),
+    artifact: fullStudy?.artifact,
+    walkthrough,
+    builtInDemo:
+      preview && "demo" in preview
+        ? preview.demo
+        : projectSlug === "akxost-studio"
+          ? "/"
+          : undefined,
+  };
+});
+
+export function getProjectCase(slug: string) {
+  return PROJECT_CASES.find((study) => study.slug === slug);
+}

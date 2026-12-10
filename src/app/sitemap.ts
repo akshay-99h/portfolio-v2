@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getAllPosts } from "@/lib/blog/posts";
-import { CASE_STUDIES } from "@/lib/data/case-studies";
+import { PROJECT_CASES } from "@/lib/data/project-cases";
 import { absoluteUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" as const },
     { path: "/contact", priority: 0.7, changeFrequency: "yearly" as const },
     { path: "/playground", priority: 0.4, changeFrequency: "yearly" as const },
-    ...CASE_STUDIES.map(({ slug }) => ({
+    ...PROJECT_CASES.map(({ slug }) => ({
       path: `/projects/${slug}`,
       priority: 0.8,
       changeFrequency: "monthly" as const,

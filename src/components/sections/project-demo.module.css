@@ -1,0 +1,232 @@
+.demo {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  background: var(--card);
+}
+
+.demo h2 {
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.demo p {
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.6rem;
+}
+
+.angles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+
+.actions button,
+.reset {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.65rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions button {
+  justify-content: space-between;
+}
+
+.angles button {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 5rem;
+}
+
+.actions button svg {
+  flex: none;
+}
+
+.actions button:is(:hover, [aria-pressed="true"]):enabled,
+.reset:hover {
+  border-color: var(--signal);
+  background: var(--accent);
+}
+
+.actions button:disabled {
+  color: var(--muted-foreground);
+  opacity: 0.68;
+  cursor: default;
+}
+
+.demo button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.progress {
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+}
+
+.result:not(:empty) {
+  border-left: 2px solid var(--signal);
+  padding: 0.75rem 1rem;
+  background: var(--accent);
+}
+
+.result strong {
+  display: block;
+  font-weight: 650;
+}
+
+.register {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.6rem;
+  border-block: 1px solid var(--border);
+  padding-block: 0.85rem;
+}
+
+.register dt {
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+}
+
+.register dd {
+  font-weight: 600;
+}
+
+.reset {
+  justify-self: start;
+}
+
+.field,
+.sampleEditor {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+}
+
+.field {
+  font-weight: 620;
+}
+
+.field :is(input, select) {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.sampleList {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.sampleList li {
+  display: flex;
+  min-height: 3.6rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-block: 0.55rem;
+}
+
+.sampleList li .reset {
+  flex-shrink: 0;
+}
+
+.sampleColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.inlineActions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.iconButton {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+
+.iconButton:hover:enabled,
+.reset[aria-pressed="true"] {
+  background: var(--accent);
+}
+
+.iconButton:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.profilePreview {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.3rem;
+  background: #ecebe9;
+  color: #252430;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.profilePreview[data-dark="true"] {
+  background: #1f202b;
+  color: #f3f1ee;
+}
+
+.profilePreview li {
+  border: 1px solid currentColor;
+  border-radius: 0.45rem;
+  margin-block: 0.4rem;
+  padding: 0.5rem;
+}
+
+.sequence {
+  border-left: 2px solid var(--signal);
+  padding: 0.75rem 1rem;
+  background: var(--accent);
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  font-weight: 650;
+}
+
+.route {
+  width: min(100%, 38rem);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--accent);
+  color: var(--signal);
+}
+
+.embedded {
+  width: 100%;
+  height: clamp(32rem, 80svh, 56rem);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #08090b;
+}
