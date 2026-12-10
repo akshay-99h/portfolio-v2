@@ -168,8 +168,8 @@
   --half: calc(var(--cell) * 0.49);
   position: absolute;
   inset: 0;
-  border: 1px solid #f4fff384;
-  border-radius: 7%;
+  border: 1px solid #f4fff35e;
+  border-radius: 12%;
   background: linear-gradient(
     145deg,
     var(--cube-light, #dde6dd),
@@ -177,8 +177,8 @@
     var(--cube-dark, #58716c)
   );
   box-shadow:
-    inset 0 0 0 calc(var(--cell) * 0.052) #f5fff123,
-    inset 0 -0.3rem 0.9rem #17362c26;
+    inset 0 0.12rem 0.22rem #f5fff154,
+    inset 0 -0.24rem 0.65rem #17362c33;
   backface-visibility: hidden;
 }
 
