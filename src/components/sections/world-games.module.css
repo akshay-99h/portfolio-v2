@@ -1,0 +1,142 @@
+.arcade {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.72rem;
+  color: #e8e9dd;
+  font-size: 0.875rem;
+}
+
+.games,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.8rem;
+}
+
+.arcade .games {
+  margin-block: 0.1rem 0.15rem;
+}
+
+.games button,
+.actions button {
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  border: 1px solid #7d957d;
+  border-radius: 0.4rem;
+  color: #efeade;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.games button[aria-pressed="true"],
+.actions button:hover:not(:disabled) {
+  border-color: #83e8dd;
+  background: #83e8dd;
+  color: #20372b;
+}
+
+.actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.game {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  color: #e8e9dd;
+  font-size: 0.875rem;
+}
+
+.arcade :is(button):focus-visible,
+.game :is(button):focus-visible {
+  outline: 2px solid #fff5e4;
+  outline-offset: 2px;
+}
+
+.board {
+  display: grid;
+  width: min(100%, 16.25rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.tile {
+  aspect-ratio: 1;
+  border: 1px solid #758a73;
+  background: #344838;
+  border-radius: 0.3rem;
+  color: #e5ebda;
+  font-size: 0.68rem;
+  cursor: default;
+}
+
+.tile[aria-disabled="false"] {
+  border-color: #83e8dd;
+  cursor: pointer;
+}
+
+.tile[aria-disabled="false"]:hover,
+.tile[data-current="true"] {
+  background: #83e8dd;
+  color: #1d2922;
+}
+
+.tile[data-traced="true"]:not([data-current="true"]) {
+  background: #506958;
+}
+
+.tile[data-relay="true"]:not([data-current="true"]) {
+  color: #ffc690;
+}
+
+.tile[data-blocked="true"] {
+  border-color: #4d5e4b;
+  background: #222e25;
+}
+
+.keys,
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.channel {
+  display: grid;
+  min-width: 42px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #758a73;
+  border-radius: 0.35rem;
+  background: #293a2e;
+  color: #cad4c3;
+}
+
+.channel[data-tone="cyan"] {
+  color: #83e8dd;
+}
+.channel[data-tone="amber"] {
+  color: #ffd5a3;
+}
+.channel[data-tone="coral"] {
+  color: #ffa88b;
+}
+.channel[data-tone="cream"] {
+  color: #f2efd7;
+}
+
+button.channel[aria-disabled="false"] {
+  cursor: pointer;
+}
+
+button.channel[aria-disabled="false"]:hover {
+  border-color: currentColor;
+  background: #3e5846;
+}
+
+.status {
+  color: #b1eade;
+  font-weight: 600;
+}

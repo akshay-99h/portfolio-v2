@@ -1,0 +1,331 @@
+.header {
+  --dock: #233129;
+  --dock-ink: var(--landscape-ink);
+  --dock-focus: var(--landscape-accent);
+  --dock-contact: var(--landscape-sun);
+  --dock-contact-hover: #fce0bb;
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  height: var(--site-nav-height);
+  padding-inline: var(--page-gutter);
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.header[data-immersive="true"] {
+  margin-bottom: calc(-1 * var(--site-nav-height));
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.inner {
+  display: flex;
+  height: 100%;
+  max-width: var(--page-width);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-inline: auto;
+}
+
+.brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.42em;
+  color: var(--foreground);
+  font-size: 1.17rem;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.header[data-immersive="true"] .brand {
+  --signal: var(--dock-focus);
+  padding-inline: clamp(0.54rem, 1.15vw, 0.8rem);
+  border: 1px solid #fff8ef32;
+  border-radius: 100vw;
+  background: var(--dock);
+  color: var(--dock-ink);
+}
+
+.mark {
+  width: 1.02em;
+  height: 1.05em;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #fff8ef32;
+  border-radius: 100vw;
+  background: var(--dock);
+  color: var(--dock-ink);
+  pointer-events: auto;
+}
+
+.work,
+.contact,
+.menuButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100vw;
+  font-size: 0.875rem;
+  font-weight: 620;
+  line-height: 1;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.work,
+.contact {
+  padding-inline: clamp(0.65rem, 1.5vw, 1.05rem);
+}
+
+.work[aria-current="page"] {
+  color: var(--dock-focus);
+}
+
+.menuButton,
+.work:hover {
+  color: var(--dock-ink);
+}
+
+.work:hover,
+.menuButton:hover,
+.menuButton[aria-expanded="true"] {
+  background: #ffffff19;
+}
+
+.contact {
+  gap: 0.22rem;
+  background: var(--dock-contact);
+  color: #33221d;
+}
+
+.contact:hover,
+.contact[aria-current="page"] {
+  background: var(--dock-contact-hover);
+}
+
+.menuButton {
+  width: 44px;
+  flex: none;
+  cursor: pointer;
+}
+
+.panel {
+  position: absolute;
+  inset: calc(100% + 0.5rem) 0 auto auto;
+  width: max(100%, 12rem);
+  padding: 0.35rem;
+  border: 1px solid #fff8ef32;
+  border-radius: 1rem;
+  background: var(--dock);
+  box-shadow: 0 12px 30px #14251d45;
+}
+
+.panel:not([hidden]) {
+  animation: panel-in 180ms var(--ease-out-strong);
+}
+
+.panel > a,
+.themesButton {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+
+.panel > a {
+  border-radius: 0.65rem;
+}
+
+.panel > a:hover {
+  background: #ffffff19;
+}
+
+.panel > a[aria-current="page"] {
+  color: var(--dock-focus);
+}
+
+.themesButton {
+  width: 100%;
+  gap: 0.5rem;
+  border-top: 1px solid #fff8ef32;
+  margin-top: 0.25rem;
+  border-radius: 0.65rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav :is(a, button, select):focus-visible,
+.header[data-immersive="true"] .brand:focus-visible {
+  outline: 2px solid var(--dock-focus);
+  outline-offset: 2px;
+}
+
+.themesButton:hover {
+  background: #ffffff19;
+}
+
+.settings {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  display: grid;
+  width: min(22rem, calc(100vw - 2 * var(--page-gutter)));
+  max-height: calc(100svh - var(--site-nav-height) - 1rem);
+  overflow-y: auto;
+  gap: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 14px 40px #10241d55;
+}
+
+.settingsHeader,
+.settingsShortcuts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settingsHeader h2 {
+  font-size: 1.12rem;
+  font-weight: 650;
+  padding-left: 0.25rem;
+}
+
+.settingsHeader button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+
+.themeChoices {
+  display: grid;
+  gap: 0.08rem;
+}
+
+.themeChoices button,
+.settingsShortcuts :is(button, a) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  padding-inline: 0.48rem;
+  font-size: 0.82rem;
+  font-weight: 580;
+  cursor: pointer;
+}
+
+.themeChoices button {
+  width: 100%;
+  justify-content: start;
+  border-color: transparent;
+  text-align: left;
+}
+
+.themeChoices button:is(:hover, [aria-pressed="true"]),
+.settingsShortcuts button[aria-pressed="true"] {
+  border-color: var(--signal);
+  background: var(--accent);
+}
+
+.themeChoices button i {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.themeChoices button :is(span, svg:not(:first-child)) {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+
+.themeHint {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-inline: 0.4rem;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+
+.settingsShortcuts {
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 0.35rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+
+@media (pointer: coarse) {
+  .settings kbd,
+  .themeHint {
+    display: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .brand {
+    font-size: 0.97rem;
+  }
+
+  .brandName > span {
+    display: block;
+    font-size: 0.71rem;
+    margin-top: 0.1rem;
+  }
+
+  .work,
+  .contact {
+    padding-inline: 0.46rem;
+  }
+
+  .contact svg {
+    display: none;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel:not([hidden]) {
+    animation: none;
+  }
+
+  .work,
+  .contact,
+  .menuButton {
+    transition: none;
+  }
+}

@@ -1,0 +1,1577 @@
+"use client";
+
+import {
+  Anchor,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Camera,
+  Focus,
+  LocateFixed,
+  Map as MapIcon,
+  SlidersHorizontal,
+  SunMoon,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Component,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+import type {
+  DeveloperWorldProps,
+  WorldCameraView,
+  WorldPose,
+  WorldTelemetry,
+} from "@/components/gl/scenes/developer-world";
+import {
+  isShortcut,
+  useStudioSettings,
+} from "@/components/providers/studio-settings-provider";
+import { Kbd } from "@/components/ui/kbd";
+import { ScrollArrowLink } from "@/components/ui/scroll-arrow";
+import {
+  clearRoverFromBuildings,
+  nearbyDock,
+  nearbyWorldExhibit,
+  nearbyWorldStop,
+  stepWorldDrive,
+  WINDWARD_COURSE,
+  WORLD_DOCKS,
+  WORLD_EXHIBITS,
+  WORLD_FINDS,
+  WORLD_KEYS,
+  WORLD_PLACES,
+  WORLD_START,
+  WORLD_STOPS,
+  WORLD_TOUR,
+  type WorldDirection,
+  type WorldPlaceId,
+  type WorldStopId,
+  type WorldVehicle,
+} from "@/lib/data/developer-world";
+import {
+  ARCADE_ARRIVAL,
+  EXIT,
+  GROUND_ARCADE_START,
+  type GroundTile,
+  groundArcadeReducer,
+  groundTileAt,
+  isArcadeCourt,
+  PATTERNS,
+  PULSE_BEAT,
+  RELAYS,
+} from "@/lib/data/world-arcade";
+import {
+  RALLY_ARRIVAL,
+  WORLD_DIRECTORY,
+  type WorldDirectoryPlace,
+} from "@/lib/data/world-directory";
+import {
+  DROP_HANDOFF,
+  DROP_LAND,
+  DROP_START,
+  PACK_COMPLETE,
+  WORLD_END_START,
+  WORLD_LAUNCH_PORTION,
+  worldWindow,
+} from "@/lib/data/world-opening";
+import { WorldEnd } from "./world-end";
+import { WorldArcade, WorldGame } from "./world-games";
+import styles from "./world-hero.module.css";
+import { WorldLaunch } from "./world-launch";
+import { WorldMinimap } from "./world-minimap";
+import { WorldPlaces } from "./world-places";
+
+const DeveloperWorld = dynamic<DeveloperWorldProps>(
+  () => import("@/components/gl/scenes/developer-world"),
+  { ssr: false },
+);
+
+const DIRECTIONS = [
+  { id: "forward", label: "Accelerate", Icon: ArrowUp },
+  { id: "left", label: "Steer left", Icon: ArrowLeft },
+  { id: "back", label: "Brake or reverse", Icon: ArrowDown },
+  { id: "right", label: "Steer right", Icon: ArrowRight },
+] as const;
+
+const INITIAL_POSITION = {
+  x: WORLD_START.x,
+  z: WORLD_START.z,
+  yaw: WORLD_START.yaw,
+  speed: 0,
+  dock: null,
+};
+const CAMERA_VIEWS = [
+  { id: "isometric", label: "Isometric" },
+  { id: "first", label: "First person" },
+  { id: "third", label: "Third person" },
+  { id: "far", label: "Third person (far)" },
+] as const satisfies ReadonlyArray<{ id: WorldCameraView; label: string }>;
+
+const STATIC_PLACES = WORLD_DIRECTORY.filter(
+  ({ destination }) => destination.kind === "stop",
+);
+type Overlay = "places";
+
+const PROGRESS_KEY = "axhost-world-discoveries-v1";
+const BEST_TIME_KEY = "akxost-windward-best";
+const raceTime = (milliseconds: number) =>
+  `${(milliseconds / 1000).toFixed(1)}s`;
+
+class WorldBoundary extends Component<
+  { children: ReactNode; onUnavailable: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onUnavailable();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const MOTION_QUERY =
+  "(prefers-reduced-motion: no-preference) and (min-height: 19rem)";
+const MOBILE_DRIVE_QUERY =
+  "(max-width: 45rem), (pointer: coarse), (max-height: 28rem) and (max-width: 64rem)";
+
+const CHAPTERS = WORLD_TOUR.map((chapter) => ({
+  ...chapter,
+  place: WORLD_STOPS.find(({ id }) => id === chapter.id),
+}));
+
+function clearWorldHash() {
+  if (location.hash)
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search,
+    );
+}
+
+export function WorldHero() {
+  const router = useRouter();
+  const [arcade, arcadeInput] = useReducer(
+    groundArcadeReducer,
+    GROUND_ARCADE_START,
+  );
+  const lastArcadeTile = useRef<string | null>(null);
+  const lastArcadeSound = useRef(GROUND_ARCADE_START);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [active, setActive] = useState<WorldPlaceId | null>(null);
+  const [nearby, setNearby] = useState<WorldPlaceId | null>(null);
+  const [visited, setVisited] = useState<ReadonlySet<WorldPlaceId>>(
+    () => new Set(),
+  );
+  const [roaming, setRoaming] = useState(false);
+  const [framedExhibit, setFramedExhibit] = useState<WorldStopId | null>(null);
+  const {
+    worldTheme: theme,
+    sound,
+    themesOpen,
+    openThemes,
+    closeThemes,
+  } = useStudioSettings();
+  const [checkpoint, setCheckpoint] = useState<number | null>(null);
+  const [bestTime, setBestTime] = useState<number | null>(null);
+  const [lastTime, setLastTime] = useState<number | null>(null);
+  const run = useRef<{ checkpoint: number; start: number } | null>(null);
+  const best = useRef<number | null>(null);
+  const [vehicle, setVehicle] = useState<WorldVehicle>("rover");
+  const [position, setPosition] = useState<WorldTelemetry>(INITIAL_POSITION);
+  const [zoom, setZoom] = useState(100);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [cameraView, setCameraView] = useState<WorldCameraView>("third");
+  const [enabled, setEnabled] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [chapterIndex, setChapterIndex] = useState(-1);
+  const [finishVisible, setFinishVisible] = useState(false);
+  const pose = useRef<WorldPose>({
+    ...WORLD_START,
+    mode: "tour",
+    tourProgress: 0,
+    introProgress: 0,
+    closingProgress: 0,
+    cameraView: "third",
+    speed: 0,
+    steering: 0,
+    vehicle: "rover",
+    orbit: 0,
+    zoom: 100,
+    keys: new Map(),
+    analog: { throttle: 0, steering: 0 },
+  });
+  const refresh = useRef<(() => void) | null>(null);
+  const hero = useRef<HTMLElement>(null);
+  const updateMotor = sound.updateMotor;
+  const stage = useRef<HTMLDivElement>(null);
+  const map = useRef<HTMLElement>(null);
+  const endExplore = useRef<HTMLButtonElement>(null);
+  const storyHeading = useRef<HTMLHeadingElement>(null);
+  const placesTrigger = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const joystick = useRef<HTMLDivElement>(null);
+  const joystickPointer = useRef<number | null>(null);
+  const chosenCamera = useRef(false);
+  const storyScroll = useRef(0);
+
+  const releaseJoystick = useCallback(() => {
+    const surface = joystick.current;
+    const pointer = joystickPointer.current;
+    joystickPointer.current = null;
+    pose.current.analog.throttle = 0;
+    pose.current.analog.steering = 0;
+    if (surface) {
+      surface.style.removeProperty("--stick-x");
+      surface.style.removeProperty("--stick-y");
+      delete surface.dataset.engaged;
+      if (pointer !== null && surface.hasPointerCapture(pointer))
+        surface.releasePointerCapture(pointer);
+    }
+  }, []);
+
+  const stopMotion = useCallback(() => {
+    pose.current.keys.clear();
+    pose.current.speed = 0;
+    pose.current.steering = 0;
+    drag.current = null;
+    releaseJoystick();
+    updateMotor(0);
+  }, [releaseJoystick, updateMotor]);
+
+  useEffect(() => {
+    if (!roaming) return;
+    clearRoverFromBuildings(pose.current, theme.id === "night");
+    const pointerEnded = (event: globalThis.PointerEvent) => {
+      if (joystickPointer.current === event.pointerId) releaseJoystick();
+    };
+    window.addEventListener("pointerup", pointerEnded, true);
+    window.addEventListener("pointercancel", pointerEnded, true);
+    return () => {
+      window.removeEventListener("pointerup", pointerEnded, true);
+      window.removeEventListener("pointercancel", pointerEnded, true);
+    };
+  }, [releaseJoystick, roaming, theme.id]);
+
+  useEffect(() => {
+    const media = matchMedia(MOTION_QUERY);
+    const update = () => {
+      setEnabled(media.matches);
+      if (!media.matches) {
+        pose.current.mode = "tour";
+        stopMotion();
+        setRoaming(false);
+        setChapterIndex(-1);
+      }
+    };
+    update();
+    media.addEventListener("change", update);
+    window.addEventListener("blur", stopMotion);
+    return () => {
+      media.removeEventListener("change", update);
+      window.removeEventListener("blur", stopMotion);
+    };
+  }, [stopMotion]);
+
+  useEffect(() => {
+    try {
+      const fastest = Number(localStorage.getItem(BEST_TIME_KEY));
+      if (Number.isFinite(fastest) && fastest > 0) {
+        best.current = fastest;
+        setBestTime(fastest);
+      }
+      const saved: unknown = JSON.parse(
+        localStorage.getItem(PROGRESS_KEY) ?? "[]",
+      );
+      if (Array.isArray(saved)) {
+        setVisited(
+          new Set(
+            WORLD_FINDS.filter(({ id }) => saved.includes(id)).map(
+              ({ id }) => id,
+            ),
+          ),
+        );
+      }
+    } catch {
+      // The map still works when browser storage is disabled.
+    }
+  }, []);
+
+  const changeZoom = useCallback((value: number) => {
+    const next = Math.min(150, Math.max(55, Math.round(value)));
+    pose.current.zoom = next;
+    setZoom(next);
+    refresh.current?.();
+  }, []);
+
+  useEffect(() => {
+    const surface = map.current;
+    if (!roaming || !surface) return;
+
+    function zoomOnWheel(event: WheelEvent) {
+      if (event.ctrlKey || event.target instanceof HTMLInputElement) return;
+      event.preventDefault();
+      const pixels =
+        event.deltaY *
+        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 90 : 1);
+      changeZoom(
+        pose.current.zoom - Math.max(-14, Math.min(14, pixels * 0.13)),
+      );
+    }
+
+    surface.addEventListener("wheel", zoomOnWheel, { passive: false });
+    return () => surface.removeEventListener("wheel", zoomOnWheel);
+  }, [changeZoom, roaming]);
+
+  const cancelRace = useCallback(() => {
+    run.current = null;
+    setCheckpoint(null);
+    setLastTime(null);
+  }, []);
+
+  useEffect(() => {
+    if (!roaming) return;
+
+    function leaveForSection(event: MouseEvent) {
+      if (
+        !matchMedia(MOBILE_DRIVE_QUERY).matches ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.target instanceof Element)
+      )
+        return;
+      const link = event.target.closest<HTMLAnchorElement>(
+        'a[href^="#"], a[href^="/#"]',
+      );
+      if (!link || link.target) return;
+      stopMotion();
+      cancelRace();
+      pose.current.mode = "tour";
+      setFramedExhibit(null);
+      setZoomOpen(false);
+      setOverlay(null);
+      setActive(null);
+      setRoaming(false);
+    }
+
+    document.addEventListener("click", leaveForSection, true);
+    return () => document.removeEventListener("click", leaveForSection, true);
+  }, [cancelRace, roaming, stopMotion]);
+
+  const playCue = sound.cue;
+  const chooseArcadeTile = useCallback((tile: GroundTile) => {
+    arcadeInput({ type: "tile", tile, at: performance.now() });
+  }, []);
+
+  useEffect(() => {
+    const { phase, round, since } = arcade.pulse;
+    if (phase !== "show") return;
+    const duration =
+      PATTERNS[round].length * PULSE_BEAT + since - performance.now();
+    const timer = window.setTimeout(
+      () => arcadeInput({ type: "pulse-ready", since }),
+      Math.max(0, duration),
+    );
+    return () => window.clearTimeout(timer);
+  }, [arcade.pulse]);
+
+  useEffect(() => {
+    if (lastArcadeSound.current === arcade) return;
+    lastArcadeSound.current = arcade;
+    if (arcade.active) playCue("game");
+  }, [arcade, playCue]);
+
+  const recordPosition = useCallback(
+    (next: WorldTelemetry) => {
+      updateMotor(next.speed);
+      const tile =
+        pose.current.vehicle === "rover"
+          ? groundTileAt(next.x, next.z)
+          : undefined;
+      const tileKey = tile ? `${tile.game}:${tile.index}` : null;
+      if (tile && lastArcadeTile.current !== tileKey) chooseArcadeTile(tile);
+      lastArcadeTile.current = tileKey;
+      const race = run.current;
+      if (race) {
+        const [x, z] = WINDWARD_COURSE.checkpoints[race.checkpoint];
+        if (Math.hypot(next.x - x, next.z - z) < 1.62) {
+          race.checkpoint++;
+          playCue("checkpoint");
+          if (race.checkpoint === WINDWARD_COURSE.checkpoints.length) {
+            const time = performance.now() - race.start;
+            run.current = null;
+            setCheckpoint(null);
+            setLastTime(time);
+            if (best.current === null || time < best.current) {
+              best.current = time;
+              setBestTime(time);
+              try {
+                localStorage.setItem(BEST_TIME_KEY, String(time));
+              } catch {
+                // Keep the best time for this session when browser storage is unavailable.
+              }
+            }
+          } else setCheckpoint(race.checkpoint);
+        }
+      }
+      setPosition((last) => {
+        const difference =
+          Math.abs(last.x - next.x) + Math.abs(last.z - next.z);
+        if (
+          difference < 0.035 &&
+          Math.abs(last.yaw - next.yaw) < 0.016 &&
+          Math.abs(last.speed - next.speed) < 0.05 &&
+          last.dock === next.dock
+        )
+          return last;
+        return next;
+      });
+    },
+    [chooseArcadeTile, playCue, updateMotor],
+  );
+
+  const showScene = enabled && !unavailable;
+  const live = showScene && ready;
+  const touring = live && !roaming;
+  const selected = WORLD_PLACES.find((place) => place.id === active);
+  const closest = WORLD_PLACES.find((place) => place.id === nearby);
+  const dock = WORLD_DOCKS.find(({ id }) => id === position.dock);
+  const selectedExhibit = WORLD_EXHIBITS.find(
+    ({ stop }) => selected?.id === stop.id,
+  );
+  const monitor = framedExhibit
+    ? WORLD_EXHIBITS.find(({ stop }) => stop.id === framedExhibit)
+    : vehicle === "rover"
+      ? nearbyWorldExhibit(position.x, position.z)
+      : undefined;
+  const ending = touring && finishVisible;
+  const browsing = overlay === "places";
+  const directory = live ? WORLD_DIRECTORY : STATIC_PLACES;
+  const chapter = touring && !ending ? CHAPTERS[chapterIndex] : undefined;
+  const inArcade = roaming && isArcadeCourt(position.x, position.z);
+  const relays = RELAYS.filter((relay) => arcade.trail.includes(relay)).length;
+  const arcadeStatus =
+    arcade.active === "circuit"
+      ? arcade.trail.at(-1) === EXIT
+        ? "Circuit restored."
+        : `${relays} of 3 relays connected.`
+      : arcade.active === "pulse"
+        ? arcade.pulse.phase === "won"
+          ? "All three signals decoded."
+          : arcade.pulse.phase === "retry"
+            ? "Try again at Show lights."
+            : arcade.pulse.phase === "show"
+              ? "Watch the lights."
+              : "Repeat the sequence."
+        : "Drive onto a start tile or tap it.";
+
+  useEffect(() => {
+    const section = hero.current;
+    const screen = stage.current;
+    if (!touring || !section || !screen) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const length = section.offsetHeight - screen.offsetHeight;
+      if (length <= 0) return;
+      const top = Number.parseFloat(getComputedStyle(screen).top) || 0;
+      const progress = Math.max(
+        0,
+        Math.min(1, (top - section.getBoundingClientRect().top) / length),
+      );
+      const opening = worldWindow(progress, 0, WORLD_LAUNCH_PORTION);
+      const tour = worldWindow(progress, WORLD_LAUNCH_PORTION, WORLD_END_START);
+      const closing = worldWindow(progress, WORLD_END_START, 1);
+      const packing = worldWindow(opening, 0.035, PACK_COMPLETE);
+      const pack = packing * packing * (3 - 2 * packing);
+      const drop = worldWindow(opening, DROP_START, DROP_HANDOFF);
+      const orbs = 1 - worldWindow(opening, 0.045, 0.44);
+      const copy = 1 - worldWindow(opening, 0.52, 0.77);
+      const lastOpening = pose.current.introProgress;
+      if (
+        lastOpening > 0.05 &&
+        lastOpening < PACK_COMPLETE &&
+        opening >= PACK_COMPLETE
+      )
+        playCue("assemble");
+      if (lastOpening > 0.05 && lastOpening < DROP_LAND && opening >= DROP_LAND)
+        playCue("drop");
+      pose.current.introProgress = opening;
+      pose.current.tourProgress = tour;
+      pose.current.closingProgress = closing;
+      screen.style.setProperty(
+        "--launch-bg",
+        String(1 - worldWindow(opening, 0.47, 0.85)),
+      );
+      screen.style.setProperty(
+        "--launch-cube",
+        String(1 - worldWindow(opening, 0.705, DROP_HANDOFF)),
+      );
+      screen.style.setProperty("--launch-drop", `${drop ** 2 * 15}vh`);
+      screen.style.setProperty("--launch-inset", `${-drop * 7}vw`);
+      screen.style.setProperty(
+        "--launch-tilt",
+        `${-27 + pack * 3 - drop * 29}deg`,
+      );
+      screen.style.setProperty(
+        "--launch-roll",
+        `${-7 + pack * 7 + drop * 31}deg`,
+      );
+      screen.style.setProperty("--launch-spread", String(1.5 - pack * 0.49));
+      screen.style.setProperty("--launch-scatter", `${4 * (1 - pack)}deg`);
+      screen.style.setProperty("--launch-orbs", String(orbs));
+      screen.style.setProperty("--launch-copy", String(copy));
+      screen.style.setProperty(
+        "--launch-copy-visibility",
+        copy > 0 ? "visible" : "hidden",
+      );
+      screen.style.setProperty(
+        "--launch-orb-visibility",
+        orbs > 0 ? "visible" : "hidden",
+      );
+      screen.style.setProperty(
+        "--end-cloud",
+        String(worldWindow(closing, 0.04, 0.66)),
+      );
+      screen.style.setProperty("--end-cloud-rise", `${(1 - closing) * 13}%`);
+      screen.style.setProperty("--end-mist", `${(1 - closing) * 15}%`);
+      setFinishVisible(closing >= 0.68);
+      screen.style.setProperty("--journey", String(progress));
+      setChapterIndex(CHAPTERS.findLastIndex(({ at }) => tour >= at));
+      refresh.current?.();
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [playCue, touring]);
+
+  const connect = useCallback((invalidate: () => void) => {
+    refresh.current = invalidate;
+    setReady(true);
+    invalidate();
+    return () => {
+      refresh.current = null;
+      setReady(false);
+    };
+  }, []);
+
+  const onUnavailable = useCallback(() => {
+    setUnavailable(true);
+    setRoaming(false);
+    pose.current.mode = "tour";
+    stopMotion();
+  }, [stopMotion]);
+
+  function startExploring(
+    id?: WorldStopId,
+    arrival?: { x: number; z: number; yaw: number },
+  ) {
+    if (id !== "arcade" && location.hash === "#arcade") clearWorldHash();
+    if (!live) {
+      openWorldOverlay("places");
+      return;
+    }
+    setFramedExhibit(null);
+    if (!roaming) {
+      playCue("enter");
+      storyScroll.current = window.scrollY;
+      pose.current.mode = "roam";
+      pose.current.vehicle = "rover";
+      pose.current.orbit = 0;
+      if (!chosenCamera.current) {
+        const view = matchMedia(MOBILE_DRIVE_QUERY).matches
+          ? "isometric"
+          : "third";
+        pose.current.cameraView = view;
+        setCameraView(view);
+      }
+      setVehicle("rover");
+      setActive(null);
+    }
+    if (arrival) {
+      cancelRace();
+      stopMotion();
+      Object.assign(pose.current, {
+        x: arrival.x,
+        z: arrival.z,
+        yaw: arrival.yaw,
+        vehicle: "rover",
+        orbit: 0,
+        pitch: WORLD_START.pitch,
+      });
+      setVehicle("rover");
+      setActive(null);
+      setNearby(null);
+    }
+    if (id === "arcade") {
+      pose.current.cameraView = "isometric";
+      pose.current.orbit = -1.13;
+      setCameraView("isometric");
+      changeZoom(73);
+    } else if (id) {
+      cancelRace();
+      const stop = WORLD_STOPS.find((entry) => entry.id === id);
+      if (stop) {
+        pose.current.vehicle = "rover";
+        pose.current.x = stop.position[0];
+        pose.current.z = stop.position[2] + 1.24;
+        pose.current.yaw = Math.PI;
+        setVehicle("rover");
+      }
+      select(id);
+    }
+    setOverlay(null);
+    setRoaming(true);
+    const current = pose.current;
+    setPosition({
+      x: current.x,
+      z: current.z,
+      yaw: current.yaw,
+      speed: current.speed,
+      dock: nearbyDock(current)?.id ?? null,
+    });
+    refresh.current?.();
+    requestAnimationFrame(() => {
+      hero.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      if (id && id !== "arcade")
+        storyHeading.current?.focus({ preventScroll: true });
+      else map.current?.focus({ preventScroll: true });
+    });
+  }
+
+  function startRace() {
+    startExploring(undefined, RALLY_ARRIVAL);
+    run.current = { checkpoint: 0, start: performance.now() };
+    setCheckpoint(0);
+    refresh.current?.();
+  }
+
+  function cycleCamera() {
+    const index = CAMERA_VIEWS.findIndex(
+      ({ id }) => id === pose.current.cameraView,
+    );
+    const next = CAMERA_VIEWS[(index + 1) % CAMERA_VIEWS.length];
+    playCue("camera");
+    chosenCamera.current = true;
+    pose.current.cameraView = next.id;
+    pose.current.orbit =
+      next.id === "isometric" && isArcadeCourt(pose.current.x, pose.current.z)
+        ? -1.13
+        : 0;
+    pose.current.pitch = WORLD_START.pitch;
+    setCameraView(next.id);
+    setFramedExhibit(null);
+    map.current?.focus({ preventScroll: true });
+    refresh.current?.();
+  }
+
+  function select(id: WorldPlaceId) {
+    setFramedExhibit(null);
+    stopMotion();
+    setActive(id);
+    if (!WORLD_FINDS.some((find) => find.id === id) || visited.has(id)) return;
+    playCue("discovery");
+    const next = new Set([...visited, id]);
+    setVisited(next);
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify([...next]));
+    } catch {
+      // Keep session progress when browser storage is unavailable.
+    }
+  }
+
+  function openNearby(id: WorldPlaceId) {
+    if (id === "arcade" && live) {
+      startExploring(id, ARCADE_ARRIVAL);
+      return;
+    }
+    select(id);
+    requestAnimationFrame(() =>
+      storyHeading.current?.focus({ preventScroll: true }),
+    );
+  }
+
+  function goTo(id: WorldStopId) {
+    if (live) {
+      startExploring(id, id === "arcade" ? ARCADE_ARRIVAL : undefined);
+      return;
+    }
+    setOverlay(null);
+    openNearby(id);
+  }
+
+  function openWorldOverlay(next: Overlay) {
+    if (themesOpen) closeThemes(false);
+    if (overlay === next) {
+      closeWorldOverlay();
+      return;
+    }
+    stopMotion();
+    setOverlay(next);
+  }
+
+  function closeWorldOverlay() {
+    setOverlay(null);
+    requestAnimationFrame(() => {
+      if (ending) endExplore.current?.focus({ preventScroll: true });
+      else if (roaming) map.current?.focus({ preventScroll: true });
+      else placesTrigger.current?.focus({ preventScroll: true });
+    });
+  }
+
+  function travelToPlace({ destination }: WorldDirectoryPlace) {
+    if (destination.kind === "stop") goTo(destination.stop);
+    else if (destination.kind === "rally") startRace();
+    else startExploring(undefined, destination.position);
+  }
+
+  useEffect(() => {
+    if (themesOpen) {
+      stopMotion();
+      setOverlay(null);
+    }
+  }, [stopMotion, themesOpen]);
+
+  useEffect(() => () => updateMotor(0), [updateMotor]);
+
+  useEffect(() => {
+    if (theme.id !== "night")
+      setActive((id) =>
+        WORLD_FINDS.some((find) => find.id === id && "nightOnly" in find)
+          ? null
+          : id,
+      );
+  }, [theme.id]);
+
+  useEffect(() => {
+    function openMapFromHash() {
+      if (location.hash !== "#world-map") return;
+      clearWorldHash();
+      stopMotion();
+      setOverlay("places");
+    }
+    openMapFromHash();
+    window.addEventListener("hashchange", openMapFromHash);
+    return () => window.removeEventListener("hashchange", openMapFromHash);
+  }, [stopMotion]);
+
+  const openArcadeFromHash = useEffectEvent(() => {
+    if (
+      location.hash === "#arcade" &&
+      (live || unavailable || !matchMedia(MOTION_QUERY).matches)
+    )
+      goTo("arcade");
+  });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Effect events read the latest world state.
+  useEffect(() => {
+    const open = () => openArcadeFromHash();
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [live, unavailable]);
+
+  function backToTop() {
+    clearWorldHash();
+    document.getElementById("landing-title")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function frameExhibit(id: WorldStopId | null) {
+    stopMotion();
+    setActive(null);
+    setFramedExhibit(id);
+    map.current?.focus({ preventScroll: true });
+    refresh.current?.();
+  }
+
+  function exit() {
+    if (location.hash === "#arcade") clearWorldHash();
+    cancelRace();
+    setFramedExhibit(null);
+    setZoomOpen(false);
+    setOverlay(null);
+    stopMotion();
+    setActive(null);
+    pose.current.mode = "tour";
+    setRoaming(false);
+    refresh.current?.();
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: storyScroll.current, behavior: "instant" });
+      (endExplore.current ?? document.getElementById("landing-title"))?.focus({
+        preventScroll: true,
+      });
+    });
+  }
+
+  function resume() {
+    if (location.hash === "#arcade") clearWorldHash();
+    setActive(null);
+    map.current?.focus({ preventScroll: true });
+  }
+
+  function changeVehicleAtDock() {
+    const current = pose.current;
+    const pier = nearbyDock(current);
+    if (!pier) return;
+
+    cancelRace();
+    setFramedExhibit(null);
+    stopMotion();
+    playCue("dock");
+    const nextVehicle = current.vehicle === "rover" ? "ship" : "rover";
+    const [x, z] = nextVehicle === "ship" ? pier.water : pier.land;
+    Object.assign(current, {
+      vehicle: nextVehicle,
+      x,
+      z,
+      yaw: nextVehicle === "ship" ? pier.yaw : pier.yaw + Math.PI,
+      orbit: 0,
+    });
+    setVehicle(nextVehicle);
+    setNearby(null);
+    setActive(null);
+    setPosition({ x, z, yaw: current.yaw, speed: 0, dock: pier.id });
+    map.current?.focus({ preventScroll: true });
+    refresh.current?.();
+  }
+
+  function tapDirection(direction: WorldDirection) {
+    setFramedExhibit(null);
+    const input = new Set([direction]);
+    const current = pose.current;
+    if (direction === "left" || direction === "right") {
+      current.orbit += direction === "left" ? 0.12 : -0.12;
+    } else {
+      for (let step = 0; step < 6; step++)
+        stepWorldDrive(current, input, 0.036, undefined, theme.id === "night");
+    }
+    refresh.current?.();
+  }
+
+  function moveJoystick(event: PointerEvent<HTMLDivElement>) {
+    if (joystickPointer.current !== event.pointerId) return;
+    if (
+      event.type === "pointermove" &&
+      event.pointerType === "mouse" &&
+      !(event.buttons & 1)
+    ) {
+      releaseJoystick();
+      return;
+    }
+    const surface = event.currentTarget;
+    const bounds = surface.getBoundingClientRect();
+    const radius = bounds.width * 0.29;
+    const dx = (event.clientX - bounds.left - bounds.width / 2) / radius;
+    const dy = (event.clientY - bounds.top - bounds.height / 2) / radius;
+    const distance = Math.hypot(dx, dy);
+    const limit = Math.max(1, distance);
+    const pressure = Math.max(0, (Math.min(1, distance) - 0.14) / 0.86);
+    const strength = distance ? pressure / distance : 0;
+    pose.current.analog.steering = -dx * strength;
+    pose.current.analog.throttle = -dy * strength;
+    surface.style.setProperty("--stick-x", `${(dx * radius) / limit}px`);
+    surface.style.setProperty("--stick-y", `${(dy * radius) / limit}px`);
+    refresh.current?.();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (
+      !roaming ||
+      overlay !== null ||
+      themesOpen ||
+      event.target !== event.currentTarget ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey
+    )
+      return;
+    const key = event.key.toLowerCase();
+    const direction = WORLD_KEYS[key];
+    if (direction) {
+      event.preventDefault();
+      setFramedExhibit(null);
+      pose.current.keys.set(key, direction);
+      refresh.current?.();
+      return;
+    }
+    if ((key === "e" || key === "enter") && !event.repeat) {
+      if (framedExhibit && monitor) {
+        event.preventDefault();
+        router.push(monitor.stop.href);
+      } else if (nearbyDock(pose.current)) {
+        event.preventDefault();
+        changeVehicleAtDock();
+      } else if (pose.current.vehicle === "rover") {
+        const exhibit = nearbyWorldExhibit(pose.current.x, pose.current.z);
+        if (exhibit) {
+          event.preventDefault();
+          frameExhibit(exhibit.stop.id);
+          return;
+        }
+        const id = nearbyWorldStop(
+          pose.current.x,
+          pose.current.z,
+          theme.id === "night",
+        );
+        if (id) {
+          event.preventDefault();
+          openNearby(id);
+        }
+      }
+    }
+  }
+
+  const onWorldShortcut = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (!isShortcut(event)) return;
+    const key = event.key.toLowerCase();
+    if (key === "b" && (roaming || overlay)) {
+      event.preventDefault();
+      if (roaming) exit();
+      else closeWorldOverlay();
+    } else if (key === "m") {
+      event.preventDefault();
+      openWorldOverlay("places");
+    } else if (key === "c" && roaming && !overlay && !active) {
+      event.preventDefault();
+      cycleCamera();
+    } else if (key === "escape" && !themesOpen && (overlay || roaming)) {
+      event.preventDefault();
+      if (overlay) closeWorldOverlay();
+      else if (active) resume();
+      else if (framedExhibit) frameExhibit(null);
+      else exit();
+    }
+  });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: The effect event reads the current tour, sound and overlay state.
+  useEffect(() => {
+    const listen = (event: globalThis.KeyboardEvent) => onWorldShortcut(event);
+    document.addEventListener("keydown", listen);
+    return () => document.removeEventListener("keydown", listen);
+  }, []);
+
+  return (
+    <section
+      aria-labelledby="landing-title"
+      className={styles.hero}
+      data-touring={touring}
+      data-ending={ending && !browsing}
+      data-browsing={browsing}
+      data-roaming={roaming}
+      data-world-theme={theme.id}
+      id="world"
+      ref={hero}
+    >
+      <div
+        className={styles.stage}
+        data-phase={ending ? "End cloud" : (chapter?.label ?? "Intro")}
+        ref={stage}
+      >
+        <WorldLaunch />
+        <div
+          className={styles.copy}
+          data-compact={Boolean(chapter || selected || roaming || ending)}
+        >
+          {!(chapter || selected || roaming || ending) && (
+            <p className={styles.byline}>Software developer</p>
+          )}
+          <h1
+            id="landing-title"
+            className={
+              chapter || selected || roaming || ending ? "sr-only" : undefined
+            }
+            tabIndex={-1}
+          >
+            akxost
+          </h1>
+          {!chapter && !selected && !roaming && !ending && (
+            <>
+              <p className={styles.lede}>
+                We build web, mobile, and desktop software. Dashboards, workflow
+                tools, and data products.
+              </p>
+              <div className={styles.actions}>
+                {enabled && !unavailable ? (
+                  <ScrollArrowLink
+                    className={styles.primary}
+                    href="#world-first-stop"
+                  >
+                    Start the tour
+                  </ScrollArrowLink>
+                ) : (
+                  <Link className={styles.primary} href="/projects">
+                    View work <ArrowUpRight aria-hidden="true" size={16} />
+                  </Link>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        {chapter && (
+          <div className={styles.chapter} key={chapter.id}>
+            <p className={styles.stageLabel}>How I build</p>
+            <h2>{chapter.label}</h2>
+            <p className={styles.stageDescription}>{chapter.line}</p>
+            {chapter.id === "scope" && (
+              <div className={styles.handoff}>
+                <button
+                  type="button"
+                  className={styles.driveButton}
+                  onClick={() => startExploring()}
+                >
+                  Drive the rover
+                </button>
+                <span className={styles.keyboardInstructions}>
+                  <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or arrow
+                  keys to drive.
+                </span>
+                <span className={styles.touchInstructions}>
+                  Drag the joystick to drive.
+                </span>
+              </div>
+            )}
+            {chapter.place && (
+              <Link className={styles.proof} href={chapter.place.href}>
+                {chapter.place.proof}{" "}
+                <ArrowUpRight aria-hidden="true" size={16} />
+                {"preview" in chapter && (
+                  <span className="sr-only">. {chapter.preview.alt}</span>
+                )}
+              </Link>
+            )}
+          </div>
+        )}
+
+        {selected && !browsing && (
+          <div className={styles.story} data-lenis-prevent>
+            {selected.id === "arcade" ? (
+              <div className={styles.arcadeToolbar}>
+                <p className={styles.stageLabel}>Arcade</p>
+                <button
+                  className={styles.clearPlace}
+                  type="button"
+                  onClick={resume}
+                >
+                  <X aria-hidden="true" size={14} />{" "}
+                  {roaming ? "Back to driving" : "Close"}
+                </button>
+              </div>
+            ) : (
+              <p className={styles.stageLabel}>{selected.name}</p>
+            )}
+            <h2 ref={storyHeading} tabIndex={-1}>
+              {selected.title}
+            </h2>
+            {selected.id !== "arcade" && (
+              <p className={styles.stageDescription}>{selected.description}</p>
+            )}
+            {selected.id === "arcade" ? (
+              <WorldArcade />
+            ) : "game" in selected ? (
+              <WorldGame game={selected.game} />
+            ) : (
+              <Link className={styles.proof} href={selected.href}>
+                {selected.id === "contact"
+                  ? selected.proof
+                  : `See ${selected.proof}`}
+                <ArrowUpRight aria-hidden="true" size={17} />
+              </Link>
+            )}
+            {roaming && selectedExhibit && (
+              <button
+                className={styles.clearPlace}
+                type="button"
+                onClick={() => frameExhibit(selectedExhibit.stop.id)}
+              >
+                View monitor
+              </button>
+            )}
+            {selected.id !== "arcade" && (
+              <button
+                className={styles.clearPlace}
+                onClick={resume}
+                type="button"
+              >
+                {roaming ? "Back to exploring" : "Close"}
+              </button>
+            )}
+          </div>
+        )}
+
+        <section
+          aria-label="Interactive software development world"
+          aria-describedby={
+            roaming && !selected && !browsing ? "world-instructions" : undefined
+          }
+          data-lenis-prevent={roaming ? "" : undefined}
+          className={styles.map}
+          data-ready={live}
+          inert={browsing}
+          ref={map}
+          tabIndex={roaming && !browsing ? 0 : undefined}
+          onKeyDown={onKeyDown}
+          onKeyUp={(event) => {
+            pose.current.keys.delete(event.key.toLowerCase());
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              stopMotion();
+          }}
+        >
+          <div className={styles.poster} aria-hidden="true" />
+          {showScene && (
+            <div
+              className={styles.scene}
+              data-world-cursor={
+                roaming && !browsing && !framedExhibit ? "orbit" : undefined
+              }
+              onPointerDown={(event) => {
+                if (
+                  !roaming ||
+                  browsing ||
+                  !event.isPrimary ||
+                  event.button !== 0
+                )
+                  return;
+                map.current?.focus({ preventScroll: true });
+                if (framedExhibit) return;
+                drag.current = {
+                  id: event.pointerId,
+                  x: event.clientX,
+                  y: event.clientY,
+                };
+              }}
+              onPointerMove={(event) => {
+                const gesture = drag.current;
+                if (!roaming || !gesture || gesture.id !== event.pointerId)
+                  return;
+                const x = event.clientX - gesture.x;
+                const y = event.clientY - gesture.y;
+                if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+                  if (Math.hypot(x, y) < 4) return;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }
+                pose.current.orbit -= x * 0.009;
+                pose.current.pitch = Math.min(
+                  1.19,
+                  Math.max(0.34, pose.current.pitch + y * 0.007),
+                );
+                gesture.x = event.clientX;
+                gesture.y = event.clientY;
+                refresh.current?.();
+              }}
+              onPointerUp={() => {
+                drag.current = null;
+              }}
+              onPointerCancel={() => {
+                drag.current = null;
+              }}
+              onLostPointerCapture={() => {
+                drag.current = null;
+              }}
+              onPointerLeave={(event) => {
+                if (!event.currentTarget.hasPointerCapture(event.pointerId))
+                  drag.current = null;
+              }}
+            >
+              <WorldBoundary onUnavailable={onUnavailable}>
+                <DeveloperWorld
+                  connect={connect}
+                  arcade={arcade}
+                  onArcadeTile={chooseArcadeTile}
+                  theme={theme}
+                  checkpoint={checkpoint}
+                  activeExhibit={roaming ? monitor?.stop.id : chapter?.id}
+                  framedExhibit={roaming ? framedExhibit : null}
+                  onNearby={setNearby}
+                  onPosition={recordPosition}
+                  onUnavailable={onUnavailable}
+                  onSelect={openNearby}
+                  onProject={router.push}
+                  pose={pose}
+                />
+              </WorldBoundary>
+            </div>
+          )}
+          {roaming && !selected && !browsing && (
+            <>
+              <div
+                className={styles.mapTools}
+                data-arcade={inArcade}
+                data-framed={Boolean(framedExhibit)}
+                data-zoom-open={zoomOpen}
+              >
+                <WorldMinimap
+                  position={position}
+                  checkpoint={checkpoint}
+                  theme={theme}
+                  visited={visited}
+                  vehicle={vehicle}
+                  onExpand={() => openWorldOverlay("places")}
+                />
+                <label className={styles.zoomControl} id="world-camera-zoom">
+                  <span>
+                    Zoom <output>{zoom}%</output>
+                  </span>
+                  <input
+                    aria-label="Camera zoom"
+                    aria-valuetext={`${zoom}%`}
+                    min={55}
+                    max={150}
+                    step={1}
+                    type="range"
+                    value={zoom}
+                    onChange={(event) =>
+                      changeZoom(Number(event.currentTarget.value))
+                    }
+                  />
+                </label>
+                <button
+                  aria-keyshortcuts="C"
+                  aria-label={`Change camera. Current view: ${CAMERA_VIEWS.find(({ id }) => id === cameraView)?.label}`}
+                  className={styles.cameraControl}
+                  onClick={cycleCamera}
+                  type="button"
+                >
+                  <Camera aria-hidden="true" size={15} />
+                  <span>
+                    {CAMERA_VIEWS.find(({ id }) => id === cameraView)?.label}
+                  </span>
+                  <Kbd className={styles.keyboardInstructions}>C</Kbd>
+                </button>
+                <button
+                  aria-controls="world-camera-zoom"
+                  aria-expanded={zoomOpen}
+                  className={styles.zoomToggle}
+                  onClick={() => setZoomOpen((open) => !open)}
+                  type="button"
+                >
+                  <SlidersHorizontal aria-hidden="true" size={15} /> Zoom
+                </button>
+              </div>
+              <p className={styles.instructions} id="world-instructions">
+                <span className={styles.keyboardInstructions}>
+                  <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or arrow
+                  keys to drive. <Kbd>C</Kbd> changes camera. Scroll to zoom.
+                </span>
+                <span className={styles.touchInstructions}>
+                  Drag the joystick to drive. Swipe the scene to look around.
+                </span>
+              </p>
+              {!framedExhibit && (checkpoint !== null || lastTime !== null) && (
+                <div className={styles.raceHud}>
+                  <span aria-live="polite">
+                    {checkpoint === null
+                      ? `Finished in ${raceTime(lastTime ?? 0)}`
+                      : `Windward rally · ${checkpoint}/${WINDWARD_COURSE.checkpoints.length}`}
+                    {bestTime !== null && (
+                      <small>Best {raceTime(bestTime)}</small>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (checkpoint === null) startRace();
+                      else {
+                        cancelRace();
+                        map.current?.focus({ preventScroll: true });
+                      }
+                    }}
+                  >
+                    {checkpoint === null ? "Run again" : "End rally"}
+                  </button>
+                </div>
+              )}
+              {inArcade && !framedExhibit && (
+                <output className={styles.arcadeStatus}>
+                  <strong>
+                    {arcade.active === "circuit"
+                      ? "Circuit Run"
+                      : arcade.active === "pulse"
+                        ? "Pulse Sequence"
+                        : "Arcade"}
+                  </strong>
+                  <span>{arcadeStatus}</span>
+                </output>
+              )}
+              <div className={styles.nearby}>
+                <p aria-live="polite" className="sr-only">
+                  {dock && !framedExhibit
+                    ? `Near ${dock.name}`
+                    : monitor
+                      ? `Near the ${monitor.stop.proof} monitor`
+                      : closest
+                        ? `Near ${closest.name}`
+                        : ""}
+                </p>
+                {dock && !framedExhibit ? (
+                  <button
+                    className={styles.nearbyButton}
+                    type="button"
+                    onClick={changeVehicleAtDock}
+                  >
+                    <Anchor aria-hidden="true" size={16} />
+                    {vehicle === "ship" ? "Dock and drive" : "Board ship"}
+                  </button>
+                ) : monitor ? (
+                  <div className={styles.monitorActions}>
+                    <button
+                      className={styles.nearbyButton}
+                      type="button"
+                      onClick={() =>
+                        frameExhibit(framedExhibit ? null : monitor.stop.id)
+                      }
+                    >
+                      <Focus aria-hidden="true" size={16} />
+                      {framedExhibit
+                        ? "Back to driving"
+                        : `View ${monitor.stop.proof}`}
+                    </button>
+                    {framedExhibit && (
+                      <Link
+                        className={styles.monitorLink}
+                        href={monitor.stop.href}
+                      >
+                        Open project
+                      </Link>
+                    )}
+                  </div>
+                ) : (
+                  closest && (
+                    <button
+                      className={styles.nearbyButton}
+                      data-find={!("map" in closest)}
+                      onClick={() => openNearby(closest.id)}
+                      type="button"
+                    >
+                      <LocateFixed aria-hidden="true" size={16} />
+                      {closest.id === "arcade"
+                        ? "Go to the"
+                        : "nightOnly" in closest
+                          ? "Discover"
+                          : "game" in closest
+                            ? "Play"
+                            : "map" in closest
+                              ? "Open"
+                              : "Read"}{" "}
+                      {closest.name}
+                    </button>
+                  )
+                )}
+              </div>
+              {!framedExhibit && (
+                <div
+                  aria-hidden="true"
+                  className={styles.joystick}
+                  ref={joystick}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0 || joystickPointer.current !== null)
+                      return;
+                    event.preventDefault();
+                    map.current?.focus({ preventScroll: true });
+                    joystickPointer.current = event.pointerId;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    event.currentTarget.dataset.engaged = "true";
+                    moveJoystick(event);
+                  }}
+                  onPointerMove={moveJoystick}
+                  onLostPointerCapture={(event) => {
+                    if (joystickPointer.current === event.pointerId)
+                      releaseJoystick();
+                  }}
+                >
+                  <ArrowUp className={styles.stickForward} size={14} />
+                  <span className={styles.stickKnob} />
+                </div>
+              )}
+              <fieldset
+                className={styles.directionPad}
+                hidden={Boolean(framedExhibit)}
+              >
+                <legend className="sr-only">
+                  {vehicle === "rover" ? "Drive the rover" : "Steer the ship"}
+                </legend>
+                {DIRECTIONS.map(({ id, label, Icon }) => (
+                  <button
+                    aria-label={label}
+                    className={styles.direction}
+                    data-direction={id}
+                    key={id}
+                    type="button"
+                    onPointerDown={(event) => {
+                      if (event.button !== 0) return;
+                      setFramedExhibit(null);
+                      if (event.pointerType === "touch") event.preventDefault();
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      pose.current.keys.set(`pad:${event.pointerId}`, id);
+                      refresh.current?.();
+                    }}
+                    onPointerUp={(event) =>
+                      pose.current.keys.delete(`pad:${event.pointerId}`)
+                    }
+                    onPointerCancel={(event) =>
+                      pose.current.keys.delete(`pad:${event.pointerId}`)
+                    }
+                    onLostPointerCapture={(event) =>
+                      pose.current.keys.delete(`pad:${event.pointerId}`)
+                    }
+                    onClick={(event) => {
+                      if (event.detail === 0) tapDirection(id);
+                    }}
+                  >
+                    <Icon aria-hidden="true" size={19} />
+                  </button>
+                ))}
+              </fieldset>
+            </>
+          )}
+        </section>
+
+        {touring && !browsing && (
+          <WorldEnd
+            active={ending}
+            back={backToTop}
+            explore={() => startExploring()}
+            openMap={() => openWorldOverlay("places")}
+            exploreButton={endExplore}
+            sound={sound}
+          />
+        )}
+
+        {browsing && (
+          <WorldPlaces
+            places={directory}
+            position={position}
+            roaming={roaming}
+            checkpoint={checkpoint}
+            theme={theme}
+            visited={visited}
+            vehicle={vehicle}
+            live={live}
+            onTravel={travelToPlace}
+            onClose={closeWorldOverlay}
+          />
+        )}
+
+        <div className={styles.controls} hidden={ending && !browsing}>
+          {touring && (
+            <span className={styles.track} aria-hidden="true">
+              <i />
+            </span>
+          )}
+          <div className={styles.tourActions}>
+            {roaming && (
+              <button
+                className={styles.exploreControl}
+                aria-keyshortcuts="B"
+                onClick={exit}
+                type="button"
+              >
+                <X aria-hidden="true" size={16} /> Back to tour
+                <Kbd className={styles.keyboardInstructions} aria-hidden="true">
+                  B
+                </Kbd>
+              </button>
+            )}
+            <button
+              className={styles.soundControl}
+              type="button"
+              aria-keyshortcuts="N"
+              aria-label={
+                sound.soundOn ? "Mute sound and music" : "Play sound and music"
+              }
+              title={
+                sound.unavailable
+                  ? "Sound unavailable"
+                  : sound.soundOn
+                    ? "Mute sound and music"
+                    : "Play sound and music"
+              }
+              aria-pressed={sound.soundOn}
+              disabled={sound.unavailable}
+              onClick={() => void sound.toggleSound()}
+            >
+              {sound.soundOn ? (
+                <Volume2 aria-hidden="true" size={18} />
+              ) : (
+                <VolumeX aria-hidden="true" size={18} />
+              )}
+              <span>Sound</span>
+              <Kbd className={styles.keyboardInstructions} aria-hidden="true">
+                N
+              </Kbd>
+            </button>
+            <button
+              className={styles.worldControl}
+              type="button"
+              aria-expanded={themesOpen}
+              aria-controls="studio-themes"
+              onClick={(event) => openThemes(event.currentTarget)}
+            >
+              <SunMoon aria-hidden="true" size={16} /> Themes
+              <Kbd
+                className={styles.keyboardInstructions}
+                aria-hidden="true"
+                title="T cycles through themes"
+              >
+                T
+              </Kbd>
+            </button>
+            <button
+              ref={placesTrigger}
+              className={styles.worldControl}
+              type="button"
+              aria-keyshortcuts="M"
+              aria-expanded={browsing}
+              aria-controls="world-places"
+              onClick={() => openWorldOverlay("places")}
+            >
+              <MapIcon aria-hidden="true" size={16} /> Map
+              <Kbd className={styles.keyboardInstructions} aria-hidden="true">
+                M
+              </Kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+      <span id="arcade" className={styles.arcadeAnchor} aria-hidden="true" />
+      <span
+        id="world-first-stop"
+        className={styles.jumpAnchor}
+        aria-hidden="true"
+      />
+    </section>
+  );
+}

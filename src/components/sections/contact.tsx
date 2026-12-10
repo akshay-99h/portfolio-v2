@@ -1,10 +1,11 @@
 "use client";
 
+import { ArrowUpRight, Check, Copy, LoaderCircle } from "lucide-react";
 import * as React from "react";
 
-import { SectionContainer } from "@/components/layout/section-container";
-import { Button } from "@/components/ui/button";
+import { CONTACT_LIMITS, isContactEmail } from "@/lib/contact";
 import { BASICS } from "@/lib/data/resume";
+import styles from "./studio-pages.module.css";
 
 const INITIAL_STATE = {
   name: "",
@@ -12,19 +13,28 @@ const INITIAL_STATE = {
   message: "",
 };
 
-function isValidEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
 function ContactSection() {
   const [formState, setFormState] = React.useState(INITIAL_STATE);
   const [status, setStatus] = React.useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [error, setError] = React.useState<string | null>(null);
+  const [clipboard, setClipboard] = React.useState<
+    "idle" | "copied" | "failed"
+  >("idle");
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(BASICS.contact.email);
+      setClipboard("copied");
+    } catch {
+      setClipboard("failed");
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "loading") return;
     setError(null);
 
     if (!formState.name || !formState.email || !formState.message) {
@@ -32,7 +42,7 @@ function ContactSection() {
       return;
     }
 
-    if (!isValidEmail(formState.email)) {
+    if (!isContactEmail(formState.email.trim())) {
       setError("Enter a valid email address.");
       return;
     }
@@ -68,118 +78,149 @@ function ContactSection() {
     if (error) setError(null);
   }
 
-  const fieldClass =
-    "w-full border border-border bg-transparent px-4 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/55 focus:border-foreground";
-
   return (
-    <SectionContainer id="contact" className="pb-14 sm:pb-18">
-      <div className="max-w-3xl">
-        <p className="section-kicker">Contact</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Want to work together?
-        </h1>
-        <p className="section-copy mt-4 text-sm sm:text-base">
-          If you are building something interesting, exploring a collaboration,
-          or want another builder in the room, send it over. Products, games,
-          tools, and odd technical experiments are all fair game.
+    <main
+      id="contact"
+      className={`${styles.container} ${styles.contactLayout}`}
+    >
+      <div className={styles.contactIntro}>
+        <h1 className={styles.heading}>Let’s talk.</h1>
+        <p className={styles.lede}>
+          Tell me what you’re building and where you’d like help.
         </p>
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-        <form
-          className="space-y-4 border-y border-border py-5"
-          onSubmit={handleSubmit}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="space-y-2 text-sm">
-              <span className="section-kicker">Name</span>
-              <input
-                className={fieldClass}
-                placeholder="Your name"
-                value={formState.name}
-                onChange={(event) =>
-                  handleFieldChange("name", event.target.value)
-                }
-              />
-            </label>
-            <label className="space-y-2 text-sm">
-              <span className="section-kicker">Email</span>
-              <input
-                className={fieldClass}
-                placeholder="you@email.com"
-                type="email"
-                value={formState.email}
-                onChange={(event) =>
-                  handleFieldChange("email", event.target.value)
-                }
-              />
-            </label>
-          </div>
-
-          <label className="block space-y-2 text-sm">
-            <span className="section-kicker">Message</span>
-            <textarea
-              className={`${fieldClass} min-h-[180px]`}
-              placeholder="What you are making, where you want help, timeline, and any technical constraints."
-              value={formState.message}
+      <form
+        aria-busy={status === "loading"}
+        aria-labelledby="contact-form-title"
+        className={`${styles.form} space-y-4`}
+        onSubmit={handleSubmit}
+      >
+        <h2 id="contact-form-title">Send a message</h2>
+        <div className={styles.fields}>
+          <label>
+            <span>Name</span>
+            <input
+              autoComplete="name"
+              disabled={status === "loading"}
+              maxLength={CONTACT_LIMITS.name}
+              required
+              className={styles.field}
+              placeholder="Your name"
+              value={formState.name}
               onChange={(event) =>
-                handleFieldChange("message", event.target.value)
+                handleFieldChange("name", event.target.value)
               }
             />
           </label>
+          <label>
+            <span>Email</span>
+            <input
+              autoComplete="email"
+              disabled={status === "loading"}
+              maxLength={CONTACT_LIMITS.email}
+              required
+              className={styles.field}
+              placeholder="you@email.com"
+              type="email"
+              value={formState.email}
+              onChange={(event) =>
+                handleFieldChange("email", event.target.value)
+              }
+            />
+          </label>
+        </div>
 
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
-          {status === "success" ? (
-            <p className="text-sm text-[color:var(--chart-1)]">
-              Message sent. I’ll reply within 24-48 hours.
-            </p>
-          ) : null}
+        <label>
+          <span>Message</span>
+          <textarea
+            disabled={status === "loading"}
+            maxLength={CONTACT_LIMITS.message}
+            required
+            className={styles.field}
+            placeholder="What would you like to build?"
+            value={formState.message}
+            onChange={(event) =>
+              handleFieldChange("message", event.target.value)
+            }
+          />
+        </label>
 
-          <Button disabled={status === "loading"} className="px-5">
-            {status === "loading" ? "Sending..." : "Send message"}
-          </Button>
-        </form>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        {status === "success" ? (
+          <output className="block text-sm text-signal">
+            Message sent. I’ll reply within two working days.
+          </output>
+        ) : null}
 
-        <aside className="space-y-5 border-y border-border py-5">
-          <div>
-            <p className="section-kicker">Direct</p>
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">
-              I am not using this site as a full-time job board. It is mainly
-              here for collaborations, side projects, game-adjacent ideas, and
-              conversations with people building thoughtful things.
-            </p>
-          </div>
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className={styles.submit}
+        >
+          {status === "loading" ? (
+            <>
+              <LoaderCircle
+                className="size-4 motion-safe:animate-spin"
+                aria-hidden="true"
+              />{" "}
+              Sending…
+            </>
+          ) : (
+            <>
+              Send message{" "}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </form>
 
-          <div className="space-y-3 border-t border-border pt-4 text-sm">
-            <p>
-              <span className="text-muted-foreground">Email:</span>{" "}
-              <a
-                className="hover:underline"
-                href={`mailto:${BASICS.contact.email}`}
-              >
-                {BASICS.contact.email}
-              </a>
-            </p>
-            <p>
-              <span className="text-muted-foreground">GitHub:</span>{" "}
-              <a className="hover:underline" href={BASICS.contact.github}>
-                github.com/akshay-99h
-              </a>
-            </p>
-            <p>
-              <span className="text-muted-foreground">LinkedIn:</span>{" "}
-              <a className="hover:underline" href={BASICS.contact.linkedin}>
-                linkedin.com/in/akshay-99h
-              </a>
-            </p>
-            <p>
-              <span className="text-muted-foreground">Location:</span>{" "}
-              {BASICS.location}
-            </p>
-          </div>
-        </aside>
-      </div>
-    </SectionContainer>
+      <aside className={styles.direct} aria-labelledby="direct-contact-title">
+        <h2 id="direct-contact-title">Reach me directly</h2>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <a
+            className={styles.directLink}
+            href={`mailto:${BASICS.contact.email}`}
+          >
+            {BASICS.contact.email}
+          </a>
+          <button
+            className={styles.copyEmail}
+            type="button"
+            onClick={copyEmail}
+          >
+            {clipboard === "copied" ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Copy size={14} aria-hidden="true" />
+            )}
+            {clipboard === "copied" ? "Copied" : "Copy email"}
+          </button>
+        </div>
+        <output
+          className={clipboard === "failed" ? "block text-sm" : "sr-only"}
+        >
+          {clipboard === "copied"
+            ? "Email address copied."
+            : clipboard === "failed"
+              ? "Select the email address above to copy it."
+              : ""}
+        </output>
+        <div className="flex flex-wrap gap-x-5">
+          <a className={styles.directLink} href={BASICS.contact.github}>
+            GitHub <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+          <a className={styles.directLink} href={BASICS.contact.linkedin}>
+            LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+        <p className="text-sm text-muted-foreground">{BASICS.location}</p>
+      </aside>
+    </main>
   );
 }
 

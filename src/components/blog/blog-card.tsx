@@ -1,9 +1,12 @@
+import { ArrowUpRight } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import type { BlogPost } from "@/types/blog";
 
-function BlogCard({ post }: { post: BlogPost }) {
+function BlogCard({ post, heading = 3 }: { post: BlogPost; heading?: 2 | 3 }) {
+  const Heading = heading === 2 ? "h2" : "h3";
   return (
-    <article className="group flex h-full flex-col justify-between border-b border-border py-5 transition-colors hover:border-foreground/35">
+    <article className="flex h-full flex-col justify-between py-6">
       <div className="space-y-4">
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span>{post.date}</span>
@@ -12,9 +15,13 @@ function BlogCard({ post }: { post: BlogPost }) {
         </div>
 
         <div>
-          <h3 className="text-xl font-semibold tracking-tight transition-colors group-hover:text-foreground/90">
+          <Heading className="flex items-start justify-between gap-3 text-xl font-bold tracking-tight sm:text-2xl">
             {post.title}
-          </h3>
+            <ArrowUpRight
+              className="mt-0.5 size-5 shrink-0 text-signal"
+              aria-hidden="true"
+            />
+          </Heading>
           <p className="mt-2 text-sm leading-7 text-muted-foreground">
             {post.excerpt}
           </p>

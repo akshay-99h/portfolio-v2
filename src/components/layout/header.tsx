@@ -1,182 +1,151 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, SunMoon, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import * as React from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
-import { BrandWordmark } from "@/components/layout/brand-wordmark";
-import { SoundToggle } from "@/components/layout/sound-toggle";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { Button } from "@/components/ui/button";
-import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
-import { cn } from "@/lib/utils";
+import { CubeMark } from "@/components/layout/brand-wordmark";
+import { ThemeSelection } from "@/components/layout/theme-toggle";
+import { useStudioSettings } from "@/components/providers/studio-settings-provider";
 
-const NAV_ITEMS = [
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Work" },
-  { href: "/tech", label: "Tech" },
-  { href: "/blog", label: "Writing" },
-];
+import styles from "./header.module.css";
 
-function Header() {
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [isHidden, setIsHidden] = React.useState(false);
+function Header({ immersive = false }: { immersive?: boolean }) {
+  const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const { themesOpen, openThemes, closeThemes } = useStudioSettings();
+  const menuId = useId();
+  const navigation = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
-  // Quiet authority: the title block steps aside on scroll-down,
-  // returns immediately on scroll-up.
-  React.useEffect(() => {
-    let lastY = window.scrollY;
-    let ticking = false;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Close the menu after browser history navigation.
+  useEffect(() => setIsOpen(false), [pathname]);
 
-    const onScroll = () => {
-      if (ticking) {
-        return;
+  useEffect(() => {
+    if (!isOpen && !themesOpen) return;
+
+    function dismissOnPointer(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !navigation.current?.contains(event.target) &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest('[aria-controls="studio-themes"]')
+        )
+      ) {
+        setIsOpen(false);
+        if (themesOpen) closeThemes(false);
       }
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const delta = y - lastY;
-        if (y < 96 || delta < -2) {
-          setIsHidden(false);
-        } else if (delta > 2) {
-          setIsHidden(true);
-        }
-        lastY = y;
-        ticking = false;
-      });
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Close the mobile menu whenever the route changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: close on every navigation
-  React.useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
-
-  // While the menu is open: freeze the page and let Escape close it.
-  React.useEffect(() => {
-    if (!isOpen) {
-      return;
     }
 
-    lockScroll();
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (!isOpen || event.key !== "Escape" || event.defaultPrevented) return;
+      setIsOpen(false);
+      menuButton.current?.focus();
+    }
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", dismissOnPointer);
+    document.addEventListener("keydown", dismissOnEscape);
 
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      unlockScroll();
+      document.removeEventListener("pointerdown", dismissOnPointer);
+      document.removeEventListener("keydown", dismissOnEscape);
     };
-  }, [isOpen]);
+  }, [closeThemes, isOpen, themesOpen]);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 border-b border-border/80 bg-background/95 px-4 backdrop-blur-sm transition-transform duration-300 sm:px-6",
-        isHidden && !isOpen ? "-translate-y-full" : "translate-y-0",
-      )}
-      style={
-        {
-          "--header-h": "4.25rem",
-          transitionTimingFunction: "var(--ease-out-strong)",
-        } as React.CSSProperties
-      }
-    >
-      <div className="mx-auto w-full max-w-[1320px]">
-        <div className="flex items-center justify-between gap-4 py-3.5">
-          <BrandWordmark className="text-[1.65rem] sm:text-[1.85rem]" />
+    <header className={styles.header} data-immersive={immersive}>
+      <div className={styles.inner}>
+        <Link
+          href="/"
+          className={styles.brand}
+          aria-label="AKXOST Studio home"
+          onClick={() => setIsOpen(false)}
+        >
+          <CubeMark className={styles.mark} />
+          <span className={styles.brandName}>
+            AKXOST <span>Studio</span>
+          </span>
+        </Link>
 
-          <nav className="hidden items-center gap-7 md:flex">
-            {NAV_ITEMS.map((item) => {
-              const isActive = pathname === item.href;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "dim-label relative py-2 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-foreground after:transition-transform",
-                    isActive
-                      ? "text-foreground after:scale-x-100"
-                      : "text-muted-foreground hover:text-foreground hover:after:scale-x-50",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="hidden items-center gap-4 md:flex">
-            <span className="dim-label hidden items-center gap-2 lg:flex">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-signal"
-              />
-              Open to collaborations
-            </span>
-            <SoundToggle />
-            <ThemeToggle />
-            <Button asChild size="sm" className="px-4">
-              <Link href="/contact">Contact</Link>
-            </Button>
-          </div>
-
-          <Button
-            variant="outline"
-            size="icon-sm"
-            className="md:hidden"
-            aria-label="Toggle navigation"
-            onClick={() => setIsOpen((prev) => !prev)}
+        <nav className={styles.nav} aria-label="Main" ref={navigation}>
+          <Link
+            href="/projects"
+            className={styles.work}
+            aria-current={pathname.startsWith("/projects") ? "page" : undefined}
+            data-no-transition="true"
+            onClick={() => setIsOpen(false)}
           >
-            {isOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-          </Button>
-        </div>
+            Work
+          </Link>
+          <Link
+            href="/contact"
+            className={styles.contact}
+            aria-current={pathname === "/contact" ? "page" : undefined}
+            data-no-transition="true"
+            onClick={() => setIsOpen(false)}
+          >
+            Contact <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+          <button
+            ref={menuButton}
+            type="button"
+            className={styles.menuButton}
+            aria-label={isOpen ? "Close navigation" : "Open navigation"}
+            aria-controls={menuId}
+            aria-expanded={isOpen}
+            onClick={() => {
+              if (themesOpen) closeThemes(false);
+              setIsOpen((open) => !open);
+            }}
+          >
+            {isOpen ? (
+              <X size={18} aria-hidden="true" />
+            ) : (
+              <Menu size={18} aria-hidden="true" />
+            )}
+          </button>
 
-        {isOpen ? (
           <div
+            id={menuId}
+            className={styles.panel}
+            hidden={!isOpen}
             data-lenis-prevent
-            className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto overscroll-contain border-t border-border pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden"
           >
-            <div className="flex flex-col pt-2">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className={cn(
-                    "border-b border-border/60 py-3.5 text-lg tracking-tight transition-colors",
-                    pathname === item.href
-                      ? "text-foreground"
-                      : "text-foreground/75 hover:text-foreground",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-            <div className="mt-4 flex items-center gap-2">
-              <SoundToggle />
-              <ThemeToggle />
-              <Button asChild className="w-full px-4">
-                <Link href="/contact" onClick={() => setIsOpen(false)}>
-                  Contact
-                </Link>
-              </Button>
-            </div>
+            <Link
+              href="/about"
+              aria-current={pathname === "/about" ? "page" : undefined}
+              onClick={() => setIsOpen(false)}
+            >
+              About
+            </Link>
+            <Link
+              href="/blog"
+              aria-current={pathname.startsWith("/blog") ? "page" : undefined}
+              onClick={() => setIsOpen(false)}
+            >
+              Writing
+            </Link>
+            {/* biome-ignore lint/a11y/useValidAnchor: The native hash link opens the in-world Arcade and closes this menu. */}
+            <a href="/#arcade" onClick={() => setIsOpen(false)}>
+              Arcade
+            </a>
+            <button
+              className={styles.themesButton}
+              type="button"
+              aria-controls="studio-themes"
+              aria-expanded={themesOpen}
+              onClick={(event) => {
+                setIsOpen(false);
+                openThemes(menuButton.current ?? event.currentTarget);
+              }}
+            >
+              <SunMoon size={17} aria-hidden="true" /> Themes
+            </button>
           </div>
-        ) : null}
+          <ThemeSelection />
+        </nav>
       </div>
     </header>
   );
