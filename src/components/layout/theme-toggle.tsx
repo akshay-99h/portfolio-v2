@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Check, Clock, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useStudioSettings } from "@/components/providers/studio-settings-provider";
@@ -11,6 +11,7 @@ import styles from "./header.module.css";
 export function ThemeSelection() {
   const {
     themesOpen,
+    themesHavePreviousPanel,
     closeThemes,
     worldTheme,
     worldThemeOverride,
@@ -38,10 +39,19 @@ export function ThemeSelection() {
         <h2 id="studio-themes-title">Themes</h2>
         <button
           type="button"
-          aria-label="Close themes"
+          className={themesHavePreviousPanel ? styles.settingsBack : undefined}
+          aria-label={
+            themesHavePreviousPanel ? "Back to navigation" : "Close themes"
+          }
           onClick={() => closeThemes()}
         >
-          <X size={18} aria-hidden="true" />
+          {themesHavePreviousPanel ? (
+            <>
+              <ArrowLeft size={16} aria-hidden="true" /> Back
+            </>
+          ) : (
+            <X size={18} aria-hidden="true" />
+          )}
         </button>
       </div>
       <ul className={styles.themeChoices}>

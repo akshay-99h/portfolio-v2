@@ -138,7 +138,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
               aria-expanded={themesOpen}
               onClick={(event) => {
                 setIsOpen(false);
-                openThemes(menuButton.current ?? event.currentTarget);
+                openThemes(event.currentTarget, () => setIsOpen(true));
               }}
             >
               <SunMoon size={17} aria-hidden="true" /> Themes

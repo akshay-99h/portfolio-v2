@@ -220,6 +220,20 @@
   cursor: pointer;
 }
 
+.settingsHeader .settingsBack {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding-inline: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 580;
+}
+
+.settingsHeader button:hover {
+  background: var(--accent);
+}
+
 .themeChoices {
   display: grid;
   gap: 0.08rem;
