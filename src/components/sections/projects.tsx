@@ -1,121 +1,378 @@
-import { ArrowUpRight } from "lucide-react";
+"use client";
+
+import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { PlatePreview } from "@/components/projects/plate-preview";
-import { PROJECT_GROUPS, PROJECTS } from "@/lib/data/projects";
+import { localWorkPreview } from "@/lib/data/local-work-previews";
+import { PROJECTS } from "@/lib/data/projects";
+import { WORK_PREVIEWS } from "@/lib/data/work-catalog";
+import {
+  WORK_CATEGORIES,
+  type WorkCategory,
+  workCategory,
+} from "@/lib/data/work-categories";
+import { liveWorkSite } from "@/lib/data/work-live-sites";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
+import localPreviewStyles from "./local-preview.module.css";
+import styles from "./studio-pages.module.css";
 
-function ProjectsSection() {
+type WorkPreview = (typeof WORK_PREVIEWS)[number];
+type Demo = { name: string; href: string };
+type CategoryFilter = WorkCategory | "all";
+
+const featured = WORK_PREVIEWS[0];
+const knownGroups = new Map(PROJECTS.map(({ slug, group }) => [slug, group]));
+const shown = new Set<string>(WORK_PREVIEWS.map(({ slug }) => slug));
+const groups = WORK_CATEGORIES.map((category) => ({
+  ...category,
+  previews: WORK_PREVIEWS.filter(
+    (project) =>
+      workCategory(project.slug, knownGroups.get(project.slug)) === category.id,
+  ),
+  index: PROJECTS.filter(
+    (project) =>
+      !shown.has(project.slug) &&
+      workCategory(project.slug, project.group) === category.id,
+  ),
+}));
+
+const subscribeToHost = () => () => {};
+const serverIsLoopback = () => false;
+
+function isLoopback() {
+  return ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+}
+
+function ProjectsSection({
+  hostedPreviews,
+}: {
+  hostedPreviews: Record<string, string>;
+}) {
+  const showLocalPreviews = useSyncExternalStore(
+    subscribeToHost,
+    isLoopback,
+    serverIsLoopback,
+  );
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [demo, setDemo] = useState<Demo>();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    return () => {
+      if (element?.open) unlockScroll();
+    };
+  }, []);
+
+  function openDemo(next: Demo, trigger: HTMLButtonElement) {
+    if (!dialog.current) return;
+    opener.current = trigger;
+    setDemo(next);
+    dialog.current.showModal();
+    lockScroll();
+  }
+
+  function closeDemo() {
+    setDemo(undefined);
+    unlockScroll();
+    opener.current?.focus();
+  }
+
+  function demoUrl(slug: string) {
+    return (
+      (showLocalPreviews ? localWorkPreview(slug) : undefined) ??
+      (Object.hasOwn(hostedPreviews, slug) ? hostedPreviews[slug] : undefined)
+    );
+  }
+
+  const search = query.trim().toLowerCase();
+  const showFeatured = !search && category === "all";
+  const matchesSearch = (values: readonly string[]) =>
+    values.some((value) => value.toLowerCase().includes(search));
+
+  const visibleGroups = groups
+    .filter((group) => category === "all" || group.id === category)
+    .map((group) => ({
+      ...group,
+      previews: group.previews.filter(
+        (project) =>
+          (!showFeatured || project.slug !== featured.slug) &&
+          matchesSearch([
+            project.name,
+            project.description,
+            project.stack,
+            group.name,
+          ]),
+      ),
+      index: group.index.filter((project) =>
+        matchesSearch([
+          project.name,
+          project.slug,
+          project.summary,
+          project.details,
+          project.platform,
+          group.name,
+        ]),
+      ),
+    }))
+    .filter((group) => group.previews.length || group.index.length);
+  const count = visibleGroups.reduce(
+    (total, group) => total + group.previews.length + group.index.length,
+    Number(showFeatured),
+  );
+
+  function demoButton(name: string, href: string) {
+    return (
+      <button
+        type="button"
+        className={localPreviewStyles.preview}
+        aria-label={`Try the ${name} sample demo`}
+        onClick={(event) => openDemo({ name, href }, event.currentTarget)}
+      >
+        Try demo <ArrowRight aria-hidden="true" size={16} />
+      </button>
+    );
+  }
+
+  function projectAction(slug: string, name: string, builtInDemo?: string) {
+    const liveSite = liveWorkSite(slug);
+    if (liveSite) {
+      return (
+        <a
+          href={liveSite}
+          className={localPreviewStyles.preview}
+          aria-label={`Visit ${name}`}
+        >
+          Visit site <ArrowUpRight aria-hidden="true" size={16} />
+        </a>
+      );
+    }
+
+    const href = builtInDemo ?? demoUrl(slug);
+    return href ? demoButton(name, href) : null;
+  }
+
+  function preview(project: WorkPreview, priority = false) {
+    const localBrokerApp =
+      project.slug === "big-buck-real-estates" &&
+      showLocalPreviews &&
+      !liveWorkSite(project.slug)
+        ? localWorkPreview(project.slug)
+        : undefined;
+    const brokerDesk = localBrokerApp
+      ? new URL("/desk", localBrokerApp).href
+      : undefined;
+    return (
+      <article
+        data-reveal
+        id={project.slug}
+        key={project.slug}
+        className={
+          priority
+            ? `${styles.project} ${styles.featuredProject}`
+            : styles.project
+        }
+      >
+        <Image
+          src={`/work-previews/${project.image}`}
+          alt={project.alt}
+          width={project.imageSize[0]}
+          height={project.imageSize[1]}
+          sizes={
+            priority
+              ? "(min-width: 1240px) 720px, (min-width: 577px) 55vw, 92vw"
+              : "(min-width: 1240px) 580px, (min-width: 577px) 46vw, 92vw"
+          }
+          preload={priority}
+          className={styles.projectImage}
+        />
+        <div className={styles.projectDetails}>
+          {priority && (
+            <p className={localPreviewStyles.featureLabel}>Featured project</p>
+          )}
+          <h3>{project.name}</h3>
+          <p className={styles.projectDescription}>{project.description}</p>
+          <p className={styles.projectStack}>{project.stack}</p>
+          <div className={localPreviewStyles.actions}>
+            {projectAction(
+              project.slug,
+              project.name,
+              "demo" in project ? project.demo : undefined,
+            )}
+            {brokerDesk && (
+              <button
+                type="button"
+                className={styles.projectLink}
+                onClick={(event) =>
+                  openDemo(
+                    { name: "Big Buck Broker Desk", href: brokerDesk },
+                    event.currentTarget,
+                  )
+                }
+              >
+                Broker desk <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            )}
+            {"caseStudy" in project ? (
+              <Link
+                href={`/projects/${project.caseStudy}`}
+                className={styles.projectLink}
+                aria-label={`Read the ${project.name} case study`}
+              >
+                Case study <ArrowRight aria-hidden="true" size={17} />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   return (
-    <section
-      className="px-4 pt-16 pb-16 sm:px-6 sm:pt-24"
-      aria-label="Work index"
-    >
-      <div className="mx-auto w-full max-w-[1320px]">
-        <div className="rule-x reg-tick" />
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-4">
-          <p className="section-kicker">Sheet 02 — Work index</p>
-          <p className="dim-label">
-            {String(PROJECTS.length).padStart(2, "0")} builds ·{" "}
-            {PROJECT_GROUPS.length} sets
+    <main className={styles.container}>
+      <div className={styles.workToolbar}>
+        <div>
+          <h1 className={styles.heading}>Work</h1>
+          <p className={styles.lede}>
+            Software I build for teams. Visit a live site or try a sample.
           </p>
         </div>
-
-        <h1 className="display-section mt-10 max-w-3xl lg:mt-14">
-          Every build on the board, drawn to scale.
-        </h1>
-        <p className="section-copy mt-5 max-w-xl text-sm sm:text-base">
-          Mobile products, public platforms, operational web systems, and the
-          occasional game build. Each plate is redrawn from the project's real
-          entry page — its palette, its type, its first screen.
-        </p>
-
-        <div className="mt-14 space-y-16 lg:mt-20 lg:space-y-20">
-          {PROJECT_GROUPS.map((group, groupIndex) => {
-            const setLetter = String.fromCharCode(65 + groupIndex);
-            const projects = PROJECTS.filter(
-              (project) => project.group === group.id,
-            );
-
-            return (
-              <section key={group.id} aria-label={group.label}>
-                <div className="rule-x" />
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-4">
-                  <p className="section-kicker">
-                    Set {setLetter} — {group.label}
-                  </p>
-                  <p className="dim-label">
-                    {String(projects.length).padStart(2, "0")} plate
-                    {projects.length === 1 ? "" : "s"}
-                  </p>
-                </div>
-                <p className="section-copy mt-3 max-w-xl text-sm">
-                  {group.description}
-                </p>
-
-                <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {projects.map((project, index) => (
-                    <article
-                      key={project.slug}
-                      className="flex flex-col border border-border bg-card transition-colors duration-300 hover:border-foreground/35"
-                    >
-                      <PlatePreview
-                        project={project}
-                        plateLabel={`PLT.${setLetter}${String(
-                          index + 1,
-                        ).padStart(2, "0")}`}
-                      />
-                      <div className="flex flex-1 flex-col border-t border-border/80 p-4">
-                        <p className="text-sm leading-6 text-muted-foreground">
-                          {project.summary}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5">
-                          {project.stack.slice(0, 4).map((item) => (
-                            <span
-                              key={item}
-                              className="dim-label text-[0.6rem]"
-                            >
-                              {item}
-                            </span>
-                          ))}
-                        </div>
-                        <div className="mt-auto pt-4">
-                          {project.link ? (
-                            <a
-                              href={project.link.href}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="dim-label inline-flex items-center gap-1.5 text-foreground/80 transition-colors hover:text-[color:var(--signal)]"
-                            >
-                              {project.link.label}
-                              <ArrowUpRight className="size-3" />
-                            </a>
-                          ) : (
-                            <span className="dim-label text-muted-foreground/70">
-                              Private build — demo on request
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        <div className="rule-x mt-16 lg:mt-20" />
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pt-4">
-          <p className="dim-label">End of index</p>
-          <Link
-            href="/contact"
-            className="dim-label text-foreground/80 transition-colors hover:text-foreground"
-          >
-            Commission a build →
-          </Link>
+        <div className={styles.search}>
+          <Search size={18} aria-hidden="true" />
+          <label className="sr-only" htmlFor="find-projects">
+            Find a project
+          </label>
+          <input
+            id="find-projects"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a project"
+            ref={input}
+            type="search"
+            value={query}
+          />
+          {query && (
+            <button
+              aria-label="Clear search"
+              type="button"
+              onClick={() => {
+                setQuery("");
+                input.current?.focus();
+              }}
+            >
+              <X size={17} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
-    </section>
+      <fieldset className={localPreviewStyles.filters}>
+        <legend className="sr-only">Filter by project category</legend>
+        {[{ id: "all" as const, name: "All projects" }, ...WORK_CATEGORIES].map(
+          (group) => (
+            <button
+              key={group.id}
+              type="button"
+              aria-pressed={category === group.id}
+              onClick={() => setCategory(group.id)}
+            >
+              {group.name}
+            </button>
+          ),
+        )}
+      </fieldset>
+      {(search || category !== "all") && (
+        <output className="mt-4 block text-sm text-muted-foreground">
+          {count
+            ? `${count} ${count === 1 ? "project" : "projects"} found`
+            : "No projects match your search."}
+        </output>
+      )}
+      {showFeatured && (
+        <section
+          aria-label="Featured project"
+          className={localPreviewStyles.feature}
+        >
+          {preview(featured, true)}
+        </section>
+      )}
+      {visibleGroups.map((group) => (
+        <section
+          className={localPreviewStyles.category}
+          aria-labelledby={`category-${group.id}`}
+          key={group.id}
+        >
+          <h2 id={`category-${group.id}`}>{group.name}</h2>
+          {group.previews.length > 0 && (
+            <div className={styles.workGrid}>
+              {group.previews.map((project) => preview(project))}
+            </div>
+          )}
+          {group.index.length > 0 && (
+            <ul className={localPreviewStyles.index}>
+              {group.index.map((project) => (
+                <li key={project.slug} id={project.slug}>
+                  <h3>{project.name}</h3>
+                  <p>{project.summary}</p>
+                  <div className={localPreviewStyles.actions}>
+                    {projectAction(project.slug, project.name)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+      <dialog
+        ref={dialog}
+        aria-labelledby="work-demo-title"
+        className={localPreviewStyles.dialog}
+        onClose={closeDemo}
+      >
+        <div className={localPreviewStyles.dialogLayout}>
+          <header className={localPreviewStyles.bar}>
+            <h2 id="work-demo-title">{demo?.name ?? "Project demo"}</h2>
+            <div className={localPreviewStyles.actions}>
+              {demo && (
+                <a
+                  href={demo.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={localPreviewStyles.external}
+                >
+                  <span>Open full page</span>{" "}
+                  <ArrowUpRight aria-hidden="true" size={16} />
+                </a>
+              )}
+              <button
+                type="button"
+                aria-label="Close demo"
+                className={localPreviewStyles.close}
+                onClick={() => dialog.current?.close()}
+              >
+                <X aria-hidden="true" size={20} />
+              </button>
+            </div>
+          </header>
+          {demo && (
+            <iframe
+              className={localPreviewStyles.frame}
+              src={demo.href}
+              title={`${demo.name} sample demo`}
+              referrerPolicy="no-referrer"
+              sandbox={
+                demo.href.startsWith("/")
+                  ? undefined
+                  : "allow-scripts allow-same-origin allow-forms allow-downloads"
+              }
+            />
+          )}
+        </div>
+      </dialog>
+    </main>
   );
 }
 
