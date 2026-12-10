@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
+import { ChronoPuzzles } from "@/components/game-demos/chrono-explorers/chrono-puzzles";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import {
@@ -14,12 +14,12 @@ import {
   CarpoolSample,
   CohortSample,
   LinkProfileSample,
-  PatternGardenSample,
   PromptLibrarySample,
   PropertySearchSample,
   RoutePlaybackSample,
 } from "@/components/sections/project-sample-tools";
 import styles from "@/components/sections/studio-pages.module.css";
+import { GAME_DEMOS, isGameDemo } from "@/lib/data/game-demos";
 import { getProjectCase, PROJECT_CASES } from "@/lib/data/project-cases";
 
 type DemoPageProps = { params: Promise<{ slug: string }> };
@@ -43,6 +43,22 @@ export async function generateMetadata({
 type ProjectCase = NonNullable<ReturnType<typeof getProjectCase>>;
 
 function DemoContent({ study }: { study: ProjectCase }) {
+  if (isGameDemo(study.projectSlug)) {
+    const game = `/demos/games/${study.projectSlug}`;
+    return (
+      <>
+        <iframe
+          className={demoStyles.embedded}
+          src={game}
+          title={`Play ${study.name}`}
+        />
+        <Link href={game} className={styles.projectLink}>
+          Open full-page game <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </>
+    );
+  }
+
   if (study.builtInDemo === "/demos/hackathon") {
     return (
       <>
@@ -87,7 +103,7 @@ function DemoContent({ study }: { study: ProjectCase }) {
     case "cohortlab":
       return <CohortSample />;
     case "chrono-explorers":
-      return <PatternGardenSample />;
+      return <ChronoPuzzles />;
     case "roamline":
       return <RoutePlaybackSample />;
     case "big-buck-real-estates":
@@ -106,6 +122,10 @@ export default async function DemoPage({ params }: DemoPageProps) {
   const study = getProjectCase((await params).slug);
   if (!study) notFound();
 
+  const game = isGameDemo(study.projectSlug)
+    ? GAME_DEMOS[study.projectSlug]
+    : null;
+
   return (
     <div className={styles.page}>
       <Header />
@@ -115,8 +135,14 @@ export default async function DemoPage({ params }: DemoPageProps) {
         </Link>
         <header className={styles.caseHeader}>
           <div>
-            <h1 className={styles.heading}>{study.walkthrough.title}</h1>
-            <p className={styles.lede}>{study.walkthrough.setup}</p>
+            <h1 className={styles.heading}>
+              {game ? `Play ${game}` : study.walkthrough.title}
+            </h1>
+            <p className={styles.lede}>
+              {game
+                ? "Play below or open the game in full-page view."
+                : study.walkthrough.setup}
+            </p>
           </div>
         </header>
 

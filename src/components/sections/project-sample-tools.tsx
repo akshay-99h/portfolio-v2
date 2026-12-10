@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Play, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import styles from "./project-demo.module.css";
@@ -208,67 +208,6 @@ export function CohortSample() {
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-const rounds = [
-  { sequence: "Leaf · Flower · Leaf · ?", correct: "Flower" },
-  { sequence: "Flower · Leaf · Flower · ?", correct: "Leaf" },
-  { sequence: "Leaf · Leaf · Flower · Leaf · Leaf · ?", correct: "Flower" },
-];
-
-export function PatternGardenSample() {
-  const [round, setRound] = useState(0);
-  const [feedback, setFeedback] = useState("");
-  const complete = round === rounds.length;
-
-  return (
-    <section className={styles.demo} aria-labelledby="garden-heading">
-      <h2 id="garden-heading">Pattern Garden</h2>
-      {complete ? (
-        <>
-          <output className={styles.result}>
-            <strong>Garden complete. You solved all three patterns.</strong>
-          </output>
-          <button
-            type="button"
-            className={styles.reset}
-            onClick={() => {
-              setRound(0);
-              setFeedback("");
-            }}
-          >
-            <RotateCcw size={16} aria-hidden="true" /> Play again
-          </button>
-        </>
-      ) : (
-        <>
-          <p>
-            Round {round + 1} of {rounds.length}
-          </p>
-          <div className={styles.sequence}>{rounds[round].sequence}</div>
-          <div className={styles.actions}>
-            {["Leaf", "Flower"].map((choice) => (
-              <button
-                type="button"
-                key={choice}
-                onClick={() => {
-                  if (choice === rounds[round].correct) {
-                    setRound((previous) => previous + 1);
-                    setFeedback("Correct. Try the next pattern.");
-                  } else {
-                    setFeedback("Try again. Look for the part that repeats.");
-                  }
-                }}
-              >
-                {choice}
-              </button>
-            ))}
-          </div>
-          <output className={styles.result}>{feedback}</output>
-        </>
-      )}
     </section>
   );
 }

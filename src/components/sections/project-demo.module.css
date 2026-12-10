@@ -230,3 +230,26 @@
   border-radius: 0.75rem;
   background: #08090b;
 }
+
+.puzzleTiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.puzzleTiles li {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: #fffaf0;
+  color: #694b37;
+}
+
+.puzzleTiles button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}

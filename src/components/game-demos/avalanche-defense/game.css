@@ -1,0 +1,698 @@
+[data-game-demo="avalanche-defense"] {
+  --background: rgb(248, 249, 250);
+  --foreground: rgb(12, 12, 29);
+  --card: rgb(255, 255, 255);
+  --card-foreground: rgb(12, 12, 29);
+  --popover: rgb(255, 255, 255);
+  --popover-foreground: rgb(12, 12, 29);
+  --primary: rgb(255, 0, 200);
+  --primary-foreground: rgb(255, 255, 255);
+  --secondary: rgb(240, 240, 255);
+  --secondary-foreground: rgb(12, 12, 29);
+  --muted: rgb(240, 240, 255);
+  --muted-foreground: rgb(12, 12, 29);
+  --accent: rgb(0, 255, 204);
+  --accent-foreground: rgb(12, 12, 29);
+  --destructive: rgb(255, 61, 0);
+  --destructive-foreground: rgb(255, 255, 255);
+  --border: rgb(223, 230, 233);
+  --input: rgb(223, 230, 233);
+  --ring: rgb(255, 0, 200);
+  --chart-1: rgb(255, 0, 200);
+  --chart-2: rgb(144, 0, 255);
+  --chart-3: rgb(0, 229, 255);
+  --chart-4: rgb(0, 255, 204);
+  --chart-5: rgb(255, 230, 0);
+  --sidebar: rgb(240, 240, 255);
+  --sidebar-foreground: rgb(12, 12, 29);
+  --sidebar-primary: rgb(255, 0, 200);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(0, 255, 204);
+  --sidebar-accent-foreground: rgb(12, 12, 29);
+  --sidebar-border: rgb(223, 230, 233);
+  --sidebar-ring: rgb(255, 0, 200);
+  --font-sans: Outfit, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: Fira Code, monospace;
+  --radius: 0.5rem;
+  --shadow-x: 0px;
+  --shadow-y: 4px;
+  --shadow-blur: 8px;
+  --shadow-spread: -2px;
+  --shadow-opacity: 0.1;
+  --shadow-color: hsl(0 0% 0%);
+  --shadow-2xs: 0px 4px 8px -2px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 4px 8px -2px hsl(0 0% 0% / 0.05);
+  --shadow-sm:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 1px 2px -3px hsl(0 0% 0% / 0.1);
+  --shadow:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 1px 2px -3px hsl(0 0% 0% / 0.1);
+  --shadow-md:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 2px 4px -3px hsl(0 0% 0% / 0.1);
+  --shadow-lg:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 4px 6px -3px hsl(0 0% 0% / 0.1);
+  --shadow-xl:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 8px 10px -3px hsl(0 0% 0% / 0.1);
+  --shadow-2xl: 0px 4px 8px -2px hsl(0 0% 0% / 0.25);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+[data-game-demo="avalanche-defense"].dark {
+  --background: #101f22;
+  --foreground: #f2fbf6;
+  --card: #1a2d32;
+  --card-foreground: #f2fbf6;
+  --popover: rgb(30, 30, 63);
+  --popover-foreground: rgb(236, 239, 244);
+  --primary: #67d6bf;
+  --primary-foreground: #102321;
+  --secondary: #284148;
+  --secondary-foreground: #f2fbf6;
+  --muted: #172c30;
+  --muted-foreground: #b3c9c3;
+  --accent: #f2b779;
+  --accent-foreground: #35200f;
+  --destructive: rgb(255, 61, 0);
+  --destructive-foreground: rgb(255, 255, 255);
+  --border: #3b565a;
+  --input: rgb(46, 46, 94);
+  --ring: #67d6bf;
+  --chart-1: #67d6bf;
+  --chart-2: #f2b779;
+  --chart-3: #80d7ff;
+  --chart-4: #93e0c2;
+  --chart-5: #f9d98d;
+  --sidebar: rgb(12, 12, 29);
+  --sidebar-foreground: rgb(236, 239, 244);
+  --sidebar-primary: rgb(255, 0, 200);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(0, 255, 204);
+  --sidebar-accent-foreground: rgb(12, 12, 29);
+  --sidebar-border: rgb(46, 46, 94);
+  --sidebar-ring: rgb(255, 0, 200);
+  --font-sans: Outfit, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: Fira Code, monospace;
+  --radius: 0.5rem;
+  --shadow-x: 0px;
+  --shadow-y: 4px;
+  --shadow-blur: 8px;
+  --shadow-spread: -2px;
+  --shadow-opacity: 0.1;
+  --shadow-color: hsl(0 0% 0%);
+  --shadow-2xs: 0px 4px 8px -2px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 4px 8px -2px hsl(0 0% 0% / 0.05);
+  --shadow-sm:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 1px 2px -3px hsl(0 0% 0% / 0.1);
+  --shadow:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 1px 2px -3px hsl(0 0% 0% / 0.1);
+  --shadow-md:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 2px 4px -3px hsl(0 0% 0% / 0.1);
+  --shadow-lg:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 4px 6px -3px hsl(0 0% 0% / 0.1);
+  --shadow-xl:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.1), 0px 8px 10px -3px hsl(0 0% 0% / 0.1);
+  --shadow-2xl: 0px 4px 8px -2px hsl(0 0% 0% / 0.25);
+}
+
+[data-game-demo="avalanche-defense"] * {
+  box-sizing: border-box;
+}
+
+[data-game-demo="avalanche-defense"] {
+  color-scheme: dark;
+}
+
+[data-game-demo="avalanche-defense"] {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      1200px 620px at 10% -10%,
+      color-mix(in oklab, var(--primary) 30%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      1200px 760px at 110% 10%,
+      color-mix(in oklab, var(--accent) 20%, transparent),
+      transparent 70%
+    ), var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+[data-game-demo="avalanche-defense"] main {
+  min-height: 100vh;
+}
+
+[data-game-demo="avalanche-defense"] .avd-main {
+  padding-bottom: 1rem;
+}
+
+[data-game-demo="avalanche-defense"] .game-shell {
+  margin: 0 auto;
+  width: min(100%, 1320px);
+  padding: 1.25rem;
+}
+
+[data-game-demo="avalanche-defense"] .game-card {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 94%, black);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+}
+
+[data-game-demo="avalanche-defense"] .game-button {
+  border: 1px solid color-mix(in oklab, var(--primary) 68%, white);
+  background: color-mix(in oklab, var(--primary) 24%, transparent);
+  color: var(--foreground);
+  padding: 0.58rem 0.95rem;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+[data-game-demo="avalanche-defense"] .game-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .game-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+[data-game-demo="avalanche-defense"] .stat-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+[data-game-demo="avalanche-defense"] .stat-tile {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 95%, black);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+}
+
+[data-game-demo="avalanche-defense"] .muted {
+  color: var(--muted-foreground);
+}
+
+[data-game-demo="avalanche-defense"] .avd-toolbar {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+[data-game-demo="avalanche-defense"] .avd-chooser {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
+  color: var(--foreground);
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  cursor: pointer;
+}
+
+[data-game-demo="avalanche-defense"] .avd-chooser:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-game-demo="avalanche-defense"] .avd-chooser-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 58%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-chooser-top {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+[data-game-demo="avalanche-defense"] .avd-chooser-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+[data-game-demo="avalanche-defense"] .avd-chooser-cost {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+[data-game-demo="avalanche-defense"] .avd-play-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+[data-game-demo="avalanche-defense"] .avd-play-layout > * {
+  min-inline-size: 0;
+}
+
+[data-game-demo="avalanche-defense"] .avd-board-wrapper {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border-radius: var(--radius-lg);
+}
+
+[data-game-demo="avalanche-defense"] .avd-board-wrapper:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+[data-game-demo="avalanche-defense"] .avd-board {
+  position: relative;
+  min-inline-size: 288px;
+  min-block-size: 230px;
+  aspect-ratio: 8 / 5;
+  border: 1px solid color-mix(in oklab, var(--accent) 52%, var(--border));
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--accent) 8%, transparent) 0%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--primary) 8%, transparent) 0%,
+      transparent 100%
+    ), color-mix(in oklab, var(--muted) 22%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-base-zone {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14%;
+  border-right: 1px dashed color-mix(in oklab, var(--accent) 36%, var(--border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 12%, transparent) 0%,
+    color-mix(in oklab, var(--chart-3) 9%, transparent) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+[data-game-demo="avalanche-defense"] .avd-base-core-wrap {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-game-demo="avalanche-defense"] .avd-core-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid color-mix(in oklab, var(--accent) 65%, white);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--chart-2) 45%, transparent),
+    inset 0 0 12px color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-core-orb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at 34% 28%,
+      #fff,
+      color-mix(in oklab, var(--chart-3) 72%, black) 56%
+    ), var(--chart-3);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--chart-3) 45%, transparent);
+  animation: avd-core-pulse 1.8s ease-in-out infinite;
+}
+
+[data-game-demo="avalanche-defense"] .avd-core-card {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+[data-game-demo="avalanche-defense"] .avd-core-card .avd-core-ring {
+  border-width: 2px;
+}
+
+[data-game-demo="avalanche-defense"] .avd-base-label {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+[data-game-demo="avalanche-defense"] .avd-base-hp {
+  width: 72%;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--muted-foreground) 32%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-base-hp span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    color-mix(in oklab, var(--chart-3) 65%, white)
+  );
+}
+
+[data-game-demo="avalanche-defense"] .avd-grid {
+  position: absolute;
+  inset: 0 0 0 14%;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  z-index: 1;
+}
+
+[data-game-demo="avalanche-defense"] .avd-cell {
+  border: 1px solid color-mix(in oklab, var(--border) 76%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--muted) 20%, transparent);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+[data-game-demo="avalanche-defense"] .avd-cell:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-cell:disabled {
+  cursor: not-allowed;
+}
+
+[data-game-demo="avalanche-defense"] .avd-cell-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-cell-occupied {
+  background: color-mix(in oklab, var(--card) 75%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-cell-model {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model {
+  position: relative;
+  display: inline-flex;
+  transform-style: preserve-3d;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model > span {
+  position: absolute;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-small {
+  width: 36px;
+  height: 26px;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-board {
+  width: 42px;
+  height: 30px;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-hero {
+  width: 58px;
+  height: 42px;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-shadow {
+  left: 14%;
+  right: 14%;
+  bottom: 3%;
+  height: 16%;
+  border-radius: 999px;
+  background: color-mix(in oklab, black 55%, transparent);
+  filter: blur(1px);
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-plate {
+  left: 18%;
+  right: 18%;
+  bottom: 16%;
+  height: 26%;
+  border-radius: 10px;
+  transform: perspective(80px) rotateX(44deg);
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-cannon .avd-model-plate {
+  background: linear-gradient(180deg, #5be8ff, #1478a3);
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-frost .avd-model-plate {
+  background: linear-gradient(180deg, #95fff0, #1ea18f);
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-rail .avd-model-plate {
+  background: linear-gradient(180deg, #ff85f4, #8f2888);
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-cannon-body {
+  left: 34%;
+  right: 34%;
+  bottom: 31%;
+  height: 27%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #d8f3ff, #5caedb);
+  border: 1px solid color-mix(in oklab, #8bd8ff 65%, black);
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-cannon-barrel {
+  left: 48%;
+  right: 20%;
+  bottom: 42%;
+  height: 10%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #eaf8ff, #7ebce2);
+  transform: rotate(-8deg);
+  transform-origin: left center;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-frost-crystal {
+  width: 20%;
+  height: 38%;
+  background: linear-gradient(180deg, #e8fffb, #67dbc7);
+  clip-path: polygon(50% 0, 100% 78%, 0 78%);
+  filter: drop-shadow(
+    0 0 4px color-mix(in oklab, var(--chart-4) 45%, transparent)
+  );
+}
+
+[data-game-demo="avalanche-defense"] .avd-crystal-a {
+  left: 26%;
+  bottom: 30%;
+}
+
+[data-game-demo="avalanche-defense"] .avd-crystal-b {
+  left: 42%;
+  bottom: 38%;
+}
+
+[data-game-demo="avalanche-defense"] .avd-crystal-c {
+  left: 58%;
+  bottom: 30%;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-rail-post {
+  left: 42%;
+  right: 42%;
+  bottom: 26%;
+  height: 38%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffd5ff, #a24ca6);
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-rail-beam {
+  left: 22%;
+  right: 22%;
+  height: 8%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff66e4, #b34dff);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--chart-1) 45%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-rail-beam-a {
+  bottom: 44%;
+}
+
+[data-game-demo="avalanche-defense"] .avd-rail-beam-b {
+  bottom: 34%;
+}
+
+[data-game-demo="avalanche-defense"] .avd-model-rail-emitter {
+  left: 40%;
+  right: 40%;
+  bottom: 54%;
+  height: 15%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #ff9efa);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--chart-1) 58%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-enemy-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-game-demo="avalanche-defense"] .avd-enemy {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+[data-game-demo="avalanche-defense"] .avd-enemy-core {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at 35% 35%,
+      #fff,
+      color-mix(in oklab, var(--destructive) 70%, black) 52%
+    ), var(--destructive);
+  border: 1px solid color-mix(in oklab, var(--destructive) 50%, white);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--destructive) 32%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-enemy-hp {
+  width: 26px;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--muted-foreground) 25%, transparent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-enemy-hp span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+[data-game-demo="avalanche-defense"] .avd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in oklab, var(--background) 68%, black);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+[data-game-demo="avalanche-defense"] .avd-menu {
+  width: min(460px, 100%);
+  height: 100%;
+  border-left: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 96%, black);
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+@keyframes avd-core-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 1024px) {
+  [data-game-demo="avalanche-defense"] .avd-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-game-demo="avalanche-defense"] .avd-play-layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  [data-game-demo="avalanche-defense"] .game-shell {
+    padding: 0.75rem;
+  }
+
+  [data-game-demo="avalanche-defense"] .avd-main .game-card {
+    padding: 0.85rem;
+  }
+
+  [data-game-demo="avalanche-defense"] .avd-base-core-wrap {
+    width: 32px;
+    height: 32px;
+  }
+
+  [data-game-demo="avalanche-defense"] .avd-base-core-wrap .avd-core-orb {
+    width: 14px;
+    height: 14px;
+  }
+
+  [data-game-demo="avalanche-defense"] .avd-base-label {
+    display: none;
+  }
+
+  [data-game-demo="avalanche-defense"] .avd-chooser {
+    padding: 0.5rem;
+  }
+
+  [data-game-demo="avalanche-defense"] .avd-cell-model {
+    transform: scale(0.7);
+  }
+
+  [data-game-demo="avalanche-defense"] .avd-chooser-label {
+    overflow-wrap: anywhere;
+  }
+}

@@ -635,9 +635,9 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "Record completed activities so families can review what was practiced and children can return to a favorite.",
       ],
     ],
-    title: "Visit Pattern Garden",
+    title: "Play two puzzles from Chrono Explorers",
     setup:
-      "Try three rounds in Pattern Garden, one of the activities on the learning island.",
+      "Finish a repeating pattern or find the matching lanterns. Both puzzles use the same generators as the game.",
     choices: [
       [
         "Play Pattern Garden: leaf, flower, leaf, ? ",

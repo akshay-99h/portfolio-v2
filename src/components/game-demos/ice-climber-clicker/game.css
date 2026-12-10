@@ -1,0 +1,399 @@
+[data-game-demo="ice-climber-clicker"] {
+  --background: #e9f3f6;
+  --foreground: #162c39;
+  --card: #f9fdff;
+  --card-foreground: #162c39;
+  --popover: rgb(255, 255, 255);
+  --popover-foreground: rgb(0, 0, 0);
+  --primary: #23617a;
+  --primary-foreground: #ffffff;
+  --secondary: #cde6ec;
+  --secondary-foreground: #234654;
+  --muted: #e2edf0;
+  --muted-foreground: #4f6570;
+  --accent: #e4a947;
+  --accent-foreground: #302007;
+  --destructive: rgb(239, 68, 68);
+  --destructive-foreground: rgb(255, 255, 255);
+  --border: #b8cbd3;
+  --input: rgb(115, 115, 115);
+  --ring: #387f93;
+  --chart-1: #23617a;
+  --chart-2: #268a81;
+  --chart-3: #ce8523;
+  --chart-4: rgb(236, 72, 153);
+  --chart-5: rgb(34, 197, 94);
+  --sidebar: rgb(247, 249, 243);
+  --sidebar-foreground: rgb(0, 0, 0);
+  --sidebar-primary: rgb(79, 70, 229);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(245, 158, 11);
+  --sidebar-accent-foreground: rgb(0, 0, 0);
+  --sidebar-border: rgb(0, 0, 0);
+  --sidebar-ring: rgb(165, 180, 252);
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: DM Sans, sans-serif;
+  --font-mono: Space Mono, monospace;
+  --radius: 1rem;
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-blur: 0px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.05;
+  --shadow-color: #1a1a1a;
+  --shadow-2xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-sm:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-md:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 2px 4px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-lg:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 4px 6px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-xl:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 8px 10px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-2xl: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.13);
+  --tracking-normal: normal;
+  --spacing: 0.25rem;
+}
+
+[data-game-demo="ice-climber-clicker"].dark {
+  --background: rgb(0, 0, 0);
+  --foreground: rgb(255, 255, 255);
+  --card: rgb(26, 33, 43);
+  --card-foreground: rgb(255, 255, 255);
+  --popover: rgb(26, 33, 43);
+  --popover-foreground: rgb(255, 255, 255);
+  --primary: rgb(129, 140, 248);
+  --primary-foreground: rgb(0, 0, 0);
+  --secondary: rgb(45, 212, 191);
+  --secondary-foreground: rgb(0, 0, 0);
+  --muted: rgb(51, 51, 51);
+  --muted-foreground: rgb(204, 204, 204);
+  --accent: rgb(252, 211, 77);
+  --accent-foreground: rgb(0, 0, 0);
+  --destructive: rgb(248, 113, 113);
+  --destructive-foreground: rgb(0, 0, 0);
+  --border: rgb(30, 41, 57);
+  --input: rgb(255, 255, 255);
+  --ring: rgb(129, 140, 248);
+  --chart-1: rgb(129, 140, 248);
+  --chart-2: rgb(45, 212, 191);
+  --chart-3: rgb(252, 211, 77);
+  --chart-4: rgb(244, 114, 182);
+  --chart-5: rgb(74, 222, 128);
+  --sidebar: rgb(0, 0, 0);
+  --sidebar-foreground: rgb(255, 255, 255);
+  --sidebar-primary: rgb(129, 140, 248);
+  --sidebar-primary-foreground: rgb(0, 0, 0);
+  --sidebar-accent: rgb(252, 211, 77);
+  --sidebar-accent-foreground: rgb(0, 0, 0);
+  --sidebar-border: rgb(255, 255, 255);
+  --sidebar-ring: rgb(129, 140, 248);
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: DM Sans, sans-serif;
+  --font-mono: Space Mono, monospace;
+  --radius: 1rem;
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-blur: 0px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.05;
+  --shadow-color: #1a1a1a;
+  --shadow-2xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-sm:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-md:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 2px 4px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-lg:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 4px 6px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-xl:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 8px 10px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-2xl: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.13);
+}
+
+[data-game-demo="ice-climber-clicker"] * {
+  box-sizing: border-box;
+}
+
+[data-game-demo="ice-climber-clicker"],
+[data-game-demo="ice-climber-clicker"] {
+  height: 100%;
+}
+
+[data-game-demo="ice-climber-clicker"] {
+  margin: 0;
+  letter-spacing: var(--tracking-normal);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(
+      1200px 700px at 0% 0%,
+      color-mix(in oklab, var(--primary) 22%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      1200px 700px at 100% 10%,
+      color-mix(in oklab, var(--secondary) 17%, transparent),
+      transparent 72%
+    ), var(--background);
+}
+
+[data-game-demo="ice-climber-clicker"] main {
+  min-height: 100vh;
+}
+
+[data-game-demo="ice-climber-clicker"] .game-shell {
+  margin: 0 auto;
+  max-width: 1520px;
+  padding: 0;
+}
+
+[data-game-demo="ice-climber-clicker"] .game-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--card) 94%, black);
+  box-shadow: var(--shadow-lg);
+}
+
+[data-game-demo="ice-climber-clicker"] .game-button {
+  border: 1px solid color-mix(in oklab, var(--primary) 58%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+  color: var(--foreground);
+  padding: 0.56rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+[data-game-demo="ice-climber-clicker"] .game-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ring) 38%, transparent);
+}
+
+[data-game-demo="ice-climber-clicker"] .game-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-game-demo="ice-climber-clicker"] .stat-grid {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+[data-game-demo="ice-climber-clicker"] .stat-tile {
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--card) 90%, black);
+  padding: 0.72rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .muted {
+  color: var(--muted-foreground);
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-layout {
+  height: calc(100vh - 1.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(340px, 0.95fr);
+  gap: 0.75rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-stage-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-stage-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.15rem 0.1rem 0.45rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-header-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, var(--border));
+  background: color-mix(in oklab, var(--background) 88%, black);
+  overflow: hidden;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-hud-top {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  right: 0.55rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-hud-pill {
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 75%, transparent);
+  backdrop-filter: blur(4px);
+  padding: 0.34rem 0.48rem;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-hud-bottom {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-meter {
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--card) 76%, transparent);
+  backdrop-filter: blur(4px);
+  padding: 0.38rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-meter span {
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-meter strong {
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-control-row {
+  margin-top: 0.62rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-control-btn {
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--secondary) 14%, transparent);
+  color: var(--foreground);
+  padding: 0.45rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-control-btn:hover {
+  border-color: color-mix(in oklab, var(--ring) 50%, var(--border));
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-mine-ready {
+  border-color: color-mix(in oklab, var(--accent) 70%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 32%, transparent);
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-status {
+  margin: 0.55rem 0 0;
+  border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  padding: 0.5rem 0.62rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-side-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  overflow: hidden;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-side-panel section {
+  flex-shrink: 0;
+}
+
+[data-game-demo="ice-climber-clicker"] .ic-feed-line {
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--muted) 35%, transparent);
+  padding: 0.36rem 0.5rem;
+  font-size: 0.71rem;
+  font-weight: 700;
+  line-height: 1.32;
+}
+
+@media (max-width: 1220px) {
+  [data-game-demo="ice-climber-clicker"] .ic-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  }
+
+  [data-game-demo="ice-climber-clicker"] .ic-hud-top,
+  [data-game-demo="ice-climber-clicker"] .ic-hud-bottom,
+  [data-game-demo="ice-climber-clicker"] .ic-control-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  [data-game-demo="ice-climber-clicker"] .ic-layout {
+    height: auto;
+    min-height: calc(100vh - 1.5rem);
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  [data-game-demo="ice-climber-clicker"] .ic-side-panel {
+    overflow: visible;
+  }
+}

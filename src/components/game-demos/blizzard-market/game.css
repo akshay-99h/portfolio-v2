@@ -1,0 +1,336 @@
+[data-game-demo="blizzard-market"] {
+  --background: rgb(247, 249, 243);
+  --foreground: rgb(0, 0, 0);
+  --card: rgb(255, 255, 255);
+  --card-foreground: rgb(0, 0, 0);
+  --popover: rgb(255, 255, 255);
+  --popover-foreground: rgb(0, 0, 0);
+  --primary: rgb(79, 70, 229);
+  --primary-foreground: rgb(255, 255, 255);
+  --secondary: rgb(20, 184, 166);
+  --secondary-foreground: rgb(255, 255, 255);
+  --muted: rgb(240, 240, 240);
+  --muted-foreground: rgb(51, 51, 51);
+  --accent: rgb(245, 158, 11);
+  --accent-foreground: rgb(0, 0, 0);
+  --destructive: rgb(239, 68, 68);
+  --destructive-foreground: rgb(255, 255, 255);
+  --border: rgb(0, 0, 0);
+  --input: rgb(115, 115, 115);
+  --ring: rgb(165, 180, 252);
+  --chart-1: rgb(79, 70, 229);
+  --chart-2: rgb(20, 184, 166);
+  --chart-3: rgb(245, 158, 11);
+  --chart-4: rgb(236, 72, 153);
+  --chart-5: rgb(34, 197, 94);
+  --sidebar: rgb(247, 249, 243);
+  --sidebar-foreground: rgb(0, 0, 0);
+  --sidebar-primary: rgb(79, 70, 229);
+  --sidebar-primary-foreground: rgb(255, 255, 255);
+  --sidebar-accent: rgb(245, 158, 11);
+  --sidebar-accent-foreground: rgb(0, 0, 0);
+  --sidebar-border: rgb(0, 0, 0);
+  --sidebar-ring: rgb(165, 180, 252);
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: DM Sans, sans-serif;
+  --font-mono: Space Mono, monospace;
+  --radius: 1rem;
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-blur: 0px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.05;
+  --shadow-color: #1a1a1a;
+  --shadow-2xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-sm:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-md:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 2px 4px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-lg:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 4px 6px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-xl:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 8px 10px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-2xl: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.13);
+  --tracking-normal: normal;
+  --spacing: 0.25rem;
+}
+
+[data-game-demo="blizzard-market"].dark {
+  --background: #14201b;
+  --foreground: #f2f6ec;
+  --card: #222f29;
+  --card-foreground: #f2f6ec;
+  --popover: rgb(26, 33, 43);
+  --popover-foreground: rgb(255, 255, 255);
+  --primary: #bdcf8a;
+  --primary-foreground: #1f2c13;
+  --secondary: #7fccc4;
+  --secondary-foreground: #132e29;
+  --muted: #28372e;
+  --muted-foreground: #bccbc0;
+  --accent: #efc880;
+  --accent-foreground: #32230c;
+  --destructive: rgb(248, 113, 113);
+  --destructive-foreground: rgb(0, 0, 0);
+  --border: #405449;
+  --input: rgb(255, 255, 255);
+  --ring: #bdcf8a;
+  --chart-1: rgb(129, 140, 248);
+  --chart-2: rgb(45, 212, 191);
+  --chart-3: rgb(252, 211, 77);
+  --chart-4: rgb(244, 114, 182);
+  --chart-5: rgb(74, 222, 128);
+  --sidebar: rgb(0, 0, 0);
+  --sidebar-foreground: rgb(255, 255, 255);
+  --sidebar-primary: rgb(129, 140, 248);
+  --sidebar-primary-foreground: rgb(0, 0, 0);
+  --sidebar-accent: rgb(252, 211, 77);
+  --sidebar-accent-foreground: rgb(0, 0, 0);
+  --sidebar-border: rgb(255, 255, 255);
+  --sidebar-ring: rgb(129, 140, 248);
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: DM Sans, sans-serif;
+  --font-mono: Space Mono, monospace;
+  --radius: 1rem;
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-blur: 0px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.05;
+  --shadow-color: #1a1a1a;
+  --shadow-2xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-xs: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.03);
+  --shadow-sm:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 1px 2px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-md:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 2px 4px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-lg:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 4px 6px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-xl:
+    0px 0px 0px 0px hsl(0 0% 10.1961% / 0.05), 0px 8px 10px -1px
+    hsl(0 0% 10.1961% / 0.05);
+  --shadow-2xl: 0px 0px 0px 0px hsl(0 0% 10.1961% / 0.13);
+}
+
+[data-game-demo="blizzard-market"] * {
+  box-sizing: border-box;
+}
+
+[data-game-demo="blizzard-market"] {
+  color-scheme: dark;
+}
+
+[data-game-demo="blizzard-market"] {
+  margin: 0;
+  min-height: 100vh;
+  letter-spacing: var(--tracking-normal);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(
+      1200px 700px at 0% 0%,
+      color-mix(in oklab, var(--primary) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      1200px 700px at 100% 20%,
+      color-mix(in oklab, var(--secondary) 16%, transparent),
+      transparent 72%
+    ), var(--background);
+}
+
+[data-game-demo="blizzard-market"] main {
+  min-height: 100vh;
+}
+
+[data-game-demo="blizzard-market"] .game-shell {
+  margin: 0 auto;
+  max-width: 1360px;
+  padding: 1.25rem;
+}
+
+[data-game-demo="blizzard-market"] .game-card {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 94%, black);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+[data-game-demo="blizzard-market"] .game-button {
+  border: 1px solid color-mix(in oklab, var(--primary) 65%, white);
+  background: color-mix(in oklab, var(--primary) 20%, transparent);
+  color: var(--foreground);
+  border-radius: var(--radius-md);
+  padding: 0.58rem 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+[data-game-demo="blizzard-market"] .game-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ring) 40%, transparent);
+}
+
+[data-game-demo="blizzard-market"] .game-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-game-demo="blizzard-market"] .stat-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+[data-game-demo="blizzard-market"] .stat-tile {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted) 28%, transparent);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+}
+
+[data-game-demo="blizzard-market"] .muted {
+  color: var(--muted-foreground);
+}
+
+[data-game-demo="blizzard-market"] .bm-event {
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, var(--border));
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+}
+
+[data-game-demo="blizzard-market"] .bm-gamify {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+[data-game-demo="blizzard-market"] .bm-gamify-card {
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  background: color-mix(in oklab, var(--card) 90%, black);
+  border-radius: var(--radius-md);
+  padding: 0.68rem;
+}
+
+[data-game-demo="blizzard-market"] .bm-pred-active {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 65%, var(--border));
+}
+
+[data-game-demo="blizzard-market"] .bm-chart-card {
+  height: 370px;
+  border: 1px solid color-mix(in oklab, var(--primary) 40%, var(--border));
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in oklab, var(--primary) 12%, transparent) 0%,
+      color-mix(in oklab, var(--secondary) 8%, transparent) 100%
+    ), color-mix(in oklab, var(--background) 90%, black);
+}
+
+[data-game-demo="blizzard-market"] .bm-change-grid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+[data-game-demo="blizzard-market"] .bm-change-card {
+  border: 1px solid color-mix(in oklab, var(--border) 86%, transparent);
+  background: color-mix(in oklab, var(--card) 88%, black);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.62rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-height: 58px;
+}
+
+[data-game-demo="blizzard-market"] .bm-rank-chip {
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+[data-game-demo="blizzard-market"] .bm-chart-card .recharts-legend-wrapper {
+  padding-top: 0.3rem;
+}
+
+[data-game-demo="blizzard-market"] .bm-item-row {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--card) 92%, black);
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.58rem 0.75rem;
+  cursor: pointer;
+}
+
+[data-game-demo="blizzard-market"] .bm-item-row-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+[data-game-demo="blizzard-market"] .bm-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+[data-game-demo="blizzard-market"] .bm-item-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+[data-game-demo="blizzard-market"] .bm-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--background) 70%, transparent);
+}
+
+[data-game-demo="blizzard-market"] .bm-up {
+  color: color-mix(in oklab, var(--chart-5) 75%, white);
+  font-weight: 800;
+}
+
+[data-game-demo="blizzard-market"] .bm-down {
+  color: color-mix(in oklab, var(--destructive) 75%, white);
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  [data-game-demo="blizzard-market"] .bm-gamify {
+    grid-template-columns: 1fr;
+  }
+
+  [data-game-demo="blizzard-market"] .bm-change-grid {
+    grid-template-columns: 1fr;
+  }
+}
