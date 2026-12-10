@@ -1,4 +1,6 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { MarkdownRenderer } from "@/components/blog/markdown-renderer";
@@ -86,12 +88,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
+      <div className="reading-progress" aria-hidden="true" />
       <SectionContainer>
-        <div className="max-w-3xl">
+        <div className="max-w-4xl">
+          <Link
+            className="gesture-link mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-signal hover:underline"
+            href="/blog"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" /> All writing
+          </Link>
           <p className="section-kicker">{post.tags.join(" · ")}</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {post.title}
-          </h1>
+          <h1 className="editorial-article-title mt-3">{post.title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">
             {post.date} · {post.readTime} min read
           </p>

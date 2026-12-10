@@ -40,7 +40,7 @@ function BrandWordmark({
     <span className={cn("inline-block uppercase text-foreground", className)}>
       <span className="flex items-center gap-[0.34em]">
         <CubeMark className="h-[0.74em] w-auto -translate-y-[0.04em]" />
-        <span className="font-display text-[1em] leading-none font-black tracking-[-0.06em]">
+        <span className="font-display text-[1em] leading-none font-semibold tracking-[0.075em]">
           Akxost
         </span>
       </span>

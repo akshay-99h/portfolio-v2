@@ -12,6 +12,9 @@ type SceneCanvasProps = {
   fov?: number;
   /** Camera z position. */
   cameraZ?: number;
+  shadows?: boolean;
+  orthographic?: boolean;
+  stencil?: boolean;
 };
 
 /**
@@ -28,6 +31,9 @@ function SceneCanvas({
   className,
   fov = 35,
   cameraZ = 8,
+  shadows = false,
+  orthographic = false,
+  stencil = false,
 }: SceneCanvasProps) {
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const [active, setActive] = React.useState(false);
@@ -89,11 +95,14 @@ function SceneCanvas({
       <Canvas
         frameloop={active ? "demand" : "never"}
         dpr={[1, 1.75]}
+        orthographic={orthographic}
         camera={{ position: [0, 0, cameraZ], fov }}
+        shadows={shadows}
         onCreated={handleCreated}
         gl={{
           antialias: true,
           alpha: true,
+          stencil,
           // "default" lets the OS keep the integrated GPU; forcing
           // "high-performance" triggers GPU switches on dual-GPU Macs, a
           // common cause of context loss for a shader this light.

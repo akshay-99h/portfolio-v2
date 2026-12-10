@@ -1,0 +1,848 @@
+export const WORLD_STOPS = [
+  {
+    id: "scope",
+    name: "Planning",
+    title: "Get clear on the problem.",
+    description:
+      "Agree on who the software is for, what the first version needs to do, and how we’ll know it works.",
+    proof: "Tool Selector",
+    href: "/projects#tool-selector",
+    position: [-3.65, 0.16, 1.05],
+    map: [42, 60],
+  },
+  {
+    id: "build",
+    name: "Workshop",
+    title: "Make it real early.",
+    description:
+      "Try the core workflow early enough that your feedback can still change what gets built.",
+    proof: "Roamline",
+    href: "/projects/roamline",
+    position: [-2.4, 0.16, -2.15],
+    map: [48, 40],
+  },
+  {
+    id: "verify",
+    name: "Test lab",
+    title: "Check the hard parts.",
+    description:
+      "Test the important flows, edge cases, and data handling before putting the software in users’ hands.",
+    proof: "CohortLab",
+    href: "/projects#cohortlab",
+    position: [2.55, 0.16, -2.05],
+    map: [63, 46],
+  },
+  {
+    id: "deliver",
+    name: "Launchpad",
+    title: "Hand over something you can run.",
+    description:
+      "Get a working release and a clear handoff covering setup, ownership, and what to maintain.",
+    proof: "Akxost OS",
+    href: "/projects#akxost-os",
+    position: [3.5, 0.16, 1.55],
+    map: [65, 64],
+  },
+  {
+    id: "library",
+    name: "Library",
+    title: "Read the engineering notes.",
+    description:
+      "I write about backend architecture, TypeScript, and the tradeoffs behind building software.",
+    proof: "Writing",
+    href: "/blog",
+    position: [-9.6, 0.16, -2.25],
+    map: [19, 31],
+  },
+  {
+    id: "practice",
+    name: "Practice room",
+    title: "Build for deliberate practice.",
+    description:
+      "Interview Dojo breaks technical practice into short rounds with scoring and review.",
+    proof: "Interview Dojo",
+    href: "/projects#interview-dojo",
+    position: [-9.55, 0.16, 1.05],
+    map: [17, 50],
+  },
+  {
+    id: "studio",
+    name: "Studio",
+    title: "Make the steps visible.",
+    description:
+      "Patchbay puts image workflow steps on a canvas so you can inspect and adjust the process.",
+    proof: "Patchbay",
+    href: "/projects#patchbay",
+    position: [21.35, 0.16, -2.1],
+    map: [83, 51],
+  },
+  {
+    id: "arcade",
+    name: "Arcade",
+    title: "Arcade",
+    description:
+      "Cross the circuit tiles or repeat the signal sequence on the ground pads.",
+    proof: "Chrono Explorers",
+    href: "/projects#chrono-explorers",
+    position: [9.7, 0.16, 0.97],
+    map: [85, 68],
+  },
+  {
+    id: "contact",
+    name: "Signal tower",
+    title: "Tell me what you want to build.",
+    description:
+      "A short note about the problem, the people using it, and where you are today is enough to start.",
+    proof: "Contact Akshay",
+    href: "/contact",
+    position: [0, 0.16, 7.2],
+    map: [43, 83],
+  },
+] as const;
+
+export type WorldStopId = (typeof WORLD_STOPS)[number]["id"];
+
+export const WORLD_BUILDING_WIDTHS = {
+  scope: 1.62,
+  build: 1.78,
+  verify: 1.56,
+  deliver: 1.72,
+  library: 1.85,
+  practice: 1.31,
+  studio: 1.57,
+  arcade: 1.74,
+  contact: 1.9,
+} as const satisfies Record<WorldStopId, number>;
+export const STATION_WALL_DEPTH = 1.33;
+export const STATION_WALL_OFFSET = -0.15;
+
+export const WORLD_ISLANDS = [
+  { id: "campus", x: 0, z: 0, width: 11.9, depth: 8.4 },
+  { id: "books", x: -9.6, z: -0.85, width: 5.5, depth: 7.4 },
+  { id: "experiments", x: 9.65, z: -2.37, width: 5.75, depth: 10.44 },
+  { id: "signal", x: 0, z: 7.15, width: 6.7, depth: 4.1 },
+  { id: "basin", x: -22, z: -0.25, width: 17.2, depth: 13.4 },
+  { id: "terraces", x: 23.7, z: -0.25, width: 18.2, depth: 15.2 },
+  { id: "observatory", x: 0, z: -15, width: 18.2, depth: 15.2 },
+  { id: "outpost", x: 0, z: 19, width: 20, depth: 14.8 },
+  { id: "cloud-reef", x: 49, z: 11, width: 18, depth: 14 },
+  { id: "mirage", x: -43, z: 17, width: 19, depth: 14 },
+  { id: "aurora", x: 24, z: 29, width: 17, depth: 13 },
+  { id: "windward", x: 0, z: -34, width: 33, depth: 21 },
+  { id: "glassworks", x: 46, z: -6, width: 21, depth: 16 },
+  { id: "orchard", x: -40, z: -0.25, width: 19, depth: 14 },
+  { id: "tide-garden", x: 66, z: 25, width: 23, depth: 17 },
+  { id: "arcade-court", x: 16.1, z: -14.7, width: 12.6, depth: 13.4 },
+] as const;
+
+export const WORLD_BRIDGES = [
+  { x: 11.05, z: -8.25, width: 3.1, depth: 3.8, raise: 0.067 },
+  { x: -6.36, z: -0.25, width: 2.75, depth: 2.55 },
+  { x: 6.4, z: -0.25, width: 2.75, depth: 2.55 },
+  { x: 0, z: 4.65, width: 2.65, depth: 2.45 },
+  { x: -12.98, z: -0.25, width: 2.3, depth: 3.25 },
+  { x: 13.45, z: -0.25, width: 3.7, depth: 3.25 },
+  { x: 0, z: -5.75, width: 3.25, depth: 5.65 },
+  { x: 0, z: 10.4, width: 3.25, depth: 4.25 },
+  { x: 0, z: -23.4, width: 4.3, depth: 5.2 },
+  { x: 34, z: -0.25, width: 6.8, depth: 3.8 },
+  { x: -30.4, z: -0.25, width: 5.8, depth: 3.8 },
+] as const;
+
+export const WORLD_LIMITS = {
+  left: -66,
+  right: 83,
+  top: -57,
+  bottom: 47,
+} as const;
+export const WORLD_START = { x: 0, z: 1.3, yaw: Math.PI, pitch: 0.53 } as const;
+
+export const SCENIC_ARRIVALS = [
+  { name: "East Bank", x: 43.4, z: -3.7, yaw: 2.77 },
+  { name: "West Orchard", x: -37.8, z: 1.1, yaw: -1.84 },
+] as const;
+
+export const EAST_BANK_STREETS = [
+  { x: 44.75, z: -0.25, width: 17.6, depth: 3.2 },
+  { x: 43.7, z: -5.7, width: 3.2, depth: 10.6 },
+] as const;
+
+export const GLASSWORKS = {
+  x: 45.5,
+  z: -10.65,
+  width: 6.15,
+  depth: 3.22,
+  yaw: 0.12,
+};
+export const NIGHT_MARKET = {
+  x: 40.15,
+  z: -4.75,
+  width: 2.23,
+  depth: 1.09,
+  yaw: 0,
+};
+
+export const WORLD_TOWERS = [
+  [-6.5, -15.8, 1.85, 4.2, 1.65],
+  [-5.3, -18.7, 2.1, 5.3, 1.9],
+  [6.7, -17.1, 2.35, 5.8, 2.0],
+  [4.8, -19.1, 1.85, 4.8, 2.05],
+  [30, -6.2, 3.6, 5.5, 2.55],
+  [26.3, -6.4, 2.4, 6.9, 2.1],
+  [37.2, -8.4, 3.25, 6.1, 2.3],
+  [40.2, -10.1, 2.75, 8, 2.95],
+  [51.9, -8.6, 3.4, 7.4, 3.1],
+  [54, -4.4, 2.85, 5.8, 2.65],
+  [48.6, -12, 2.25, 9.7, 2.3],
+  [34.3, -50, 4.8, 14, 4.1],
+  [41, -47, 5.3, 20, 3.9],
+  [49, -50, 5.6, 15, 4.75],
+  [58, -44, 6.3, 12, 5.7],
+  [28, -44, 3.9, 9.4, 4.2],
+  [4.1, -2.95, 0.62, 3.1, 0.65],
+  [-4.8, -2.8, 0.65, 2.7, 0.72],
+] as const;
+
+const DAY_BUILDINGS = [
+  GLASSWORKS,
+  ...WORLD_STOPS.map(({ id, position: [x, , z] }) => ({
+    x,
+    z: z + STATION_WALL_OFFSET,
+    width: WORLD_BUILDING_WIDTHS[id],
+    depth: id === "contact" ? 1.65 : STATION_WALL_DEPTH,
+    yaw: 0,
+  })),
+];
+const NIGHT_BUILDINGS = [
+  ...DAY_BUILDINGS,
+  NIGHT_MARKET,
+  ...WORLD_TOWERS.map(([x, z, width, , depth]) => ({
+    x,
+    z,
+    width,
+    depth,
+    yaw: 0,
+  })),
+];
+const ROVER_CLEARANCE = 0.3;
+
+function insideBuilding(
+  x: number,
+  z: number,
+  building: (typeof DAY_BUILDINGS)[number],
+) {
+  const deltaX = x - building.x;
+  const deltaZ = z - building.z;
+  if (Math.abs(deltaX) > 4 || Math.abs(deltaZ) > 4) return false;
+  const cos = Math.cos(building.yaw);
+  const sin = Math.sin(building.yaw);
+  const alongWidth = Math.max(
+    0,
+    Math.abs(deltaX * cos - deltaZ * sin) - building.width / 2,
+  );
+  const alongDepth = Math.max(
+    0,
+    Math.abs(deltaX * sin + deltaZ * cos) - building.depth / 2,
+  );
+  return alongWidth ** 2 + alongDepth ** 2 < ROVER_CLEARANCE ** 2;
+}
+
+export const WINDWARD_COURSE = {
+  start: [0, -12],
+  checkpoints: [
+    [0, -18.6],
+    [0, -24.7],
+    [0, -32.1],
+    [9.3, -33.1],
+    [10.2, -39.4],
+    [3.4, -40],
+    [-6.2, -39.4],
+  ],
+} as const;
+
+export const WORLD_DOCKS = [
+  {
+    id: "signal-dock",
+    name: "Signal dock",
+    land: [2.08, 6.5],
+    water: [5.12, 6.5],
+    yaw: Math.PI / 2,
+  },
+  {
+    id: "terrace-dock",
+    name: "Terrace dock",
+    land: [25.1, 6.2],
+    water: [25.1, 9.25],
+    yaw: 0,
+  },
+  {
+    id: "reef-dock",
+    name: "Cloud Reef dock",
+    land: [41.55, 11],
+    water: [38.3, 11],
+    yaw: -Math.PI / 2,
+  },
+  {
+    id: "mirage-dock",
+    name: "Mirage dock",
+    land: [-35.1, 16.5],
+    water: [-31.65, 16.5],
+    yaw: Math.PI / 2,
+  },
+  {
+    id: "aurora-dock",
+    name: "Aurora dock",
+    land: [24.5, 23.8],
+    water: [24.5, 20.35],
+    yaw: Math.PI,
+  },
+  {
+    id: "tide-dock",
+    name: "Tide Garden dock",
+    land: [56.3, 24.5],
+    water: [52.2, 24.5],
+    yaw: -Math.PI / 2,
+  },
+] as const;
+
+export type WorldDockId = (typeof WORLD_DOCKS)[number]["id"];
+export type WorldVehicle = "rover" | "ship";
+export type WorldDirection = "forward" | "back" | "left" | "right" | "brake";
+export type WorldDriveInput = { throttle: number; steering: number };
+export type WorldDrivePose = {
+  x: number;
+  z: number;
+  yaw: number;
+  speed: number;
+  steering: number;
+  vehicle: WorldVehicle;
+};
+
+export const WORLD_KEYS: Readonly<Record<string, WorldDirection>> = {
+  w: "forward",
+  a: "left",
+  s: "back",
+  d: "right",
+  arrowup: "forward",
+  arrowdown: "back",
+  arrowleft: "left",
+  arrowright: "right",
+  " ": "brake",
+};
+
+export function coastline(width: number, depth: number, seed: number) {
+  return Array.from({ length: 48 }, (_, index) => {
+    const angle = (index / 48) * Math.PI * 2;
+    const rounding = (value: number) =>
+      Math.sign(value) * Math.abs(value) ** 0.53;
+    const variation =
+      1 +
+      0.046 * Math.sin(angle * 5 + seed) +
+      0.022 * Math.sin(angle * 9 - seed);
+    return [
+      rounding(Math.cos(angle)) * (width / 2) * variation,
+      rounding(Math.sin(angle)) * (depth / 2) * variation,
+    ] as const;
+  });
+}
+
+const SHORES = WORLD_ISLANDS.map((area, index) => ({
+  ...area,
+  outline: coastline(area.width, area.depth, index * 2.3 + 1),
+}));
+
+function insideShore(x: number, z: number, shore: (typeof SHORES)[number]) {
+  let inside = false;
+  const localX = x - shore.x;
+  const localZ = z - shore.z;
+  if (
+    Math.abs(localX) > shore.width * 0.55 ||
+    Math.abs(localZ) > shore.depth * 0.55
+  )
+    return false;
+  const vertices = shore.outline;
+  for (
+    let i = 0, previous = vertices.length - 1;
+    i < vertices.length;
+    previous = i++
+  ) {
+    const [ax, az] = vertices[i];
+    const [bx, bz] = vertices[previous];
+    if (
+      az > localZ !== bz > localZ &&
+      localX < ax + ((bx - ax) * (localZ - az)) / (bz - az)
+    ) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function canWalk(x: number, z: number, afterDark: boolean) {
+  return (
+    (WORLD_BRIDGES.some(
+      (area) =>
+        Math.abs(x - area.x) <= area.width / 2 + 0.08 &&
+        Math.abs(z - area.z) <= area.depth / 2 - 0.06,
+    ) ||
+      SHORES.some((shore) => insideShore(x, z, shore))) &&
+    !(afterDark ? NIGHT_BUILDINGS : DAY_BUILDINGS).some((building) =>
+      insideBuilding(x, z, building),
+    )
+  );
+}
+
+export function clearRoverFromBuildings(
+  player: WorldDrivePose,
+  afterDark: boolean,
+) {
+  if (
+    player.vehicle !== "rover" ||
+    !(afterDark ? NIGHT_BUILDINGS : DAY_BUILDINGS).some((building) =>
+      insideBuilding(player.x, player.z, building),
+    )
+  )
+    return;
+
+  // A change from day to night can introduce a facade around a parked rover.
+  for (let radius = 0.25; radius <= 4; radius += 0.25) {
+    for (let direction = 0; direction < 16; direction++) {
+      const angle = (direction * Math.PI) / 8;
+      const x = player.x + Math.cos(angle) * radius;
+      const z = player.z + Math.sin(angle) * radius;
+      if (!canWalk(x, z, afterDark)) continue;
+      Object.assign(player, { x, z, speed: 0, steering: 0 });
+      return;
+    }
+  }
+}
+
+function canSail(x: number, z: number) {
+  return (
+    x >= WORLD_LIMITS.left &&
+    x <= WORLD_LIMITS.right &&
+    z >= WORLD_LIMITS.top &&
+    z <= WORLD_LIMITS.bottom &&
+    !SHORES.some((shore) => insideShore(x, z, shore)) &&
+    !WORLD_BRIDGES.some(
+      (bridge) =>
+        Math.abs(x - bridge.x) <= bridge.width / 2 + 0.2 &&
+        Math.abs(z - bridge.z) <= bridge.depth / 2 + 0.2,
+    )
+  );
+}
+
+export function nearbyDock({ x, z, vehicle }: WorldDrivePose) {
+  const limit = vehicle === "ship" ? 3.2 : 2.1;
+  return WORLD_DOCKS.find((dock) => {
+    const [px, pz] = vehicle === "ship" ? dock.water : dock.land;
+    return Math.hypot(x - px, z - pz) <= limit;
+  });
+}
+
+export function stepWorldDrive(
+  player: WorldDrivePose,
+  directions: ReadonlySet<WorldDirection>,
+  dt: number,
+  analog?: WorldDriveInput,
+  afterDark = false,
+) {
+  const ship = player.vehicle === "ship";
+  const throttle =
+    Number(directions.has("forward")) - Number(directions.has("back")) ||
+    (analog?.throttle ?? 0);
+  const steering =
+    Number(directions.has("left")) - Number(directions.has("right")) ||
+    (analog?.steering ?? 0);
+  const braking = directions.has("brake");
+  const target = braking
+    ? 0
+    : throttle * (throttle < 0 ? (ship ? 3.4 : 3) : ship ? 11.5 : 8.2);
+  const opposed = player.speed * throttle < 0;
+  const acceleration = braking
+    ? 17
+    : opposed
+      ? 13
+      : throttle
+        ? ship
+          ? 4.8
+          : 6.5
+        : ship
+          ? 2.4
+          : 4.1;
+  const change = Math.min(acceleration * dt, Math.abs(target - player.speed));
+  player.speed += Math.sign(target - player.speed) * change;
+  player.steering += (steering - player.steering) * (1 - Math.exp(-dt * 11));
+  if (Math.abs(player.speed) < 0.001) return;
+
+  const turn = Math.min(Math.abs(player.speed) / 2.4, 1);
+  player.yaw +=
+    player.steering *
+    turn *
+    (ship ? 1.12 : 1.76) *
+    Math.sign(player.speed) *
+    dt;
+  const distance = player.speed * dt;
+  const x = player.x + Math.sin(player.yaw) * distance;
+  const z = player.z + Math.cos(player.yaw) * distance;
+  const allowed = ship ? canSail : canWalk;
+  const movedX = allowed(x, player.z, afterDark);
+  if (movedX) player.x = x;
+  const movedZ = allowed(player.x, z, afterDark);
+  if (movedZ) player.z = z;
+  if (
+    (!movedX && !movedZ) ||
+    Math.abs(x - player.x) + Math.abs(z - player.z) > Math.abs(distance) * 0.7
+  ) {
+    player.speed *= 0.36;
+  }
+}
+
+export function nearbyWorldStop(x: number, z: number, afterDark = false) {
+  let nearest: WorldPlaceId | null = null;
+  let limit = 2.05 ** 2;
+  for (const stop of WORLD_PLACES) {
+    if ("nightOnly" in stop && !afterDark) continue;
+    const distance = (x - stop.position[0]) ** 2 + (z - stop.position[2]) ** 2;
+    if (distance > Math.min(limit, ("map" in stop ? 2.05 : 1.25) ** 2))
+      continue;
+    limit = distance;
+    nearest = stop.id;
+  }
+  return nearest;
+}
+
+export const WORLD_FINDS = [
+  {
+    id: "brief",
+    name: "A pencilled brief",
+    title: "Name the first real workflow.",
+    description:
+      "Start with one person, one job, and what they need to get done. That gives a prototype something concrete to prove.",
+    proof: "Tool Selector",
+    href: "/projects#tool-selector",
+    position: [-1.65, 0.16, 0.65],
+  },
+  {
+    id: "trail",
+    name: "A route sample",
+    title: "Real data has gaps.",
+    description:
+      "A recorded route can jump or double back. In Roamline, inspecting the map and its playback together makes bad segments easier to spot.",
+    proof: "Roamline",
+    href: "/projects/roamline",
+    position: [-4.1, 0.16, -2.4],
+  },
+  {
+    id: "fixture",
+    name: "A sample event file",
+    title: "Make a bug easy to replay.",
+    description:
+      "A small, repeatable input helps you check edge cases. CohortLab includes sample data you can load without using a private dataset.",
+    proof: "CohortLab",
+    href: "/projects#cohortlab",
+    position: [4.1, 0.16, -0.9],
+  },
+  {
+    id: "journal",
+    name: "Notes by the pier",
+    title: "Leave the reasoning with the code.",
+    description:
+      "A short note about constraints and trade-offs lets the next person see why a choice was made.",
+    proof: "Writing",
+    href: "/blog",
+    position: [-8, 0.16, -0.95],
+  },
+  {
+    id: "handoff",
+    name: "A release checklist",
+    title: "Make the first run repeatable.",
+    description:
+      "Setup, a quick smoke test, and the steps to recover belong in the same handoff as the code.",
+    proof: "Akxost OS",
+    href: "/projects#akxost-os",
+    position: [1.66, 0.16, 6.65],
+  },
+  {
+    id: "circuit",
+    name: "Practice circuit",
+    title: "Make progress visible.",
+    description:
+      "Interview Dojo keeps a record of short practice rounds so you can see what to work on next.",
+    proof: "Interview Dojo",
+    href: "/projects#interview-dojo",
+    position: [-23.1, 0.16, 1.7],
+  },
+  {
+    id: "observatory",
+    name: "The observatory",
+    title: "Pick tools around the workflow.",
+    description:
+      "The same technology can be a good fit for one job and a poor fit for another. Start with the constraints.",
+    proof: "Developer toolkit",
+    href: "/tech",
+    position: [1.45, 0.16, -16.25],
+  },
+  {
+    id: "outpost",
+    name: "Southern outpost",
+    title: "Make the first step easy.",
+    description:
+      "Chrono Explorers breaks maths practice into short challenges with a clear next puzzle.",
+    proof: "Chrono Explorers",
+    href: "/projects#chrono-explorers",
+    position: [-1.35, 0.16, 20.5],
+  },
+  {
+    id: "terraces",
+    name: "Far terrace",
+    title: "See what ran and why.",
+    description:
+      "Patchbay lets you inspect the individual steps of an image workflow alongside its output.",
+    proof: "Patchbay",
+    href: "/projects#patchbay",
+    position: [27.4, 0.16, 1.7],
+  },
+  {
+    id: "relay-reef",
+    name: "Reef relay",
+    title: "Repair the circuit.",
+    description: "Use all three relays to get a signal across the reef.",
+    proof: "Circuit Run",
+    href: "/#arcade",
+    game: "circuit",
+    position: [47, 0.16, 10.8],
+  },
+  {
+    id: "mirage-signal",
+    name: "Mirage signal",
+    title: "Catch the transmission.",
+    description: "Remember the beacon sequence and send it back.",
+    proof: "Pulse Sequence",
+    href: "/#arcade",
+    game: "pulse",
+    position: [-42, 0.16, 16],
+  },
+  {
+    id: "aurora-log",
+    name: "Aurora log",
+    title: "Leave a trail others can follow.",
+    description:
+      "A record of where you went and how you got there makes exploration easier to share.",
+    proof: "Roamline",
+    href: "/projects/roamline",
+    position: [22.5, 0.16, 29.1],
+  },
+  {
+    id: "windward",
+    name: "Windward overlook",
+    title: "Looking out from Windward.",
+    description:
+      "From here you can see the observatory and the bridges you drove across to get here.",
+    proof: "Developer toolkit",
+    href: "/tech",
+    position: [5.3, 0.16, -38.5],
+  },
+  {
+    id: "glassworks",
+    name: "The Glassworks",
+    title: "Light through the roof.",
+    description:
+      "The Glassworks is a sheltered place to see the lights come on around the east bank.",
+    proof: "Patchbay",
+    href: "/projects#patchbay",
+    position: [46.5, 0.16, -8],
+  },
+  {
+    id: "orchard",
+    name: "West Orchard",
+    title: "An orchard facing the sound.",
+    description:
+      "The open lanes here are wide enough to turn around and look back across the islands.",
+    proof: "Writing",
+    href: "/blog",
+    position: [-42.5, 0.16, 2.4],
+  },
+  {
+    id: "tide-garden",
+    name: "Tide Garden",
+    title: "The far shore.",
+    description:
+      "Take the boat here from Signal dock or sail in from the other islands. Walk the shore for the best view back across the water.",
+    proof: "Roamline",
+    href: "/projects/roamline",
+    position: [68, 0.16, 24.4],
+  },
+  {
+    id: "night-market",
+    name: "Night market",
+    title: "The market opens after dark.",
+    description:
+      "This courtyard is the first of three night stops. Follow the street lights east to Taxi dispatch, or head uphill to the Signal relay.",
+    proof: "Circuit Run",
+    href: "/#arcade",
+    game: "circuit",
+    position: [41.45, 0.16, -4.15],
+    nightOnly: true,
+  },
+  {
+    id: "taxi-dispatch",
+    name: "Taxi dispatch",
+    title: "Last ride across East Bank.",
+    description:
+      "The dispatch log tracks each cab around the waterfront loop. The marked centre of the avenue is open for the rover.",
+    proof: "Roamline",
+    href: "/projects/roamline",
+    position: [49.7, 0.16, -2.65],
+    nightOnly: true,
+  },
+  {
+    id: "east-bank-relay",
+    name: "Signal relay",
+    title: "Send a signal through the city.",
+    description:
+      "Repeat the relay’s light sequence to send the transmission across East Bank.",
+    proof: "Pulse Sequence",
+    href: "/#arcade",
+    game: "pulse",
+    position: [45.42, 0.16, -7.25],
+    nightOnly: true,
+  },
+] as const;
+
+export const NIGHT_FINDS = WORLD_FINDS.filter((find) => "nightOnly" in find);
+export const DAY_FINDS = WORLD_FINDS.filter((find) => !("nightOnly" in find));
+
+export type WorldPlaceId = WorldStopId | (typeof WORLD_FINDS)[number]["id"];
+export const WORLD_PLACES = [...WORLD_STOPS, ...WORLD_FINDS];
+
+export const WORLD_TOUR_PATH = [
+  [1.45, 7.4],
+  [1.61, 6.58],
+  [1.54, 6.1],
+  [1.26, 5.75],
+  [0.62, 5.51],
+  [0, 5.2],
+  [0, 4.15],
+  [0.12, 3.14],
+  [-1.48, 2.24],
+  [-3.15, 2.4],
+  [-4.9, 1.64],
+  [-5.1, 0.29],
+  [-5.72, -0.25],
+  [-6.54, -0.25],
+  [-7.22, -0.25],
+  [-8.76, -0.25],
+  [-10.8, -0.25],
+  [-12.98, -0.25],
+  [-15.5, -0.25],
+  [-18.6, -0.52],
+  [-21.15, -1.0],
+  [-22.5, -0.25],
+  [-21.17, 0.85],
+  [-18.2, 0.53],
+  [-15.5, -0.25],
+  [-12.98, -0.25],
+  [-10.8, -0.25],
+  [-8.18, -0.38],
+  [-7.22, -0.25],
+  [-6.55, -0.25],
+  [-5.69, -0.25],
+  [-4.37, -0.38],
+  [-2.55, -0.63],
+  [-0.55, -0.82],
+  [1.32, -0.62],
+  [3.58, -0.25],
+  [5.58, -0.25],
+  [6.56, -0.25],
+  [7.34, -0.25],
+  [8.65, -0.52],
+  [10.7, -0.3],
+  [13.45, -0.25],
+  [16.1, -0.25],
+  [18.7, -0.42],
+  [21.15, -0.51],
+  [23.8, 0.27],
+] as const;
+
+export const WORLD_TOUR = [
+  {
+    id: "scope",
+    label: "Plan",
+    at: 0.072,
+    line: "Start with one workflow and a clear definition of done.",
+    preview: {
+      src: "/work-previews/tool-selector-roadmap.png",
+      position: [-1.3, 0.16, 3.4],
+      yaw: 0.74,
+      screenHeight: 1.59,
+      glow: "#67f8e1",
+      alt: "Tool Selector showing the roadmap builder and an example software stack",
+    },
+  },
+  {
+    id: "library",
+    label: "Research",
+    at: 0.164,
+    line: "Trace the constraints and write down the decisions that matter.",
+  },
+  {
+    id: "build",
+    label: "Build",
+    at: 0.62,
+    line: "Put a working prototype in people’s hands early.",
+    preview: {
+      src: "/work-previews/roamline-studio-2026.jpg",
+      position: [-0.42, 0.16, 1.31],
+      yaw: 1.35,
+      glow: "#6bf3ed",
+      alt: "Roamline Studio playing a sample trip with a route map and timeline",
+    },
+  },
+  {
+    id: "verify",
+    label: "Test",
+    at: 0.72,
+    line: "Exercise the edge cases with repeatable inputs.",
+    preview: {
+      src: "/work-previews/cohortlab-report.png",
+      position: [4.92, 0.16, -1.54],
+      yaw: 0.83,
+      screenHeight: 1.4,
+      glow: "#ffcc91",
+      alt: "CohortLab showing a weekly retention report built from sample event data",
+    },
+  },
+  {
+    id: "studio",
+    label: "Release",
+    at: 0.89,
+    line: "Ship a working system with setup and handoff someone can use.",
+    preview: {
+      src: "/work-previews/patchbay-workflow.jpg",
+      position: [20.44, 0.16, 1.27],
+      yaw: 1.48,
+      glow: "#8af1ce",
+      alt: "Patchbay showing the steps, reference image, and output of a sample image workflow",
+    },
+  },
+] as const;
+
+export const WORLD_EXHIBITS = WORLD_TOUR.flatMap((chapter) => {
+  if (!("preview" in chapter)) return [];
+  const stop = WORLD_STOPS.find(({ id }) => id === chapter.id);
+  return stop ? [{ ...chapter.preview, stop }] : [];
+});
+
+export function nearbyWorldExhibit(x: number, z: number) {
+  let nearest: (typeof WORLD_EXHIBITS)[number] | undefined;
+  let limit = 4.75 ** 2;
+  for (const exhibit of WORLD_EXHIBITS) {
+    const [px, , pz] = exhibit.position;
+    const distance = (px - x) ** 2 + (pz - z) ** 2;
+    if (distance >= limit) continue;
+    limit = distance;
+    nearest = exhibit;
+  }
+  return nearest;
+}

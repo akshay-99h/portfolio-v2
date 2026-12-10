@@ -8,7 +8,7 @@ import { SectionContainer } from "@/components/layout/section-container";
 import { getAllPosts } from "@/lib/blog/posts";
 
 const DESCRIPTION =
-  "Notes from building software — architecture decisions, debugging, delivery tradeoffs, and the practical work behind shipped products.";
+  "Notes from building software, including architecture decisions, debugging, delivery tradeoffs, and the practical work behind shipped products.";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -29,10 +29,7 @@ export default function BlogPage() {
       <Header />
       <SectionContainer>
         <div className="max-w-3xl">
-          <p className="section-kicker">Blog</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Notes from building software
-          </h1>
+          <h1 className="editorial-title">Writing</h1>
           <p className="section-copy mt-4 text-sm sm:text-base">
             Short writing on architecture decisions, debugging, delivery
             tradeoffs, and the engineering work behind shipped software.
@@ -41,8 +38,13 @@ export default function BlogPage() {
 
         <div className="mt-10 divide-y divide-border border-y border-border">
           {posts.map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`}>
-              <BlogCard post={post} />
+            <Link
+              className="editorial-row gesture-link block px-2 sm:px-4"
+              data-reveal
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+            >
+              <BlogCard heading={2} post={post} />
             </Link>
           ))}
         </div>

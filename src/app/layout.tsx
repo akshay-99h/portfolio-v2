@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 
 import { LenisProvider } from "@/components/providers/lenis-provider";
 import { PageTransitionProvider } from "@/components/providers/page-transition-provider";
+import { StudioSettingsProvider } from "@/components/providers/studio-settings-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { BASICS } from "@/lib/data/resume";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
@@ -119,8 +120,8 @@ const PERSON_JSON_LD = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f0e8" },
-    { media: "(prefers-color-scheme: dark)", color: "#060606" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f6ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c2620" },
   ],
 };
 
@@ -145,7 +146,9 @@ export default function RootLayout({
         />
         <ThemeProvider>
           <LenisProvider>
-            <PageTransitionProvider>{children}</PageTransitionProvider>
+            <PageTransitionProvider>
+              <StudioSettingsProvider>{children}</StudioSettingsProvider>
+            </PageTransitionProvider>
           </LenisProvider>
         </ThemeProvider>
       </body>
