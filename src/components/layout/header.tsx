@@ -120,6 +120,9 @@ function Header({ immersive = false }: { immersive?: boolean }) {
             >
               About
             </Link>
+            <Link href="/security" onClick={() => setIsOpen(false)}>
+              Security &amp; Cloud
+            </Link>
             <Link
               href="/blog"
               aria-current={pathname.startsWith("/blog") ? "page" : undefined}

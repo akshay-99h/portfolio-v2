@@ -162,6 +162,10 @@ function ProjectsSection() {
           <p className={styles.lede}>
             Software I build for teams. Explore a case study or try a demo.
           </p>
+          <Link href="/security" className={styles.projectLink}>
+            Security &amp; Cloud portfolio{" "}
+            <ArrowRight aria-hidden="true" size={16} />
+          </Link>
         </div>
         <div className={styles.search}>
           <Search size={18} aria-hidden="true" />

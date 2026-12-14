@@ -13,7 +13,7 @@ const INITIAL_STATE = {
   message: "",
 };
 
-function ContactSection() {
+function ContactSection({ security = false }: { security?: boolean }) {
   const [formState, setFormState] = React.useState(INITIAL_STATE);
   const [status, setStatus] = React.useState<
     "idle" | "loading" | "success" | "error"
@@ -80,13 +80,17 @@ function ContactSection() {
 
   return (
     <main
-      id="contact"
+      id={security ? "security-main" : "contact"}
       className={`${styles.container} ${styles.contactLayout}`}
     >
       <div className={styles.contactIntro}>
-        <h1 className={styles.heading}>Let’s talk.</h1>
+        <h1 className={styles.heading}>
+          {security ? "Discuss your system." : "Let’s talk."}
+        </h1>
         <p className={styles.lede}>
-          Tell me what you’re building and where you’d like help.
+          {security
+            ? "Tell me what you need to secure, deploy, or make easier to review."
+            : "Tell me what you’re building and where you’d like help."}
         </p>
       </div>
 
@@ -138,7 +142,11 @@ function ContactSection() {
             maxLength={CONTACT_LIMITS.message}
             required
             className={styles.field}
-            placeholder="What would you like to build?"
+            placeholder={
+              security
+                ? "What system or workflow are you working on?"
+                : "What would you like to build?"
+            }
             value={formState.message}
             onChange={(event) =>
               handleFieldChange("message", event.target.value)
