@@ -1,4 +1,5 @@
 import { CASE_STUDIES } from "./case-studies";
+import { isGameDemo } from "./game-demos";
 import { projectCaseSlug } from "./project-case-path";
 import { PROJECT_WALKTHROUGHS } from "./project-walkthroughs";
 import { PROJECTS } from "./projects";
@@ -59,4 +60,50 @@ export const PROJECT_CASES = [
 
 export function getProjectCase(slug: string) {
   return PROJECT_CASES.find((study) => study.slug === slug);
+}
+
+export function projectMetadata(
+  study: (typeof PROJECT_CASES)[number],
+  view: "case study" | "demo",
+) {
+  const isDemo = view === "demo";
+  const url = `/projects/${study.slug}${isDemo ? "/demo" : ""}`;
+  const title = isDemo ? `${study.name} Demo` : study.name;
+  const description = !isDemo
+    ? study.summary
+    : isGameDemo(study.projectSlug)
+      ? `Play ${study.name} on the portfolio. ${study.summary}`
+      : study.walkthrough.setup;
+  const image = study.screenshot;
+  const images = image
+    ? [
+        {
+          url: image.src,
+          width: image.width,
+          height: image.height,
+          alt: image.alt,
+        },
+      ]
+    : [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "AKXOST Studio",
+        },
+      ];
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website" as const, images },
+    twitter: {
+      title,
+      description,
+      card: "summary_large_image" as const,
+      images,
+    },
+    ...(isDemo ? { robots: { index: false, follow: true } } : {}),
+  };
 }

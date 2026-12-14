@@ -20,7 +20,11 @@ import {
 } from "@/components/sections/project-sample-tools";
 import styles from "@/components/sections/studio-pages.module.css";
 import { GAME_DEMOS, isGameDemo } from "@/lib/data/game-demos";
-import { getProjectCase, PROJECT_CASES } from "@/lib/data/project-cases";
+import {
+  getProjectCase,
+  PROJECT_CASES,
+  projectMetadata,
+} from "@/lib/data/project-cases";
 
 type DemoPageProps = { params: Promise<{ slug: string }> };
 
@@ -32,12 +36,7 @@ export async function generateMetadata({
   params,
 }: DemoPageProps): Promise<Metadata> {
   const study = getProjectCase((await params).slug);
-  if (!study) return {};
-  return {
-    title: `${study.name} Demo`,
-    description: study.walkthrough.setup,
-    robots: { index: false, follow: true },
-  };
+  return study ? projectMetadata(study, "demo") : {};
 }
 
 type ProjectCase = NonNullable<ReturnType<typeof getProjectCase>>;

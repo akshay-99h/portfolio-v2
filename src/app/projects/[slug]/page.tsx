@@ -7,7 +7,11 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import styles from "@/components/sections/studio-pages.module.css";
-import { getProjectCase, PROJECT_CASES } from "@/lib/data/project-cases";
+import {
+  getProjectCase,
+  PROJECT_CASES,
+  projectMetadata,
+} from "@/lib/data/project-cases";
 
 type CaseStudyPageProps = { params: Promise<{ slug: string }> };
 
@@ -20,13 +24,7 @@ export async function generateMetadata({
 }: CaseStudyPageProps): Promise<Metadata> {
   const { slug } = await params;
   const study = getProjectCase(slug);
-  if (!study) return {};
-
-  return {
-    title: study.name,
-    description: study.summary,
-    alternates: { canonical: `/projects/${study.slug}` },
-  };
+  return study ? projectMetadata(study, "case study") : {};
 }
 
 export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
