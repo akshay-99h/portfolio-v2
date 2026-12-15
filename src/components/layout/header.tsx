@@ -131,7 +131,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
               Writing
             </Link>
             {/* biome-ignore lint/a11y/useValidAnchor: The native hash link opens the in-world Arcade and closes this menu. */}
-            <a href="/#arcade" onClick={() => setIsOpen(false)}>
+            <a href="/world#arcade" onClick={() => setIsOpen(false)}>
               Arcade
             </a>
             <button

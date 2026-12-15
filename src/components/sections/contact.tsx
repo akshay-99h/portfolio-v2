@@ -13,7 +13,13 @@ const INITIAL_STATE = {
   message: "",
 };
 
-function ContactSection({ security = false }: { security?: boolean }) {
+function ContactSection({
+  portfolio = false,
+  security = false,
+}: {
+  portfolio?: boolean;
+  security?: boolean;
+}) {
   const [formState, setFormState] = React.useState(INITIAL_STATE);
   const [status, setStatus] = React.useState<
     "idle" | "loading" | "success" | "error"
@@ -80,8 +86,8 @@ function ContactSection({ security = false }: { security?: boolean }) {
 
   return (
     <main
-      id={security ? "security-main" : "contact"}
-      className={`${styles.container} ${styles.contactLayout}`}
+      id={portfolio ? "portfolio-main" : "contact"}
+      className={`${styles.container} ${styles.contactLayout} ${portfolio ? styles.portfolioContact : ""}`}
     >
       <div className={styles.contactIntro}>
         <h1 className={styles.heading}>

@@ -53,7 +53,7 @@ export const PROJECT_CASES = [
       preview && "demo" in preview
         ? preview.demo
         : projectSlug === "akxost-studio"
-          ? "/"
+          ? "/world"
           : undefined,
   };
 });

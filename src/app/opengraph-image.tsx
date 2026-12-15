@@ -8,7 +8,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function OpengraphImage() {
   return renderOgImage({
     sheet: "Sheet 01 / Index",
-    headline: "Products that survive contact with reality.",
-    note: "Full-stack developer portfolio — scope, build, launch, iterate.",
+    headline: "Software for the work you do.",
+    note: "Applications, internal tools, and backend systems.",
   });
 }

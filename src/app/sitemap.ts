@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/about", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" as const },
     { path: "/contact", priority: 0.7, changeFrequency: "yearly" as const },
+    { path: "/world", priority: 0.5, changeFrequency: "yearly" as const },
     { path: "/playground", priority: 0.4, changeFrequency: "yearly" as const },
     ...PROJECT_CASES.map(({ slug }) => ({
       path: `/projects/${slug}`,

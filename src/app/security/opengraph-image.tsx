@@ -13,13 +13,13 @@ export default function OpenGraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#102332",
+        backgroundColor: "#0d1219",
         color: "#f7fcff",
         padding: "66px 76px",
         fontFamily: "sans-serif",
       }}
     >
-      <span style={{ color: "#8de4cf", fontSize: 32, fontWeight: 650 }}>
+      <span style={{ color: "#c1eda0", fontSize: 32, fontWeight: 650 }}>
         AKXOST
       </span>
       <span
@@ -34,7 +34,7 @@ export default function OpenGraphImage() {
         Security &amp; cloud engineering.
       </span>
       <span style={{ color: "#c6d6e0", fontSize: 28 }}>
-        Case studies in security, compliance workflows, and data safety
+        Security, compliance workflows, data safety, and cloud engineering
       </span>
     </div>,
     size,

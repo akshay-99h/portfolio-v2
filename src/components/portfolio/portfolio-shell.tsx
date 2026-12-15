@@ -1,0 +1,63 @@
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { CubeMark } from "@/components/layout/brand-wordmark";
+import { type PortfolioMode, portfolioContent } from "./content";
+import styles from "./portfolio.module.css";
+
+export function PortfolioShell({
+  mode,
+  children,
+}: {
+  mode: PortfolioMode;
+  children: ReactNode;
+}) {
+  const isSecurity = mode === "security";
+  const home = isSecurity ? "/security" : "/";
+  const other = isSecurity ? "/" : "/security";
+  const otherLabel = isSecurity ? "Studio" : "Security & Cloud";
+  const { contact, name } = portfolioContent[mode];
+
+  return (
+    <div className={styles.site} data-portfolio-mode={mode}>
+      <a className={styles.skip} href="#portfolio-main">
+        Skip to content
+      </a>
+      <header className={styles.header}>
+        <div className={`${styles.shell} ${styles.headerInner}`}>
+          <Link
+            href={home}
+            className={styles.brand}
+            aria-label={`AKXOST ${name}`}
+          >
+            <CubeMark className={styles.mark} />
+            <span>
+              AKXOST <small>{name}</small>
+            </span>
+          </Link>
+          <nav aria-label="Main" className={styles.nav}>
+            <Link href={`${home}#capabilities`}>Capabilities</Link>
+            <Link href={`${home}#approach`}>Approach</Link>
+            <Link href={other}>{otherLabel}</Link>
+          </nav>
+          <Link href={contact} className={styles.headerContact}>
+            Contact <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
+      {children}
+      <footer className={styles.footer}>
+        <div className={`${styles.shell} ${styles.footerInner}`}>
+          <p>
+            AKXOST <span>New Delhi, India</span>
+          </p>
+          <nav aria-label="Footer">
+            <Link href={other}>{otherLabel}</Link>
+            <Link href="/blog">Writing</Link>
+            <Link href={contact}>Contact</Link>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}

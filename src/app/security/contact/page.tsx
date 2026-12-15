@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/sections/contact";
 
-const title = "Discuss a Security or Cloud Project";
+const title = "Discuss a Security or Cloud Engagement";
 const description =
   "Contact AKXOST about security, compliance workflows, data safety, or cloud engineering.";
 
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function SecurityContactPage() {
-  return <ContactSection security />;
+  return <ContactSection portfolio security />;
 }

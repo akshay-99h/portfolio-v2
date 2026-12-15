@@ -100,14 +100,14 @@ export function ThemeSelection() {
           Sound <Kbd aria-hidden="true">N</Kbd>
         </button>
         <Link
-          href="/#world-map"
+          href="/world#world-map"
           onClick={() => closeThemes(false)}
           aria-keyshortcuts="M"
         >
           World map <Kbd aria-hidden="true">M</Kbd>
         </Link>
         <Link
-          href="/#world-first-stop"
+          href="/world#world-first-stop"
           onClick={() => closeThemes(false)}
           aria-keyshortcuts="B"
         >

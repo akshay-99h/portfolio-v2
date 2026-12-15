@@ -58,9 +58,9 @@ export default async function SecurityCasePage({ params }: Props) {
   const projectUrl = `/projects/${project.slug}`;
 
   return (
-    <main id="security-main" className={`${styles.shell} ${styles.caseStudy}`}>
-      <Link href="/security#work" className={styles.textLink}>
-        <ArrowLeft size={17} aria-hidden="true" /> Security &amp; cloud work
+    <main id="portfolio-main" className={`${styles.shell} ${styles.caseStudy}`}>
+      <Link href="/security" className={styles.textLink}>
+        <ArrowLeft size={17} aria-hidden="true" /> Security &amp; Cloud
       </Link>
       <header className={styles.caseHeader}>
         <p className={styles.caseMeta}>
