@@ -28,11 +28,7 @@ export function PortfolioLanding() {
             <a href="#capabilities" className={styles.primary}>
               What I do <ArrowDown size={17} aria-hidden="true" />
             </a>
-            <Link
-              href="/world?drive=akxost"
-              prefetch={false}
-              className={styles.secondary}
-            >
+            <Link href="/world" prefetch={false} className={styles.secondary}>
               <Gamepad2 size={20} aria-hidden="true" /> Game mode
             </Link>
           </div>
