@@ -1,7 +1,6 @@
-export type PortfolioMode = "studio" | "security";
+export type PortfolioMode = "akxost" | "security";
 
 type PortfolioContent = {
-  name: string;
   title: readonly [string, string];
   description: string;
   contact: string;
@@ -10,8 +9,7 @@ type PortfolioContent = {
 };
 
 export const portfolioContent: Record<PortfolioMode, PortfolioContent> = {
-  studio: {
-    name: "Studio",
+  akxost: {
     title: ["Custom software,", "from idea to launch."],
     description:
       "I’m Akshay. I build web apps, mobile products and the systems behind them.",
@@ -38,7 +36,6 @@ export const portfolioContent: Record<PortfolioMode, PortfolioContent> = {
       "We start with a walkthrough of your workflow. You get a working preview early, then we refine it together before launch.",
   },
   security: {
-    name: "Security & Cloud",
     title: ["Cloud security,", "built into your stack."],
     description:
       "I help teams control access, protect sensitive data and prepare for audits.",

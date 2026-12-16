@@ -6,6 +6,15 @@ const projectRoot = path.resolve(__dirname);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/projects/akxost-studio/:path*",
+        destination: "/projects/akxost/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

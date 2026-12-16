@@ -28,10 +28,7 @@ export const TECH_STACK: TechStack = {
   backend: ["Node.js", "Express", "NestJS"],
   databases: ["PostgreSQL", "MongoDB", "DynamoDB", "Redis"],
   orms: ["Prisma"],
-  cloud: [
-    "AWS (EC2, ECS, S3, CloudFront, Route53)",
-    "Azure (AI Studio, DevOps)",
-  ],
+  cloud: ["AWS (EC2, ECS, S3, CloudFront, Route53)", "Azure (AI, DevOps)"],
   devops: ["Docker", "CI/CD pipelines", "Environment-based deployments"],
   realtimeAndQueues: ["WebSockets", "BullMQ", "Redis-backed job queues"],
   authenticationAndSecurity: [

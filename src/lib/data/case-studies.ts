@@ -50,7 +50,7 @@ export const CASE_STUDIES = [
     name: "Roamline",
     screenshot: {
       src: "/work-previews/roamline-studio-2026.jpg",
-      alt: "Roamline Studio playing a sample trip with the editing controls visible",
+      alt: "Roamline playing a sample trip with the editing controls visible",
     },
     summary:
       "Turn location history into a travel film with an in-browser preview and video export.",

@@ -21,7 +21,7 @@ export const viewport: Viewport = { themeColor: "#080b10" };
 
 export default function ContactPage() {
   return (
-    <PortfolioShell mode="studio">
+    <PortfolioShell mode="akxost">
       <ContactSection portfolio />
     </PortfolioShell>
   );

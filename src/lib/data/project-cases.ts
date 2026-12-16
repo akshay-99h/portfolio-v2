@@ -52,7 +52,7 @@ export const PROJECT_CASES = [
     builtInDemo:
       preview && "demo" in preview
         ? preview.demo
-        : projectSlug === "akxost-studio"
+        : projectSlug === "akxost"
           ? "/world"
           : undefined,
   };
@@ -89,7 +89,7 @@ export function projectMetadata(
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: "AKXOST Studio",
+          alt: "AKXOST",
         },
       ];
 

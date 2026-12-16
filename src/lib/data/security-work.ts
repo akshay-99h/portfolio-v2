@@ -28,7 +28,7 @@ export const SECURITY_WORK = [
   },
   {
     slug: "cloud-release-workflow",
-    project: "akxost-studio",
+    project: "akxost",
     topics: ["Cloud", "Release engineering"],
     title: "Separate preview from production releases",
     summary:
@@ -49,7 +49,7 @@ export const SECURITY_WORK = [
       ],
     ],
     evidence:
-      "The portfolio and its game demos share the same deployment. The Work index and the studio tour demonstrate how visitors move between the product evidence and a same-site sample.",
+      "The portfolio and its game demos share the same deployment. The Work index and the interactive tour demonstrate how visitors move between the product evidence and a same-site sample.",
   },
   {
     slug: "change-review",

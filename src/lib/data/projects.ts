@@ -7,8 +7,8 @@ import type { Project } from "@/types/project";
  */
 export const PROJECTS: Project[] = [
   {
-    slug: "akxost-studio",
-    name: "AKXOST Studio",
+    slug: "akxost",
+    name: "AKXOST",
     group: "community",
     platform: "Interactive portfolio",
     summary:

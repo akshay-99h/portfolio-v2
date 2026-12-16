@@ -15,8 +15,8 @@ export function PortfolioShell({
   const isSecurity = mode === "security";
   const home = isSecurity ? "/security" : "/";
   const other = isSecurity ? "/" : "/security";
-  const otherLabel = isSecurity ? "Studio" : "Security & Cloud";
-  const { contact, name } = portfolioContent[mode];
+  const otherLabel = isSecurity ? "Portfolio" : "Security & Cloud";
+  const { contact } = portfolioContent[mode];
 
   return (
     <div className={styles.site} data-portfolio-mode={mode}>
@@ -28,11 +28,13 @@ export function PortfolioShell({
           <Link
             href={home}
             className={styles.brand}
-            aria-label={`AKXOST ${name}`}
+            aria-label={
+              isSecurity ? "AKXOST Security & Cloud home" : "AKXOST home"
+            }
           >
             <CubeMark className={styles.mark} />
             <span>
-              AKXOST <small>{name}</small>
+              AKXOST{isSecurity && <small>Security &amp; Cloud</small>}
             </span>
           </Link>
           <nav aria-label="Main" className={styles.nav}>

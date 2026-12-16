@@ -14,7 +14,9 @@ export function WorldExperience() {
       <main>
         <WorldHero
           key={origin}
-          drive={origin === "studio" || origin === "security"}
+          drive={
+            origin === "akxost" || origin === "studio" || origin === "security"
+          }
         />
       </main>
     </>

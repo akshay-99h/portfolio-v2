@@ -3,7 +3,7 @@ import { LegacyWorldLink } from "@/components/portfolio/legacy-world-link";
 import { PortfolioLanding } from "@/components/portfolio/portfolio-landing";
 import { PortfolioShell } from "@/components/portfolio/portfolio-shell";
 
-const title = "AKXOST Studio | Software Engineering";
+const title = "AKXOST | Software Engineering";
 const description =
   "I build web and mobile applications, internal tools, and backend systems for teams that need software to fit the way they work.";
 
@@ -19,9 +19,9 @@ export const viewport: Viewport = { themeColor: "#080b10" };
 
 export default function Home() {
   return (
-    <PortfolioShell mode="studio">
+    <PortfolioShell mode="akxost">
       <LegacyWorldLink />
-      <PortfolioLanding mode="studio" />
+      <PortfolioLanding mode="akxost" />
     </PortfolioShell>
   );
 }
