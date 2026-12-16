@@ -1,0 +1,123 @@
+.panel,
+.start,
+.points,
+.action {
+  position: absolute;
+  z-index: 3;
+  border: 1px solid #ffffff42;
+  border-radius: 1rem;
+  background: #071119ed;
+  color: #f5f9ff;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.panel,
+.points {
+  top: calc(var(--site-nav-height) + 0.5rem);
+  width: min(20rem, calc(100% - 2rem));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.2rem 1rem 0.8rem;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.summary strong {
+  margin-right: auto;
+}
+.summary span {
+  color: #ffcf87;
+}
+.panel p {
+  color: #daecf5;
+  font-size: 0.79rem;
+}
+.summary button {
+  min-height: 44px;
+  color: #96f7dc;
+  cursor: pointer;
+}
+.meter {
+  height: 9px;
+  position: relative;
+  margin: 0.24rem 0.1rem 0.82rem;
+  border-radius: 1rem;
+}
+.meter i {
+  position: absolute;
+  top: -6px;
+  height: 21px;
+  width: 5px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: white;
+  box-shadow: 0 0 0 2px #152029;
+}
+.points {
+  width: max-content;
+  padding: 0.6rem 1rem;
+  color: #90ffdd;
+}
+.start,
+.action {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  border-radius: 2rem;
+  padding: 0.55rem 1rem;
+  font-weight: 620;
+  touch-action: none;
+  user-select: none;
+}
+.start {
+  bottom: 5.1rem;
+  left: var(--gutter);
+  background: #ffcf87;
+  color: #181916;
+}
+.action {
+  bottom: 5.1rem;
+  right: calc(var(--gutter) + 10rem);
+}
+.action kbd {
+  font-size: 0.7rem;
+}
+.action[data-ready="true"],
+.action:active {
+  background: #8effd9;
+  color: #0d201b;
+}
+.action:disabled {
+  opacity: 0.72;
+}
+@media (max-width: 45rem), (pointer: coarse), (max-height: 28rem) {
+  .action,
+  .start {
+    left: auto;
+    right: var(--gutter);
+    bottom: calc(4.7rem + env(safe-area-inset-bottom));
+  }
+  .action {
+    min-width: 6.75rem;
+    min-height: 54px;
+  }
+  .action kbd {
+    display: none;
+  }
+  .panel,
+  .points {
+    top: calc(var(--site-nav-height) + 7rem);
+  }
+}
+@media (max-height: 30rem) {
+  .panel,
+  .points {
+    top: calc(var(--site-nav-height) + 0.4rem);
+    width: min(19rem, 48vw);
+  }
+}

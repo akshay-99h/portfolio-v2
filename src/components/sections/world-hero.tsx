@@ -8,6 +8,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   Camera,
+  Flag,
   Focus,
   LocateFixed,
   Map as MapIcon,
@@ -83,6 +84,13 @@ import {
   type WorldDirectoryPlace,
 } from "@/lib/data/world-directory";
 import {
+  approachingRamp,
+  freshStunt,
+  STRIP,
+  startSprint,
+  upshift,
+} from "@/lib/data/world-motorsport";
+import {
   DROP_HANDOFF,
   DROP_LAND,
   DROP_START,
@@ -91,6 +99,8 @@ import {
   WORLD_LAUNCH_PORTION,
   worldWindow,
 } from "@/lib/data/world-opening";
+import { DragHud } from "./drive-challenge";
+import motors from "./drive-challenge.module.css";
 import { WorldEnd } from "./world-end";
 import { WorldArcade, WorldGame } from "./world-games";
 import styles from "./world-hero.module.css";
@@ -213,6 +223,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     openThemes,
     closeThemes,
   } = useStudioSettings();
+  const [sprinting, setSprinting] = useState(false);
+  const [trickLabel, setTrickLabel] = useState("");
+  const [points, setPoints] = useState(0);
   const [checkpoint, setCheckpoint] = useState<number | null>(null);
   const [bestTime, setBestTime] = useState<number | null>(null);
   const [lastTime, setLastTime] = useState<number | null>(null);
@@ -230,6 +243,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const [finishVisible, setFinishVisible] = useState(false);
   const pose = useRef<WorldPose>({
     ...WORLD_START,
+    stunt: freshStunt(),
+    sprint: null,
+    paused: false,
     mode: "tour",
     tourProgress: 0,
     introProgress: 0,
@@ -253,6 +269,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const placesTrigger = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const joystick = useRef<HTMLDivElement>(null);
+  const brakePointer = useRef<number | null>(null);
   const joystickPointer = useRef<number | null>(null);
   const chosenCamera = useRef(false);
   const storyScroll = useRef(0);
@@ -274,8 +291,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
   const stopMotion = useCallback(() => {
     pose.current.keys.clear();
+    brakePointer.current = null;
     pose.current.speed = 0;
     pose.current.steering = 0;
+    pose.current.slip = 0;
     drag.current = null;
     releaseJoystick();
     updateMotor(0);
@@ -285,6 +304,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     if (!roaming) return;
     clearRoverFromBuildings(pose.current, theme.id === "night");
     const pointerEnded = (event: globalThis.PointerEvent) => {
+      if (brakePointer.current === event.pointerId) {
+        brakePointer.current = null;
+        pose.current.keys.delete("handbrake");
+      }
       if (joystickPointer.current === event.pointerId) releaseJoystick();
     };
     window.addEventListener("pointerup", pointerEnded, true);
@@ -382,6 +405,11 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   }, [changeZoom, roaming]);
 
   const cancelRace = useCallback(() => {
+    setSprinting(false);
+    pose.current.sprint = null;
+    pose.current.stunt = freshStunt();
+    setPoints(0);
+    setTrickLabel("");
     run.current = null;
     setCheckpoint(null);
     setLastTime(null);
@@ -444,7 +472,13 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
   const recordPosition = useCallback(
     (next: WorldTelemetry) => {
-      updateMotor(next.speed);
+      updateMotor(pose.current.paused ? 0 : next.speed);
+      const stunt = pose.current.stunt;
+      setPoints(stunt.points);
+      setTrickLabel(
+        stunt.message ||
+          (stunt.drift > 0.3 ? "Drifting" : stunt.duration ? stunt.trick : ""),
+      );
       if (Math.abs(next.speed) > 0.5) setHasDriven(true);
       const tile =
         pose.current.vehicle === "rover"
@@ -514,6 +548,12 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     if (roaming && !browsing && !active && !themesOpen)
       map.current?.focus({ preventScroll: true });
   }, [roaming, browsing, active, themesOpen]);
+
+  useEffect(() => {
+    pose.current.paused = Boolean(
+      browsing || active || themesOpen || framedExhibit,
+    );
+  }, [browsing, active, themesOpen, framedExhibit]);
 
   const directory = live ? WORLD_DIRECTORY : STATIC_PLACES;
   const chapter = touring && !ending ? CHAPTERS[chapterIndex] : undefined;
@@ -721,6 +761,28 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     if (starting && live) enterDrive();
   }, [starting, live]);
 
+  function startDrag() {
+    startExploring(undefined, { x: STRIP.lane, z: STRIP.start, yaw: Math.PI });
+    pose.current.sprint = startSprint();
+    pose.current.cameraView = "third";
+    setCameraView("third");
+    changeZoom(100);
+    setZoomOpen(false);
+    setSprinting(true);
+    setHasDriven(true);
+    refresh.current?.();
+  }
+
+  function shift() {
+    const race = pose.current.sprint;
+    if (!race || pose.current.paused) return;
+    const previous = race.gear;
+    upshift(race);
+    if (previous !== race.gear) playCue("game");
+    map.current?.focus({ preventScroll: true });
+    refresh.current?.();
+  }
+
   function startRace() {
     startExploring(undefined, RALLY_ARRIVAL);
     run.current = { checkpoint: 0, start: performance.now() };
@@ -804,6 +866,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   function travelToPlace({ destination }: WorldDirectoryPlace) {
     if (destination.kind === "stop") goTo(destination.stop);
     else if (destination.kind === "rally") startRace();
+    else if (destination.kind === "drag") startDrag();
     else startExploring(undefined, destination.position);
   }
 
@@ -968,10 +1031,19 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     )
       return;
     const key = event.key.toLowerCase();
+    if (pose.current.sprint) {
+      if (key === " ") {
+        event.preventDefault();
+        if (!event.repeat) shift();
+      }
+      return;
+    }
     const direction = WORLD_KEYS[key];
     if (direction) {
       event.preventDefault();
       setFramedExhibit(null);
+      if (key === " " && approachingRamp(pose.current))
+        pose.current.stunt.armed = true;
       pose.current.keys.set(key, direction);
       refresh.current?.();
       return;
@@ -1291,6 +1363,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                   onArcadeTile={chooseArcadeTile}
                   theme={theme}
                   checkpoint={checkpoint}
+                  sprintActive={sprinting}
                   activeExhibit={roaming ? monitor?.stop.id : chapter?.id}
                   framedExhibit={roaming ? framedExhibit : null}
                   onNearby={setNearby}
@@ -1360,12 +1433,18 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 </button>
               </div>
               <p
-                className={hasDriven ? "sr-only" : styles.instructions}
+                className={
+                  hasDriven || sprinting || checkpoint !== null
+                    ? "sr-only"
+                    : styles.instructions
+                }
                 id="world-instructions"
               >
                 <span className={styles.keyboardInstructions}>
                   <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or arrow
-                  keys to drive. <Kbd>C</Kbd> changes camera. Scroll to zoom.
+                  keys to drive. Drag to look around. <Kbd>C</Kbd> changes
+                  camera. Hold <Kbd>Space</Kbd> to drift while turning or roll
+                  off ramps. Steer in the air to spin.
                 </span>
                 <span className={styles.touchInstructions}>
                   Drag the joystick to drive. Swipe the scene to look around.
@@ -1407,7 +1486,80 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                   <span>{arcadeStatus}</span>
                 </output>
               )}
-              <div className={styles.nearby}>
+              {sprinting ? (
+                <DragHud
+                  pose={pose}
+                  shift={shift}
+                  replay={startDrag}
+                  quit={() => startExploring(undefined, RALLY_ARRIVAL)}
+                  cue={playCue}
+                />
+              ) : (
+                !framedExhibit &&
+                vehicle === "rover" &&
+                !inArcade && (
+                  <>
+                    {trickLabel && checkpoint === null && (
+                      <output className={motors.points}>
+                        {trickLabel} · {points} pts
+                      </output>
+                    )}
+                    {Math.abs(position.speed) < 0.4 &&
+                    Math.hypot(position.x, position.z - STRIP.start) < 1.8 &&
+                    checkpoint === null ? (
+                      <button
+                        type="button"
+                        className={motors.start}
+                        onClick={startDrag}
+                      >
+                        <Flag size={15} aria-hidden="true" /> Drag race
+                      </button>
+                    ) : (
+                      !closest &&
+                      !monitor &&
+                      !dock &&
+                      Math.abs(position.speed) > 0.4 && (
+                        <button
+                          type="button"
+                          className={motors.action}
+                          onPointerDown={(event) => {
+                            event.preventDefault();
+                            event.currentTarget.setPointerCapture(
+                              event.pointerId,
+                            );
+                            if (approachingRamp(pose.current))
+                              pose.current.stunt.armed = true;
+                            brakePointer.current = event.pointerId;
+                            pose.current.keys.set("handbrake", "brake");
+                            refresh.current?.();
+                          }}
+                          onLostPointerCapture={() =>
+                            pose.current.keys.delete("handbrake")
+                          }
+                          onClick={(event) => {
+                            if (
+                              event.detail === 0 &&
+                              approachingRamp(pose.current)
+                            )
+                              pose.current.stunt.armed = true;
+                            map.current?.focus({ preventScroll: true });
+                          }}
+                        >
+                          {approachingRamp({
+                            ...position,
+                            vehicle,
+                            steering: 0,
+                          })
+                            ? "Roll"
+                            : "Drift"}{" "}
+                          <Kbd>Space</Kbd>
+                        </button>
+                      )
+                    )}
+                  </>
+                )
+              )}
+              <div className={styles.nearby} hidden={sprinting}>
                 <p aria-live="polite" className="sr-only">
                   {dock && !framedExhibit
                     ? `Near ${dock.name}`
@@ -1472,7 +1624,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                   )
                 )}
               </div>
-              {!framedExhibit && (
+              {!sprinting && !framedExhibit && (
                 <div
                   aria-hidden="true"
                   className={styles.joystick}
@@ -1499,7 +1651,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
               )}
               <fieldset
                 className={styles.directionPad}
-                hidden={Boolean(framedExhibit)}
+                hidden={sprinting || Boolean(framedExhibit)}
               >
                 <legend className="sr-only">
                   {vehicle === "rover" ? "Drive the car" : "Steer the ship"}
