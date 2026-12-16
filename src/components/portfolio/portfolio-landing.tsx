@@ -1,8 +1,7 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, Gamepad2, Plus } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { CapabilityPanel } from "./capability-panel";
 import { type PortfolioMode, portfolioContent } from "./content";
-import { OrbitBackdrop } from "./orbit-backdrop";
 import styles from "./portfolio.module.css";
 
 export function PortfolioLanding({ mode }: { mode: PortfolioMode }) {
@@ -11,56 +10,54 @@ export function PortfolioLanding({ mode }: { mode: PortfolioMode }) {
   return (
     <main id="portfolio-main">
       <section className={styles.hero} aria-labelledby="portfolio-title">
-        <OrbitBackdrop mode={mode} />
-        <div className={`${styles.shell} ${styles.heroCopy}`}>
+        <div className={styles.landscape}>
+          <Image
+            src="/portfolio-media/alpine-drive.webp"
+            alt=""
+            fill
+            preload
+            unoptimized
+          />
+        </div>
+        <div className={styles.shell}>
           <h1 id="portfolio-title">
-            {content.title[0]} <span>{content.title[1]}</span>
+            {content.title[0]} <em>{content.title[1]}</em>
           </h1>
           <p>{content.description}</p>
           <div className={styles.heroActions}>
-            <Link href={content.contact} className={styles.primary}>
-              Let’s talk <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
-            <a href="#capabilities" className={styles.secondary}>
-              Explore capabilities <ArrowDown size={16} aria-hidden="true" />
+            <a href="#capabilities" className={styles.primary}>
+              What I do <ArrowDown size={17} aria-hidden="true" />
             </a>
+            <Link
+              href={`/world?drive=${mode}`}
+              prefetch={false}
+              className={styles.secondary}
+            >
+              <Gamepad2 size={20} aria-hidden="true" /> Game mode
+            </Link>
           </div>
         </div>
-        <div
-          className={`${styles.shell} ${styles.panelWrap}`}
-          id="capabilities"
-        >
-          <CapabilityPanel mode={mode} />
-        </div>
       </section>
 
       <section
-        className={`${styles.shell} ${styles.approach}`}
-        id="approach"
-        aria-labelledby="approach-title"
+        className={`${styles.shell} ${styles.services}`}
+        id="capabilities"
+        aria-labelledby="capabilities-title"
       >
-        <div className={styles.approachTitle}>
-          <p>Approach</p>
-          <h2 id="approach-title">{content.approachTitle}</h2>
+        <div id="approach">
+          <h2 id="capabilities-title">What I do</h2>
+          <p>{content.approach}</p>
         </div>
-        <dl className={styles.approachList}>
-          {content.steps.map(([label, description]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{description}</dd>
-            </div>
+        <div>
+          {content.capabilities.map(([label, description]) => (
+            <details key={label} name="capability">
+              <summary>
+                {label} <Plus size={21} aria-hidden="true" />
+              </summary>
+              <p>{description}</p>
+            </details>
           ))}
-        </dl>
-      </section>
-
-      <section
-        className={`${styles.shell} ${styles.invitation}`}
-        aria-labelledby="invitation-title"
-      >
-        <h2 id="invitation-title">{content.invitation}</h2>
-        <Link href={content.contact} className={styles.primary}>
-          Get in touch <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+        </div>
       </section>
     </main>
   );

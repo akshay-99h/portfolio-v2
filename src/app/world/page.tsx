@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
-import { Header } from "@/components/layout/header";
-import { WorldCursor } from "@/components/sections/world-cursor";
-import { WorldHero } from "@/components/sections/world-hero";
+import { Suspense } from "react";
+import { WorldExperience } from "@/components/sections/world-experience";
 
 export const metadata: Metadata = {
   title: { absolute: "AKXOST Studio World" },
@@ -13,11 +12,9 @@ export const metadata: Metadata = {
 export default function WorldPage() {
   return (
     <div className="min-h-screen" data-portfolio-world>
-      <WorldCursor />
-      <Header immersive />
-      <main>
-        <WorldHero />
-      </main>
+      <Suspense fallback={<main className="min-h-svh bg-[#050a10]" />}>
+        <WorldExperience />
+      </Suspense>
     </div>
   );
 }

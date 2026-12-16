@@ -240,7 +240,7 @@ export function WorldMinimap({
     >
       <div className={styles.mapCaption}>
         <span>
-          {district ? "East Bank" : vehicle === "ship" ? "Ship" : "Rover"}
+          {district ? "East Bank" : vehicle === "ship" ? "Ship" : "Free drive"}
         </span>
         <span>
           {district

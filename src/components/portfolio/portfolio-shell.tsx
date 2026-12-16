@@ -36,8 +36,7 @@ export function PortfolioShell({
             </span>
           </Link>
           <nav aria-label="Main" className={styles.nav}>
-            <Link href={`${home}#capabilities`}>Capabilities</Link>
-            <Link href={`${home}#approach`}>Approach</Link>
+            <Link href={`${home}#capabilities`}>Services</Link>
             <Link href={other}>{otherLabel}</Link>
           </nav>
           <Link href={contact} className={styles.headerContact}>

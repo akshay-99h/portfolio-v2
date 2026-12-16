@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Menu, SunMoon, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Menu, SunMoon, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -11,7 +11,13 @@ import { useStudioSettings } from "@/components/providers/studio-settings-provid
 
 import styles from "./header.module.css";
 
-function Header({ immersive = false }: { immersive?: boolean }) {
+function Header({
+  immersive = false,
+  home = "/",
+}: {
+  immersive?: boolean;
+  home?: "/" | "/security";
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const { themesOpen, openThemes, closeThemes } = useStudioSettings();
@@ -58,15 +64,23 @@ function Header({ immersive = false }: { immersive?: boolean }) {
     <header className={styles.header} data-immersive={immersive}>
       <div className={styles.inner}>
         <Link
-          href="/"
+          href={home}
           className={styles.brand}
-          aria-label="AKXOST Studio home"
+          aria-label={immersive ? "Back to portfolio" : "AKXOST Studio home"}
           onClick={() => setIsOpen(false)}
         >
-          <CubeMark className={styles.mark} />
-          <span className={styles.brandName}>
-            AKXOST <span>Studio</span>
-          </span>
+          {immersive ? (
+            <>
+              <ArrowLeft size={17} aria-hidden="true" /> Portfolio
+            </>
+          ) : (
+            <>
+              <CubeMark className={styles.mark} />
+              <span className={styles.brandName}>
+                AKXOST <span>Studio</span>
+              </span>
+            </>
+          )}
         </Link>
 
         <nav className={styles.nav} aria-label="Main" ref={navigation}>
@@ -80,7 +94,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
             Work
           </Link>
           <Link
-            href="/contact"
+            href={home === "/security" ? "/security/contact" : "/contact"}
             className={styles.contact}
             aria-current={pathname === "/contact" ? "page" : undefined}
             data-no-transition="true"
