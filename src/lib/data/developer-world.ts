@@ -136,7 +136,7 @@ export const WORLD_ISLANDS = [
 ] as const;
 
 export const WORLD_BRIDGES = [
-  { x: 11.05, z: -8.25, width: 3.1, depth: 3.8, raise: 0.067 },
+  { x: 11.05, z: -8.25, width: 3.1, depth: 3.8, raise: 0.039 },
   { x: -6.36, z: -0.25, width: 2.75, depth: 2.55 },
   { x: 6.4, z: -0.25, width: 2.75, depth: 2.55 },
   { x: 0, z: 4.65, width: 2.65, depth: 2.45 },
@@ -155,7 +155,12 @@ export const WORLD_LIMITS = {
   top: -57,
   bottom: 47,
 } as const;
-export const WORLD_START = { x: 0, z: 1.3, yaw: Math.PI, pitch: 0.53 } as const;
+export const WORLD_START = {
+  x: 0,
+  z: 1.3,
+  yaw: Math.PI,
+  pitch: 0.185,
+} as const;
 
 export const SCENIC_ARRIVALS = [
   { name: "East Bank", x: 43.4, z: -3.7, yaw: 2.77 },
@@ -581,7 +586,7 @@ export const WORLD_FINDS = [
       "The same technology can be a good fit for one job and a poor fit for another. Start with the constraints.",
     proof: "Developer toolkit",
     href: "/tech",
-    position: [1.45, 0.16, -16.25],
+    position: [1.93, 0.16, -16.25],
   },
   {
     id: "outpost",
