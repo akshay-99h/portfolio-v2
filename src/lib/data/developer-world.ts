@@ -1,3 +1,14 @@
+import { AIRPORT_OBSTACLES } from "./airport.ts";
+import {
+  AIRPORT,
+  CAPE,
+  CITY,
+  CITY_DOCK,
+  cityBlocks,
+  GARAGE,
+  inCanal,
+} from "./world-city.ts";
+
 export const WORLD_STOPS = [
   {
     id: "scope",
@@ -133,26 +144,32 @@ export const WORLD_ISLANDS = [
   { id: "orchard", x: -40, z: -0.25, width: 19, depth: 14 },
   { id: "tide-garden", x: 66, z: 25, width: 23, depth: 17 },
   { id: "arcade-court", x: 16.1, z: -14.7, width: 12.6, depth: 13.4 },
+  CITY,
+  AIRPORT,
+  CAPE,
 ] as const;
 
 export const WORLD_BRIDGES = [
-  { x: 11.05, z: -8.25, width: 3.1, depth: 3.8, raise: 0.039 },
-  { x: -6.36, z: -0.25, width: 2.75, depth: 2.55 },
-  { x: 6.4, z: -0.25, width: 2.75, depth: 2.55 },
-  { x: 0, z: 4.65, width: 2.65, depth: 2.45 },
-  { x: -12.98, z: -0.25, width: 2.3, depth: 3.25 },
-  { x: 13.45, z: -0.25, width: 3.7, depth: 3.25 },
-  { x: 0, z: -5.75, width: 3.25, depth: 5.65 },
-  { x: 0, z: 10.4, width: 3.25, depth: 4.25 },
-  { x: 0, z: -23.4, width: 4.3, depth: 5.2 },
+  { x: 11.05, z: -8.25, width: 3.7, depth: 3.8, raise: 0.039 },
+  { x: -6.36, z: -0.25, width: 2.75, depth: 3.95 },
+  { x: 6.4, z: -0.25, width: 2.75, depth: 3.95 },
+  { x: 0, z: 4.65, width: 3.9, depth: 2.45 },
+  { x: -12.98, z: -0.25, width: 2.3, depth: 4.05 },
+  { x: 13.45, z: -0.25, width: 3.7, depth: 4.05 },
+  { x: 0, z: -5.75, width: 4.56, depth: 5.65 },
+  { x: 0, z: 10.4, width: 4.56, depth: 4.25 },
+  { x: 0, z: -23.4, width: 4.85, depth: 5.2 },
   { x: 34, z: -0.25, width: 6.8, depth: 3.8 },
   { x: -30.4, z: -0.25, width: 5.8, depth: 3.8 },
+  { x: 0, z: -49, width: 6.2, depth: 19 },
+  { x: 169, z: -103, width: 24, depth: 6 },
+  { x: -102, z: -128, width: 21, depth: 5.6 },
 ] as const;
 
 export const WORLD_LIMITS = {
-  left: -66,
-  right: 83,
-  top: -57,
+  left: -150,
+  right: 242,
+  top: -209,
   bottom: 47,
 } as const;
 export const WORLD_START = {
@@ -199,17 +216,26 @@ export const WORLD_TOWERS = [
   [51.9, -8.6, 3.4, 7.4, 3.1],
   [54, -4.4, 2.85, 5.8, 2.65],
   [48.6, -12, 2.25, 9.7, 2.3],
-  [34.3, -50, 4.8, 14, 4.1],
-  [41, -47, 5.3, 20, 3.9],
-  [49, -50, 5.6, 15, 4.75],
-  [58, -44, 6.3, 12, 5.7],
-  [28, -44, 3.9, 9.4, 4.2],
   [4.1, -2.95, 0.62, 3.1, 0.65],
   [-4.8, -2.8, 0.65, 2.7, 0.72],
 ] as const;
 
 const DAY_BUILDINGS = [
   GLASSWORKS,
+  ...AIRPORT_OBSTACLES.map((o) => ({
+    ...o,
+    x: o.x + AIRPORT.x,
+    z: o.z + AIRPORT.z,
+  })),
+  { x: CAPE.x - 6, z: CAPE.z, width: 2.4, depth: 2.4, yaw: 0 },
+  { x: GARAGE.x, z: GARAGE.z - 2.87, width: 7, depth: 0.3, yaw: 0 },
+  ...[-1, 1].map((side) => ({
+    x: GARAGE.x + side * 3.2,
+    z: GARAGE.z,
+    width: 0.6,
+    depth: 6,
+    yaw: 0,
+  })),
   ...WORLD_STOPS.map(({ id, position: [x, , z] }) => ({
     x,
     z: z + STATION_WALL_OFFSET,
@@ -238,7 +264,9 @@ function insideBuilding(
 ) {
   const deltaX = x - building.x;
   const deltaZ = z - building.z;
-  if (Math.abs(deltaX) > 4 || Math.abs(deltaZ) > 4) return false;
+  const range =
+    Math.max(building.width, building.depth) * 0.72 + ROVER_CLEARANCE;
+  if (Math.abs(deltaX) > range || Math.abs(deltaZ) > range) return false;
   const cos = Math.cos(building.yaw);
   const sin = Math.sin(building.yaw);
   const alongWidth = Math.max(
@@ -308,11 +336,18 @@ export const WORLD_DOCKS = [
     water: [52.2, 24.5],
     yaw: -Math.PI / 2,
   },
+  CITY_DOCK,
 ] as const;
 
 export type WorldDockId = (typeof WORLD_DOCKS)[number]["id"];
 export type WorldVehicle = "rover" | "ship";
-export type WorldDirection = "forward" | "back" | "left" | "right" | "brake";
+export type WorldDirection =
+  | "forward"
+  | "back"
+  | "left"
+  | "right"
+  | "brake"
+  | "boost";
 export type WorldDriveInput = { throttle: number; steering: number };
 export type WorldDrivePose = {
   x: number;
@@ -333,18 +368,21 @@ export const WORLD_KEYS: Readonly<Record<string, WorldDirection>> = {
   arrowdown: "back",
   arrowleft: "left",
   arrowright: "right",
-  " ": "brake",
+  f: "brake",
+  shift: "boost",
 };
 
 export function coastline(width: number, depth: number, seed: number) {
   return Array.from({ length: 48 }, (_, index) => {
     const angle = (index / 48) * Math.PI * 2;
     const rounding = (value: number) =>
-      Math.sign(value) * Math.abs(value) ** 0.53;
+      Math.sign(value) * Math.abs(value) ** (width >= 200 ? 0.28 : 0.53);
     const variation =
-      1 +
-      0.046 * Math.sin(angle * 5 + seed) +
-      0.022 * Math.sin(angle * 9 - seed);
+      width >= 200
+        ? 1 + 0.011 * Math.sin(angle * 7 + seed)
+        : 1 +
+          0.046 * Math.sin(angle * 5 + seed) +
+          0.022 * Math.sin(angle * 9 - seed);
     return [
       rounding(Math.cos(angle)) * (width / 2) * variation,
       rounding(Math.sin(angle)) * (depth / 2) * variation,
@@ -384,7 +422,15 @@ function insideShore(x: number, z: number, shore: (typeof SHORES)[number]) {
   return inside;
 }
 
-function canWalk(x: number, z: number, afterDark: boolean) {
+export function canWalk(x: number, z: number, afterDark: boolean) {
+  if (
+    z < -50 &&
+    x >= -96 &&
+    x < 164 &&
+    (cityBlocks(x, z)?.some((block) => insideBuilding(x, z, block)) ||
+      inCanal(x, z))
+  )
+    return false;
   return (
     (WORLD_BRIDGES.some(
       (area) =>
@@ -739,15 +785,13 @@ export type WorldPlaceId = WorldStopId | (typeof WORLD_FINDS)[number]["id"];
 export const WORLD_PLACES = [...WORLD_STOPS, ...WORLD_FINDS];
 
 export const WORLD_TOUR_PATH = [
-  [1.45, 7.4],
-  [1.61, 6.58],
-  [1.54, 6.1],
-  [1.26, 5.75],
-  [0.62, 5.51],
-  [0, 5.2],
-  [0, 4.15],
-  [0.12, 3.14],
-  [-1.48, 2.24],
+  [0, -5.2],
+  [0, -3.6],
+  [0, -1.4],
+  [0.55, 0.5],
+  [0.82, 2.08],
+  [0.12, 2.93],
+  [-1.48, 2.09],
   [-3.15, 2.4],
   [-4.9, 1.64],
   [-5.1, 0.29],
@@ -787,6 +831,22 @@ export const WORLD_TOUR_PATH = [
   [23.8, 0.27],
 ] as const;
 
+// Leave the forecourt and join the campus route at the north bridge.
+export const CITY_APPROACH = [
+  [GARAGE.x, GARAGE.z + 6.4],
+  [GARAGE.x, -114],
+  [-7.7, -112.28],
+  [-3, -113.04],
+  [-0.45, -112.52],
+  [0, -109],
+  [0, -96],
+  [0, -67],
+  [0, -42],
+  [0, -24],
+  [0, -12],
+  WORLD_TOUR_PATH[0],
+] as const;
+
 export const WORLD_TOUR = [
   {
     id: "scope",
@@ -795,7 +855,7 @@ export const WORLD_TOUR = [
     line: "Start with one workflow and a clear definition of done.",
     preview: {
       src: "/work-previews/tool-selector-roadmap.png",
-      position: [-1.3, 0.16, 3.4],
+      position: [-1.73, 0.16, 3.59],
       yaw: 0.74,
       screenHeight: 1.59,
       glow: "#67f8e1",
