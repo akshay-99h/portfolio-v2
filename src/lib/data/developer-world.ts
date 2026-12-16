@@ -320,6 +320,7 @@ export type WorldDrivePose = {
   yaw: number;
   speed: number;
   steering: number;
+  slip?: number;
   vehicle: WorldVehicle;
 };
 
@@ -459,22 +460,37 @@ export function stepWorldDrive(
   const steering =
     Number(directions.has("left")) - Number(directions.has("right")) ||
     (analog?.steering ?? 0);
-  const braking = directions.has("brake");
+  // A pulled handbrake while turning loosens the rear tyres. The heading
+  // changes before the direction of travel catches up as grip returns.
+  const drifting =
+    !ship &&
+    directions.has("brake") &&
+    Math.abs(steering) > 0.12 &&
+    player.speed > 2.3;
+  player.slip =
+    (player.slip ?? 0) +
+    ((drifting ? steering * 0.69 : 0) - (player.slip ?? 0)) *
+      (1 - Math.exp(-dt * (drifting ? 7 : 5)));
+  const braking = directions.has("brake") && !drifting;
   const target = braking
     ? 0
-    : throttle * (throttle < 0 ? (ship ? 3.4 : 3) : ship ? 11.5 : 8.2);
+    : drifting
+      ? Math.min(player.speed, throttle > 0 ? 4.5 : 0)
+      : throttle * (throttle < 0 ? (ship ? 3.4 : 3) : ship ? 11.5 : 8.2);
   const opposed = player.speed * throttle < 0;
-  const acceleration = braking
-    ? 17
-    : opposed
-      ? 13
-      : throttle
-        ? ship
-          ? 4.8
-          : 6.5
-        : ship
-          ? 2.4
-          : 4.1;
+  const acceleration = drifting
+    ? 2.4
+    : braking
+      ? 17
+      : opposed
+        ? 13
+        : throttle
+          ? ship
+            ? 4.8
+            : 6.5
+          : ship
+            ? 2.4
+            : 4.1;
   const change = Math.min(acceleration * dt, Math.abs(target - player.speed));
   player.speed += Math.sign(target - player.speed) * change;
   player.steering += (steering - player.steering) * (1 - Math.exp(-dt * 11));
@@ -484,12 +500,13 @@ export function stepWorldDrive(
   player.yaw +=
     player.steering *
     turn *
-    (ship ? 1.12 : 1.76) *
+    (ship ? 1.12 : drifting ? 2.46 : 1.76) *
     Math.sign(player.speed) *
     dt;
   const distance = player.speed * dt;
-  const x = player.x + Math.sin(player.yaw) * distance;
-  const z = player.z + Math.cos(player.yaw) * distance;
+  const path = player.yaw - player.slip;
+  const x = player.x + Math.sin(path) * distance;
+  const z = player.z + Math.cos(path) * distance;
   const allowed = ship ? canSail : canWalk;
   const movedX = allowed(x, player.z, afterDark);
   if (movedX) player.x = x;

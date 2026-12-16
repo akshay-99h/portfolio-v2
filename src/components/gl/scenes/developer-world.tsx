@@ -38,6 +38,14 @@ import {
   type WorldStopId,
 } from "@/lib/data/developer-world";
 import type { GroundArcadeState, GroundTile } from "@/lib/data/world-arcade";
+import {
+  approachingRamp,
+  type Sprint,
+  STRIP,
+  type Stunt,
+  stepSprint,
+  stepStunt,
+} from "@/lib/data/world-motorsport";
 import { DROP_HANDOFF, DROP_LAND } from "@/lib/data/world-opening";
 import type { WorldTheme } from "@/lib/data/world-themes";
 import { CubeRover } from "./cube-rover";
@@ -45,6 +53,7 @@ import { ProjectExhibit } from "./developer-exhibit";
 import { Landscape } from "./developer-landscape";
 import { NeonSign } from "./east-bank";
 import { GroundArcade } from "./ground-arcade";
+import { DragStrip, JumpRamps } from "./world-motorsport";
 import { WorldRoads } from "./world-roads";
 import { WorldDocks, WorldShip } from "./world-ship";
 
@@ -61,6 +70,9 @@ type WorldPose = WorldDrivePose & {
   zoom: number;
   keys: Map<string, WorldDirection>;
   analog: WorldDriveInput;
+  sprint: Sprint | null;
+  stunt: Stunt;
+  paused: boolean;
 };
 
 type WorldTelemetry = {
@@ -77,6 +89,7 @@ type DeveloperWorldProps = {
   pose: RefObject<WorldPose>;
   theme: WorldTheme;
   checkpoint: number | null;
+  sprintActive: boolean;
   connect: (invalidate: () => void) => () => void;
   onUnavailable: () => void;
   onSelect: (id: WorldPlaceId) => void;
@@ -723,6 +736,7 @@ function WorldModel({
   pose,
   theme,
   checkpoint,
+  sprintActive,
   connect,
   onUnavailable,
   onSelect,
@@ -733,6 +747,7 @@ function WorldModel({
   onPosition,
 }: DeveloperWorldProps) {
   const cube = useRef<Group>(null);
+  const trick = useRef<Group>(null);
   const assembly = useRef(0);
   const wheels = useRef<Group>(null);
   const framed = WORLD_EXHIBITS.find(({ stop }) => stop.id === framedExhibit);
@@ -847,13 +862,45 @@ function WorldModel({
 
     const sailing = roaming && current.vehicle === "ship";
     if (roaming) {
-      stepWorldDrive(
-        current,
-        new Set(current.keys.values()),
-        dt,
-        current.analog,
-        theme.id === "night",
-      );
+      if (!current.paused) {
+        if (current.sprint) {
+          const race = current.sprint;
+          stepSprint(race, dt);
+          current.speed = race.speed;
+          current.x = STRIP.lane;
+          current.z = STRIP.start - race.distance;
+          current.yaw = Math.PI;
+        } else {
+          const input = new Set(current.keys.values());
+          const stunt = current.stunt;
+          const turn =
+            Number(input.has("left")) - Number(input.has("right")) ||
+            current.analog.steering;
+          const brake = input.has("brake");
+          if (!sailing && approachingRamp(current)) input.delete("brake");
+          if (stunt.duration) {
+            // Airborne steering controls the trick, never the trajectory.
+            current.steering = 0;
+            current.slip = 0;
+            stepWorldDrive(
+              current,
+              new Set(),
+              dt,
+              { throttle: current.speed / 8.2, steering: 0 },
+              theme.id === "night",
+            );
+          } else {
+            stepWorldDrive(
+              current,
+              input,
+              dt,
+              current.analog,
+              theme.id === "night",
+            );
+          }
+          if (!sailing) stepStunt(stunt, current, dt, turn, brake);
+        }
+      }
       const now = performance.now();
       if (now >= state.nextTelemetry) {
         state.nextTelemetry = now + 100;
@@ -876,9 +923,11 @@ function WorldModel({
       onNearby(nearby);
     }
 
+    const stunt = current.stunt;
+    const lift = roaming && !sailing ? stunt.height : 0;
     let facing = current.yaw;
     if (roaming) {
-      satellite.set(current.x, sailing ? -0.28 : 0.505, current.z);
+      satellite.set(current.x, sailing ? -0.28 : 0.505 + lift, current.z);
       if (view === "monitor" && framed) {
         const [x, y, z] = framed.position;
         const range =
@@ -916,7 +965,7 @@ function WorldModel({
         const yaw = facing + current.orbit;
         eye.set(
           current.x + Math.sin(facing) * 0.28,
-          sailing ? 0.38 : 1.15,
+          sailing ? 0.38 : 1.15 + lift,
           current.z + Math.cos(facing) * 0.28,
         );
         targetLook.copy(eye);
@@ -937,10 +986,12 @@ function WorldModel({
         );
         const horizontal = Math.cos(pitch) * distance;
         const chaseYaw = facing + Math.PI + current.orbit;
+        // Frame both lanes at the lights. Orbit around the car on a swipe.
+        const lead = 0.87 * Math.max(0, Math.cos(current.orbit));
         targetLook.set(
-          current.x + Math.sin(facing) * 0.87,
-          sailing ? 0.26 : 0.94,
-          current.z + Math.cos(facing) * 0.87,
+          (current.sprint ? 0 : current.x) + Math.sin(facing) * lead,
+          sailing ? 0.26 : 0.94 + lift * 0.54,
+          current.z + Math.cos(facing) * lead,
         );
         eye.set(
           targetLook.x + Math.sin(chaseYaw) * horizontal,
@@ -1068,6 +1119,14 @@ function WorldModel({
       settling ||= cube.current.position.distanceToSquared(satellite) > 0.00004;
     }
 
+    if (trick.current) {
+      trick.current.rotation.set(
+        roaming ? stunt.pitch : 0,
+        roaming ? stunt.spin : 0,
+        roaming ? stunt.roll : 0,
+        "YXZ",
+      );
+    }
     if (headlights.current) {
       headlights.current.visible =
         !sailing && (roaming || current.introProgress >= DROP_LAND);
@@ -1089,7 +1148,12 @@ function WorldModel({
     if (moored.current) moored.current.visible = !sailing;
     if (
       settling ||
-      (roaming && (current.keys.size > 0 || Math.abs(current.speed) > 0.01))
+      (roaming &&
+        !current.paused &&
+        (current.sprint?.finish === null ||
+          stunt.duration > 0 ||
+          current.keys.size > 0 ||
+          Math.abs(current.speed) > 0.01))
     )
       invalidate();
   });
@@ -1102,6 +1166,11 @@ function WorldModel({
       <Landscape theme={theme} />
       <GroundArcade state={arcade} pose={pose} onChoose={onArcadeTile} />
       <WorldRoads night={theme.id === "night"} />
+      {sprintActive ? (
+        <DragStrip pose={pose} night={theme.id === "night"} />
+      ) : (
+        <JumpRamps />
+      )}
       <WorldDocks />
       {theme.id === "night" && (
         <group ref={headlights}>
@@ -1159,11 +1228,13 @@ function WorldModel({
         rotation={[0, -0.38, 0]}
         scale={0.73}
       >
-        <CubeRover
-          wheels={wheels}
-          assembly={assembly}
-          night={theme.id === "night"}
-        />
+        <group ref={trick}>
+          <CubeRover
+            wheels={wheels}
+            assembly={assembly}
+            night={theme.id === "night"}
+          />
+        </group>
       </group>
       {WORLD_EXHIBITS.map(({ stop, ...exhibit }) => (
         <ProjectExhibit

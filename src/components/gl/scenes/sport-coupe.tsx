@@ -172,8 +172,10 @@ function Wheel({ x, z }: { x: number; z: number }) {
 export function SportCoupe({
   wheels,
   night,
+  paintColor = "#bbcbd9",
 }: {
   wheels: RefObject<Group | null>;
+  paintColor?: string;
   night: boolean;
 }) {
   const sky = useWorldSky(night);
@@ -188,7 +190,7 @@ export function SportCoupe({
   );
   const paint = (
     <meshPhongMaterial
-      color="#bbcbd9"
+      color={paintColor}
       specular="#fff"
       shininess={92}
       envMap={sky}

@@ -19,6 +19,7 @@ export type WorldDirectoryPlace = {
   destination:
     | { kind: "stop"; stop: WorldStopId }
     | { kind: "arrival"; position: Arrival }
+    | { kind: "drag" }
     | { kind: "rally" };
 };
 
@@ -67,6 +68,16 @@ export const WORLD_DIRECTORY: WorldDirectoryPlace[] = [
     z: RALLY_ARRIVAL.z,
     map: "islands",
     destination: { kind: "rally" },
+  },
+  {
+    id: "drag-strip",
+    name: "Drag race",
+    description:
+      "Race the orange coupe. Shift in the green zone to pull ahead.",
+    x: 0,
+    z: -31,
+    map: "islands",
+    destination: { kind: "drag" },
   },
   ...SCENIC_ARRIVALS.map(
     (place, index): WorldDirectoryPlace => ({
