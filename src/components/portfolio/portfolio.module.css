@@ -87,14 +87,6 @@
   letter-spacing: -0.035em;
 }
 
-.brand small {
-  margin-left: 0.22rem;
-  color: var(--quiet);
-  font-size: 0.84rem;
-  font-weight: 510;
-  letter-spacing: -0.01em;
-}
-
 .mark {
   width: 1.34rem;
 }
@@ -294,7 +286,6 @@
   .landscape {
     height: 64%;
   }
-  .brand small,
   .nav a:first-child {
     display: none;
   }

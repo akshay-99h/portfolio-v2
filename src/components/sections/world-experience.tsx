@@ -12,7 +12,10 @@ export function WorldExperience() {
       <WorldCursor />
       <Header immersive />
       <main>
-        <WorldHero key={origin} drive={origin === "studio"} />
+        <WorldHero
+          key={origin}
+          drive={origin === "akxost" || origin === "studio"}
+        />
       </main>
     </>
   );

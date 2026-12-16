@@ -60,7 +60,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
         <Link
           href="/"
           className={styles.brand}
-          aria-label={immersive ? "Back to portfolio" : "AKXOST Studio home"}
+          aria-label={immersive ? "Back to portfolio" : "AKXOST home"}
           onClick={() => setIsOpen(false)}
         >
           {immersive ? (
@@ -70,9 +70,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
           ) : (
             <>
               <CubeMark className={styles.mark} />
-              <span className={styles.brandName}>
-                AKXOST <span>Studio</span>
-              </span>
+              <span>AKXOST</span>
             </>
           )}
         </Link>

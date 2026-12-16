@@ -312,12 +312,6 @@
     font-size: 0.97rem;
   }
 
-  .brandName > span {
-    display: block;
-    font-size: 0.71rem;
-    margin-top: 0.1rem;
-  }
-
   .work,
   .contact {
     padding-inline: 0.46rem;

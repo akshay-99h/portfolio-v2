@@ -52,7 +52,7 @@ export const PROJECT_CASES = [
     builtInDemo:
       preview && "demo" in preview
         ? preview.demo
-        : projectSlug === "akxost-studio"
+        : projectSlug === "akxost"
           ? "/world"
           : undefined,
   };
@@ -68,7 +68,14 @@ export function projectMetadata(
 ) {
   const isDemo = view === "demo";
   const url = `/projects/${study.slug}${isDemo ? "/demo" : ""}`;
-  const title = isDemo ? `${study.name} Demo` : study.name;
+  const ownPortfolio = study.projectSlug === "akxost";
+  const title = ownPortfolio
+    ? isDemo
+      ? "AKXOST World | Demo"
+      : "AKXOST | Interactive Portfolio"
+    : isDemo
+      ? `${study.name} Demo`
+      : study.name;
   const description = !isDemo
     ? study.summary
     : isGameDemo(study.projectSlug)
@@ -89,12 +96,12 @@ export function projectMetadata(
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: "AKXOST Studio",
+          alt: "AKXOST",
         },
       ];
 
   return {
-    title,
+    title: ownPortfolio ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, type: "website" as const, images },

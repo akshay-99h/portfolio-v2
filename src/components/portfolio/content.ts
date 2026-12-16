@@ -1,5 +1,4 @@
 type PortfolioContent = {
-  name: string;
   title: readonly [string, string];
   description: string;
   contact: string;
@@ -8,7 +7,6 @@ type PortfolioContent = {
 };
 
 export const portfolioContent: PortfolioContent = {
-  name: "Studio",
   title: ["Custom software,", "from idea to launch."],
   description:
     "I’m Akshay. I build web apps, mobile products and the systems behind them.",

@@ -426,7 +426,7 @@ export function PromptLibrarySample({
 const homes = [
   { name: "Lakeview Residency", area: "Bellandur", beds: 2, rent: 52000 },
   { name: "Maple Court", area: "HSR Layout", beds: 2, rent: 48000 },
-  { name: "Parkside Studio", area: "HSR Layout", beds: 1, rent: 27000 },
+  { name: "Parkside", area: "HSR Layout", beds: 1, rent: 27000 },
 ];
 
 const rentFormat = new Intl.NumberFormat("en-IN", {

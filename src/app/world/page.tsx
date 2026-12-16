@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { WorldExperience } from "@/components/sections/world-experience";
 
 export const metadata: Metadata = {
-  title: { absolute: "AKXOST Studio World" },
-  description: "Drive through the interactive AKXOST Studio World.",
+  title: { absolute: "AKXOST World" },
+  description:
+    "Explore AKXOST World by car, race a rival or follow the guided tour.",
   alternates: { canonical: "/world" },
 };
 

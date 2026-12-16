@@ -6,7 +6,7 @@ import { portfolioContent } from "./content";
 import styles from "./portfolio.module.css";
 
 export function PortfolioShell({ children }: { children: ReactNode }) {
-  const { contact, name } = portfolioContent;
+  const { contact } = portfolioContent;
   return (
     <div className={styles.site}>
       <a className={styles.skip} href="#portfolio-main">
@@ -14,11 +14,9 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
       </a>
       <header className={styles.header}>
         <div className={`${styles.shell} ${styles.headerInner}`}>
-          <Link href="/" className={styles.brand} aria-label={`AKXOST ${name}`}>
+          <Link href="/" className={styles.brand} aria-label="AKXOST home">
             <CubeMark className={styles.mark} />
-            <span>
-              AKXOST <small>{name}</small>
-            </span>
+            <span>AKXOST</span>
           </Link>
           <nav aria-label="Main" className={styles.nav}>
             <Link href="/#capabilities">Services</Link>

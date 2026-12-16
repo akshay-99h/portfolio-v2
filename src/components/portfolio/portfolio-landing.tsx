@@ -29,7 +29,7 @@ export function PortfolioLanding() {
               What I do <ArrowDown size={17} aria-hidden="true" />
             </a>
             <Link
-              href="/world?drive=studio"
+              href="/world?drive=akxost"
               prefetch={false}
               className={styles.secondary}
             >

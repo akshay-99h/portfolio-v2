@@ -13,7 +13,7 @@ type Walkthrough = {
 };
 
 export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
-  "akxost-studio": {
+  akxost: {
     challenge:
       "A client should be able to assess the work and reach the developer quickly. Visitors who want to explore should also have a reason to stay and see how the portfolio was built.",
     decisions: [
@@ -27,7 +27,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
     title: "Follow the cube and take the wheel",
-    setup: "Open Studio World at the top and begin scrolling from the hero.",
+    setup: "Open AKXOST World and scroll to start the tour.",
     choices: [
       [
         "Follow the guided tour",

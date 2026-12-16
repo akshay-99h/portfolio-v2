@@ -67,7 +67,7 @@ export const WORLD_STOPS = [
   },
   {
     id: "studio",
-    name: "Studio",
+    name: "Image lab",
     title: "Make the steps visible.",
     description:
       "Patchbay puts image workflow steps on a canvas so you can inspect and adjust the process.",
@@ -818,7 +818,7 @@ export const WORLD_TOUR = [
       position: [-0.42, 0.16, 1.31],
       yaw: 1.35,
       glow: "#6bf3ed",
-      alt: "Roamline Studio playing a sample trip with a route map and timeline",
+      alt: "Roamline playing a sample trip with a route map and timeline",
     },
   },
   {
