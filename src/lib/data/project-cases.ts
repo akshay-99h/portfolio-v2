@@ -68,7 +68,14 @@ export function projectMetadata(
 ) {
   const isDemo = view === "demo";
   const url = `/projects/${study.slug}${isDemo ? "/demo" : ""}`;
-  const title = isDemo ? `${study.name} Demo` : study.name;
+  const ownPortfolio = study.projectSlug === "akxost";
+  const title = ownPortfolio
+    ? isDemo
+      ? "AKXOST World | Demo"
+      : "AKXOST | Interactive Portfolio"
+    : isDemo
+      ? `${study.name} Demo`
+      : study.name;
   const description = !isDemo
     ? study.summary
     : isGameDemo(study.projectSlug)
@@ -94,7 +101,7 @@ export function projectMetadata(
       ];
 
   return {
-    title,
+    title: ownPortfolio ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, type: "website" as const, images },
