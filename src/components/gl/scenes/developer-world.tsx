@@ -2,13 +2,13 @@
 
 import { RoundedBox } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { type RefObject, useEffect, useMemo, useRef } from "react";
+import { type RefObject, Suspense, useEffect, useMemo, useRef } from "react";
 import {
-  BufferGeometry,
   CatmullRomCurve3,
-  Float32BufferAttribute,
+  type DirectionalLight,
   type Group,
   MathUtils,
+  Object3D,
   OrthographicCamera,
   PerspectiveCamera,
   Vector3,
@@ -26,6 +26,7 @@ import {
   WORLD_BUILDING_WIDTHS,
   WORLD_EXHIBITS,
   WORLD_FINDS,
+  WORLD_START,
   WORLD_STOPS,
   WORLD_TOUR,
   WORLD_TOUR_PATH,
@@ -44,6 +45,7 @@ import { ProjectExhibit } from "./developer-exhibit";
 import { Landscape } from "./developer-landscape";
 import { NeonSign } from "./east-bank";
 import { GroundArcade } from "./ground-arcade";
+import { WorldRoads } from "./world-roads";
 import { WorldDocks, WorldShip } from "./world-ship";
 
 type WorldCameraView = "isometric" | "first" | "third" | "far";
@@ -91,118 +93,6 @@ const JOURNEY = new CatmullRomCurve3(
 );
 JOURNEY.arcLengthDivisions = 800;
 const CUBE_HOME = JOURNEY.getPointAt(0);
-const WINDWARD_ROUTE = [
-  WINDWARD_COURSE.start,
-  ...WINDWARD_COURSE.checkpoints,
-  [-8, -35],
-  [-3, -32.1],
-] as const;
-
-function WindwardRoad({ theme }: { theme: WorldTheme }) {
-  const ribbon = useMemo(() => {
-    const path = new CatmullRomCurve3(
-      WINDWARD_ROUTE.map(([x, z]) => new Vector3(x, 0.178, z)),
-    );
-    const points = path.getPoints(115);
-    const vertices: number[] = [];
-    const indices: number[] = [];
-    for (const [index, p] of points.entries()) {
-      const previous = points[Math.max(0, index - 1)];
-      const next = points[Math.min(points.length - 1, index + 1)];
-      const width = 1.2 / Math.hypot(next.x - previous.x, next.z - previous.z);
-      const x = (next.z - previous.z) * width;
-      const z = (previous.x - next.x) * width;
-      vertices.push(p.x + x, p.y, p.z + z, p.x - x, p.y, p.z - z);
-      const j = index * 2;
-      if (index) indices.push(j - 2, j - 1, j, j - 1, j + 1, j);
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    const marks = points
-      .filter((_, index) => index % 4 === 0)
-      .map((p, index) => {
-        const next = points[Math.min(points.length - 1, index * 4 + 1)];
-        return { p, yaw: Math.atan2(next.x - p.x, next.z - p.z) };
-      });
-    return { geometry, marks };
-  }, []);
-  useEffect(() => () => ribbon.geometry.dispose(), [ribbon]);
-  const color =
-    theme.id === "night" ? "#334d60" : theme.snow ? "#9baeb3" : "#9a8764";
-  return (
-    <>
-      <mesh receiveShadow>
-        <primitive object={ribbon.geometry} attach="geometry" />
-        <meshStandardMaterial color={color} roughness={0.96} side={2} />
-      </mesh>
-      {ribbon.marks.map(({ p, yaw }) => (
-        <mesh
-          key={p.z + p.x * 3}
-          position={[p.x, p.y + 0.008, p.z]}
-          rotation={[-Math.PI / 2, 0, -yaw]}
-        >
-          <planeGeometry args={[0.075, 0.52]} />
-          <meshBasicMaterial
-            color={theme.id === "night" ? "#8adbd5" : "#e8dbc0"}
-          />
-        </mesh>
-      ))}
-    </>
-  );
-}
-const ROUTES = [
-  [
-    [-5.8, 0.19, -0.25],
-    [-4.6, 0.19, -0.25],
-    [-3.65, 0.19, 1.05],
-    [-2.4, 0.19, -2.15],
-    [0.04, 0.19, -2.7],
-    [2.55, 0.19, -2.05],
-    [3.5, 0.19, 1.55],
-    [4.09, 0.19, 0.22],
-    [5.8, 0.19, -0.25],
-  ],
-  [
-    [-9.6, 0.19, -2.25],
-    [-9.19, 0.19, -0.25],
-    [-9.55, 0.19, 1.05],
-  ],
-  [
-    [9.7, 0.19, 0.97],
-    [10.7, 0.19, -0.25],
-    [13.45, 0.19, -0.25],
-    [16, 0.19, -0.25],
-    [20.4, 0.19, -0.33],
-    [22.55, 0.19, -0.75],
-    [27.4, 0.19, 1.7],
-  ],
-  [
-    [0, 0.19, 2.2],
-    [0, 0.19, 4.3],
-    [1.19, 0.19, 5.64],
-    [1.26, 0.19, 7.34],
-    [1.11, 0.19, 8.34],
-    [0, 0.19, 9.08],
-    [0, 0.19, 10.4],
-    [0, 0.19, 14],
-    [-1.35, 0.19, 20.5],
-  ],
-  [
-    [0, 0.19, -2.7],
-    [0, 0.19, -5.75],
-    [0, 0.19, -9.1],
-    [1.45, 0.19, -16.25],
-  ],
-  [
-    [-9.19, 0.19, -0.25],
-    [-12.98, 0.19, -0.25],
-    [-16.7, 0.19, -0.28],
-    [-20.2, 0.19, 0.3],
-    [-23.1, 0.19, 1.7],
-  ],
-] as const;
 
 function Block({
   at,
@@ -846,7 +736,10 @@ function WorldModel({
   const assembly = useRef(0);
   const wheels = useRef<Group>(null);
   const framed = WORLD_EXHIBITS.find(({ stop }) => stop.id === framedExhibit);
-  const beacon = useRef<Group>(null);
+  const sunlight = useRef<DirectionalLight>(null);
+  const headlights = useRef<Group>(null);
+  const beamTarget = useMemo(() => new Object3D(), []);
+  const lightTarget = useMemo(() => new Object3D(), []);
   const ship = useRef<Group>(null);
   const moored = useRef<Group>(null);
   const canvas = useThree((state) => state.gl.domElement);
@@ -857,14 +750,6 @@ function WorldModel({
     [],
   );
   const invalidate = useThree((state) => state.invalidate);
-  const routes = useMemo(
-    () =>
-      ROUTES.map(
-        (points) =>
-          new CatmullRomCurve3(points.map(([x, y, z]) => new Vector3(x, y, z))),
-      ),
-    [],
-  );
   const state = useMemo(
     () => ({
       look: new Vector3(0, 0.22, 0),
@@ -902,7 +787,10 @@ function WorldModel({
     const switchView = view !== state.lastView;
     const visualCut =
       switchView &&
-      (view === "first" ||
+      ((view === "third" &&
+        state.lastView === "tour" &&
+        current.introProgress === 0) ||
+        view === "first" ||
         state.lastView === "first" ||
         view === "isometric" ||
         state.lastView === "isometric");
@@ -947,7 +835,9 @@ function WorldModel({
       const fov =
         view === "first"
           ? MathUtils.clamp((aspect < 0.8 ? 68 : 57) * zoomScale, 39, 94)
-          : 42;
+          : view === "third" || view === "far"
+            ? (aspect < 0.8 ? 62 : 50) + Math.abs(current.speed) * 0.83
+            : 42;
       if (camera.fov !== fov || camera.aspect !== aspect) {
         camera.fov = fov;
         camera.aspect = aspect;
@@ -988,7 +878,7 @@ function WorldModel({
 
     let facing = current.yaw;
     if (roaming) {
-      satellite.set(current.x, sailing ? -0.28 : 0.49, current.z);
+      satellite.set(current.x, sailing ? -0.28 : 0.505, current.z);
       if (view === "monitor" && framed) {
         const [x, y, z] = framed.position;
         const range =
@@ -1033,20 +923,24 @@ function WorldModel({
         targetLook.x += Math.sin(yaw) * 4;
         targetLook.z += Math.cos(yaw) * 4;
         targetLook.y +=
-          (0.53 - current.pitch) * 2.4 - (aspect < 0.8 ? 0.56 : 0.12);
+          (WORLD_START.pitch - current.pitch) * 2.4 -
+          (aspect < 0.8 ? 0.56 : 0.12);
       } else {
         const far = view === "far";
         const distance =
-          Math.max(sailing ? 6.25 : 5.3, 4.6 / aspect) *
+          Math.max(sailing ? 6.25 : 4.78, 2.75 / aspect) *
           zoomScale *
           (far ? 1.68 : 1);
-        const pitch = Math.min(1.25, current.pitch + (far ? 0.12 : 0));
+        const pitch = Math.min(
+          1.25,
+          current.pitch + (far ? 0.29 : 0) + (sailing ? 0.13 : 0),
+        );
         const horizontal = Math.cos(pitch) * distance;
         const chaseYaw = facing + Math.PI + current.orbit;
         targetLook.set(
-          current.x + Math.sin(facing) * 0.62,
-          sailing ? 0.26 : 0.62,
-          current.z + Math.cos(facing) * 0.62,
+          current.x + Math.sin(facing) * 0.87,
+          sailing ? 0.26 : 0.94,
+          current.z + Math.cos(facing) * 0.87,
         );
         eye.set(
           targetLook.x + Math.sin(chaseYaw) * horizontal,
@@ -1133,6 +1027,13 @@ function WorldModel({
       targetLook.z -= climb * 9;
     }
 
+    // Follow the player with the high-resolution part of the shadow map.
+    if (sunlight.current) {
+      const x = Math.round(satellite.x * 16) / 16;
+      const z = Math.round(satellite.z * 16) / 16;
+      lightTarget.position.set(x, 0, z);
+      sunlight.current.position.set(x - 11, 8, z - 10);
+    }
     look.lerp(targetLook, easing);
     camera.position.lerp(eye, easing);
     camera.lookAt(look);
@@ -1152,8 +1053,10 @@ function WorldModel({
         (roaming || current.introProgress >= DROP_HANDOFF);
       const distance = cube.current.position.distanceTo(satellite) * easing;
       cube.current.position.lerp(satellite, easing);
-      cube.current.scale.setScalar(roaming ? 0.76 : 0.9);
-      state.wheelSpin -= Math.min(distance, 0.6) / 0.25;
+      cube.current.scale.setScalar(roaming ? 0.76 : 0.78);
+      state.wheelSpin +=
+        (roaming ? current.speed * dt : Math.min(distance, 0.6)) /
+        (0.215 * cube.current.scale.x);
       for (const wheel of wheels.current?.children ?? []) {
         wheel.rotation.x = state.wheelSpin;
         wheel.rotation.y =
@@ -1165,6 +1068,12 @@ function WorldModel({
       settling ||= cube.current.position.distanceToSquared(satellite) > 0.00004;
     }
 
+    if (headlights.current) {
+      headlights.current.visible =
+        !sailing && (roaming || current.introProgress >= DROP_LAND);
+      headlights.current.position.copy(satellite);
+      headlights.current.rotation.y = facing;
+    }
     if (ship.current) {
       ship.current.visible = sailing && view !== "first";
       if (sailing) {
@@ -1178,12 +1087,6 @@ function WorldModel({
       }
     }
     if (moored.current) moored.current.visible = !sailing;
-    if (beacon.current && cube.current) {
-      beacon.current.visible =
-        cube.current.visible && (roaming || current.introProgress >= DROP_LAND);
-      beacon.current.position.x = cube.current.position.x;
-      beacon.current.position.z = cube.current.position.z;
-    }
     if (
       settling ||
       (roaming && (current.keys.size > 0 || Math.abs(current.speed) > 0.01))
@@ -1198,8 +1101,22 @@ function WorldModel({
     <>
       <Landscape theme={theme} />
       <GroundArcade state={arcade} pose={pose} onChoose={onArcadeTile} />
-      <WindwardRoad theme={theme} />
+      <WorldRoads night={theme.id === "night"} />
       <WorldDocks />
+      {theme.id === "night" && (
+        <group ref={headlights}>
+          <primitive object={beamTarget} position={[0, -0.38, 4]} />
+          <spotLight
+            position={[0, 0.02, 0.91]}
+            target={beamTarget}
+            color="#d4f1ff"
+            intensity={28}
+            distance={8}
+            angle={0.49}
+            penumbra={0.72}
+          />
+        </group>
+      )}
       <group
         ref={moored}
         position={[5.65, -0.28, 6.5]}
@@ -1210,14 +1127,19 @@ function WorldModel({
       <group ref={ship} visible={false}>
         <WorldShip />
       </group>
-      <hemisphereLight args={[theme.sun, theme.trim, 1.65]} />
+      <hemisphereLight
+        args={[theme.fill, theme.trim, theme.id === "night" ? 1.26 : 1.36]}
+      />
+      <primitive object={lightTarget} />
       <directionalLight
+        ref={sunlight}
+        target={lightTarget}
         castShadow
         color={theme.sun}
         intensity={
           theme.id === "night" ? 1.15 : theme.id === "christmas" ? 2.1 : 2.8
         }
-        position={[-8, 10, 6]}
+        position={[-11, 8, -10]}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
         shadow-camera-left={-16}
@@ -1228,38 +1150,20 @@ function WorldModel({
       />
       <directionalLight
         color={theme.fill}
-        intensity={theme.id === "night" ? 1.04 : 1.35}
-        position={[8, 6, -8]}
+        intensity={theme.id === "night" ? 0.85 : 0.78}
+        position={[6, 4, 8]}
       />
-      {routes.map((route, index) => (
-        <mesh key={ROUTES[index][0].join(":")}>
-          <tubeGeometry args={[route, 54, 0.085, 5, false]} />
-          <meshBasicMaterial
-            color={theme.track}
-            toneMapped={false}
-            transparent
-            opacity={0.58}
-          />
-        </mesh>
-      ))}
-      <group ref={beacon} position={[0, 0.172, 0]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.53, 0.56, 44]} />
-          <meshBasicMaterial
-            color={TRACK_COLOR}
-            transparent
-            opacity={0.87}
-            toneMapped={false}
-          />
-        </mesh>
-      </group>
       <group
         ref={cube}
         position={CUBE_HOME}
         rotation={[0, -0.38, 0]}
         scale={0.73}
       >
-        <CubeRover wheels={wheels} assembly={assembly} />
+        <CubeRover
+          wheels={wheels}
+          assembly={assembly}
+          night={theme.id === "night"}
+        />
       </group>
       {WORLD_EXHIBITS.map(({ stop, ...exhibit }) => (
         <ProjectExhibit
@@ -1365,7 +1269,9 @@ export default function DeveloperWorld(props: DeveloperWorldProps) {
       shadows
       stencil
     >
-      <WorldModel {...props} />
+      <Suspense fallback={null}>
+        <WorldModel {...props} />
+      </Suspense>
     </SceneCanvas>
   );
 }

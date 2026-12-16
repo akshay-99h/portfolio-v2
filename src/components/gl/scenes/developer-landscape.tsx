@@ -1,15 +1,21 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useLoader } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   BufferGeometry,
   Color,
+  DoubleSide,
+  EquirectangularReflectionMapping,
   Float32BufferAttribute,
   type InstancedMesh,
   Object3D,
+  RepeatWrapping,
   type ShaderMaterial,
+  SRGBColorSpace,
+  type Texture,
+  TextureLoader,
 } from "three";
 
 import {
@@ -20,12 +26,12 @@ import {
 
 import type { WorldTheme } from "@/lib/data/world-themes";
 import { WorldScenery } from "./world-scenery";
+import { skyMapping } from "./world-sky";
 
 const COAST_DISTANCES = WORLD_ISLANDS.map(
   ({ x, z, width, depth }) =>
     `d = min(d, coast(p, vec2(${x.toFixed(2)}, ${z.toFixed(2)}), vec2(${(width / 2).toFixed(2)}, ${(depth / 2).toFixed(2)})));`,
 ).join("\n");
-const PLANK_OFFSETS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 
 const LAYERS = [
   { scale: 0.25, y: 0.16, color: "#778b56" },
@@ -44,6 +50,7 @@ function Island({
   width,
   depth,
   seed,
+  ground,
   theme,
 }: {
   x: number;
@@ -51,12 +58,14 @@ function Island({
   width: number;
   depth: number;
   seed: number;
+  ground: Texture;
   theme: WorldTheme;
 }) {
   const geometry = useMemo(() => {
     const outline = coastline(width, depth, seed);
     const count = outline.length;
     const vertices = [0, 0.16, 0];
+    const uv = [0, 0];
     const center = new Color(theme.ground);
     const colors = center.toArray();
     const triangles: number[] = [];
@@ -65,7 +74,7 @@ function Island({
       for (const [index, [dx, dz]] of outline.entries()) {
         const next = (index + 1) % count;
         const y =
-          layer.y + (band > 1 ? 0.042 * Math.sin(index * 2.4 + seed) : 0);
+          layer.y + (band > 1 ? 0.018 * Math.sin(index * 2.4 + seed) : 0);
         const tint = new Color(band <= 3 ? theme.ground : theme.shore)
           .lerp(new Color(layer.color), band <= 3 ? 0.08 : 0.26)
           .multiplyScalar(
@@ -81,6 +90,7 @@ function Island({
           y,
           dz * (layer.scale + cliff),
         );
+        uv.push((dx * layer.scale) / 4, (dz * layer.scale) / 4);
         colors.push(tint.r, tint.g, tint.b);
         if (band === 0) triangles.push(0, first + next, first + index);
         else {
@@ -93,6 +103,7 @@ function Island({
     const mesh = new BufferGeometry();
     mesh.setAttribute("position", new Float32BufferAttribute(vertices, 3));
     mesh.setAttribute("color", new Float32BufferAttribute(colors, 3));
+    mesh.setAttribute("uv", new Float32BufferAttribute(uv, 2));
     mesh.setIndex(triangles);
     mesh.computeVertexNormals();
     return mesh;
@@ -103,21 +114,75 @@ function Island({
   return (
     <mesh position={[x, 0, z]} receiveShadow>
       <primitive object={geometry} attach="geometry" />
-      <meshStandardMaterial vertexColors flatShading roughness={0.96} />
+      <meshStandardMaterial
+        vertexColors
+        map={ground}
+        bumpMap={ground}
+        bumpScale={0.012}
+        roughness={0.93}
+      />
     </mesh>
   );
 }
 
-function Water({ theme }: { theme: WorldTheme }) {
+function Horizon({
+  theme,
+  panorama,
+}: {
+  theme: WorldTheme;
+  panorama: Texture;
+}) {
+  const uniforms = useMemo(
+    () => ({
+      panorama: { value: panorama },
+      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
+      exposure: {
+        value:
+          theme.id === "night" ? 1 : theme.id === "christmas" ? 0.46 : 0.78,
+      },
+    }),
+    [theme, panorama],
+  );
+  return (
+    <mesh frustumCulled={false} renderOrder={-1}>
+      <planeGeometry args={[2, 2]} />
+      <shaderMaterial
+        depthWrite={false}
+        uniforms={uniforms}
+        vertexShader={`
+          varying vec3 ray;
+          void main(){
+            vec2 focal = vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+            ray = vec3(position.xy/focal,-1.) * mat3(viewMatrix);
+            gl_Position=vec4(position.xy,1.,1.);
+          }
+        `}
+        fragmentShader={`
+          ${skyMapping}
+          uniform float exposure;
+          varying vec3 ray;
+          void main(){
+            gl_FragColor = vec4(skyColor(ray) * exposure,1.);
+            #include <colorspace_fragment>
+          }
+        `}
+      />
+    </mesh>
+  );
+}
+
+function Water({ theme, panorama }: { theme: WorldTheme; panorama: Texture }) {
   const shader = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
       time: { value: 0 },
+      panorama: { value: panorama },
+      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
       deep: { value: new Color(theme.water) },
       shallow: { value: new Color(theme.shallows) },
       sky: { value: new Color(theme.fog) },
     }),
-    [theme],
+    [panorama, theme],
   );
   useFrame(({ clock }) => {
     if (shader.current) shader.current.uniforms.time.value = clock.elapsedTime;
@@ -140,6 +205,7 @@ function Water({ theme }: { theme: WorldTheme }) {
         fragmentShader={`
           uniform float time;
           uniform vec3 deep, shallow, sky;
+          ${skyMapping}
           varying vec3 world;
 
           float coast(vec2 point, vec2 center, vec2 radius) {
@@ -172,7 +238,11 @@ function Water({ theme }: { theme: WorldTheme }) {
             float mist = .5 + .5 * sin(p.x * .16 + p.y * .11 + swell * .26);
             color += sky * .035 * mist;
             float haze = smoothstep(25., 118., distance(cameraPosition, world));
-            color = mix(color, sky, haze * .62);
+            vec3 eye = normalize(world - cameraPosition);
+            vec3 reflected = reflect(eye, normalize(vec3(swell * .014, 1., ripples * .045)));
+            float fresnel = pow(1. - abs(eye.y), 3.);
+            color = mix(color, skyColor(reflected) * .78, .12 + .78 * fresnel);
+            color = mix(color, sky, haze * .16);
             gl_FragColor = vec4(color, 1.);
             #include <colorspace_fragment>
           }
@@ -252,7 +322,7 @@ const GROVES = [
   [-5.19, 2.81],
   [-4.61, 3.44],
   [-4.06, 3.67],
-  [-0.65, -3.52],
+  [-1.84, -3.52],
   [4.68, -3.57],
   [5.02, -3.0],
   [5.16, 2.65],
@@ -285,6 +355,39 @@ const GROVES = [
   [-6.2, 22.2],
   [4.2, 24.6],
   [7.9, 20.5],
+  [-10.4, -43],
+  [-11.7, -42],
+  [-12.3, -41.1],
+  [-7.1, -42.7],
+  [-5.1, -42.15],
+  [-4.6, -42.78],
+  [-3.3, -42.4],
+  [-1.1, -42.94],
+  [0.6, -42.5],
+  [1.15, -43.2],
+  [2.6, -42.7],
+  [4.1, -42.2],
+  [7.6, -42.5],
+  [8.6, -42.1],
+  [10.65, -42.8],
+  [13.3, -39.9],
+  [13.9, -38.8],
+  [-2.9, -10.4],
+  [-3.65, -12.1],
+  [-3.7, -12.9],
+  [-5.2, -13.1],
+  [3.25, -11.8],
+  [4.6, -13.9],
+  [-2.6, -18.7],
+  [-3.4, -19.9],
+  [3.3, -18.6],
+  [4.6, -20.6],
+  [-2.95, -26.9],
+  [3.6, -27.4],
+  [-4.6, -26.6],
+  [4.8, -26.2],
+  [6.3, -27.6],
+  [-6.9, -28.1],
   [-11.2, -29.1],
   [-13.3, -32.8],
   [13.8, -29.5],
@@ -301,42 +404,45 @@ const GROVES = [
   [73.8, 25.5],
 ] as const;
 
-function Grove({ theme }: { theme: WorldTheme }) {
-  return GROVES.map(([x, z], index) => {
-    const size = 0.69 + (index % 4) * 0.14;
-    return (
-      <group
-        key={x}
-        position={[x, 0.15, z]}
-        rotation={[0, index * 0.81, 0]}
-        scale={size}
-      >
-        <mesh position={[0, 0.29, 0]}>
-          <cylinderGeometry args={[0.055, 0.085, 0.58, 5]} />
-          <meshStandardMaterial color="#77563b" />
-        </mesh>
-        <mesh position={[0, 0.69, 0]} castShadow>
-          {theme.snow ? (
-            <coneGeometry args={[0.45, 0.84, 10]} />
-          ) : (
-            <icosahedronGeometry args={[0.46, 1]} />
-          )}
-          <meshStandardMaterial color={theme.leaf} />
-        </mesh>
-        <mesh position={[0, 1.02, 0]} castShadow>
-          {theme.snow ? (
-            <coneGeometry args={[0.35, 0.72, 10]} />
-          ) : (
-            <icosahedronGeometry args={[0.34, 1]} />
-          )}
-          <meshStandardMaterial
-            color={index % 3 === 0 || theme.snow ? theme.canopy : theme.leaf}
-            flatShading
-          />
-        </mesh>
-      </group>
-    );
-  });
+function Grove({ texture, theme }: { texture: Texture; theme: WorldTheme }) {
+  const trees = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const mesh = trees.current;
+    if (!mesh) return;
+    const transform = new Object3D();
+    let slot = 0;
+    // Crossed planes keep the trees readable from the road and from overhead.
+    for (const [index, [x, z]] of GROVES.entries()) {
+      const size = Math.hypot(x, z) < 10 ? 1.1 : 2.65;
+      const height = size * (0.78 + ((index * 17) % 11) * 0.061);
+      transform.position.set(x, 0.13 + height / 2, z);
+      transform.scale.set(height * 0.65, height, 1);
+      for (let i = 0; i < 3; i++) {
+        transform.rotation.y = (i * Math.PI) / 3 + index * 1.27;
+        transform.updateMatrix();
+        mesh.setMatrixAt(slot++, transform.matrix);
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, []);
+  return (
+    <instancedMesh
+      ref={trees}
+      args={[undefined, undefined, GROVES.length * 3]}
+      castShadow
+    >
+      <planeGeometry />
+      <meshLambertMaterial
+        map={texture}
+        color={theme.id === "autumn" ? "#ffba77" : "#ffffff"}
+        emissive={theme.snow ? "#26343d" : "#081213"}
+        side={DoubleSide}
+        alphaTest={0.43}
+        alphaToCoverage
+      />
+    </instancedMesh>
+  );
 }
 
 function Pier({
@@ -352,26 +458,27 @@ function Pier({
   const span = spansEastWest ? depth : width;
   return (
     <group rotation={[0, spansEastWest ? 0 : Math.PI / 2, 0]}>
-      <mesh position={[0, 0.025, 0]}>
-        <boxGeometry args={[length + 0.14, 0.13, span]} />
-        <meshStandardMaterial color="#78593e" />
+      {/* Continuous shoulders between the grass (0.16) and the paving (0.184). */}
+      <mesh position={[0, 0.09, 0]} receiveShadow>
+        <boxGeometry args={[length + 0.14, 0.17, span]} />
+        <meshStandardMaterial color="#586168" roughness={0.88} />
       </mesh>
-      {PLANK_OFFSETS.map((offset) => (
-        <mesh key={offset} position={[offset * (length / 9), 0.113, 0]}>
-          <boxGeometry args={[length / 9 - 0.018, 0.075, span + 0.06]} />
-          <meshStandardMaterial color={offset % 2 ? "#cba378" : "#b78d65"} />
-        </mesh>
-      ))}
       {[-1, 1].map((side) => (
         <group key={side} position={[0, 0, side * span * 0.47]}>
-          <mesh position={[0, 0.46, 0]}>
-            <boxGeometry args={[length + 0.16, 0.067, 0.06]} />
-            <meshStandardMaterial color="#c4b190" />
+          <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
+            <boxGeometry args={[length + 0.16, 0.098, 0.06]} />
+            <meshStandardMaterial color="#acb9c2" metalness={0.42} />
           </mesh>
+          {[-1, 1].map((end) => (
+            <mesh key={end} position={[end * (length / 2 + 0.079), 0.46, 0]}>
+              <boxGeometry args={[0.078, 0.11, 0.073]} />
+              <meshBasicMaterial toneMapped={false} color="#ffc355" />
+            </mesh>
+          ))}
           {[-0.45, 0, 0.45].map((offset) => (
             <mesh key={offset} position={[offset * length, -0.01, 0]}>
               <boxGeometry args={[0.085, 1, 0.085]} />
-              <meshStandardMaterial color="#735b44" />
+              <meshStandardMaterial color="#364145" />
             </mesh>
           ))}
         </group>
@@ -394,8 +501,7 @@ const CRYSTAL_GROVES = [
   [24.2, -4.4, 2.25],
   [29.2, 2.8, 1.35],
   [-4.6, -9.7, 1.34],
-  [3.1, -14.4, 2.35],
-  [-4.8, -18.7, 1.74],
+
   [3.7, 14.6, 1.47],
   [-3.4, 19.3, 2.18],
   [5.6, 21.7, 1.65],
@@ -452,7 +558,7 @@ function CrystalGroves() {
 const MONUMENTS = [
   { x: -23.8, z: -3.0, yaw: 0.48, glow: "#ffca89" },
   { x: 25.3, z: -3.46, yaw: 0.82, glow: "#a1f0d1" },
-  { x: 0.1, z: -17.2, yaw: 0.27, glow: "#e8d5a3" },
+  { x: 5.6, z: -12.4, yaw: -0.52, glow: "#e8d5a3" },
   { x: -0.5, z: 21.45, yaw: 0.22, glow: "#ade7cf" },
   { x: 48.7, z: 8.3, yaw: -0.68, glow: "#91ecd1" },
   { x: -43.7, z: 14.1, yaw: 0.84, glow: "#f1b681" },
@@ -575,10 +681,33 @@ function SignalMotes({ snow }: { snow: boolean }) {
   );
 }
 
+// Load both panoramas together so changing the theme never suspends a drive.
+export function useWorldSky(night: boolean) {
+  const [sunset, city] = useLoader(TextureLoader, [
+    "/portfolio-media/alpine-sky.webp",
+    "/portfolio-media/harbor-night.webp",
+  ]);
+  return night ? city : sunset;
+}
+
 export function Landscape({ theme }: { theme: WorldTheme }) {
+  const panorama = useWorldSky(theme.id === "night");
+  const [fir, ground] = useLoader(TextureLoader, [
+    "/portfolio-media/alpine-fir.webp",
+    "/portfolio-media/meadow.webp",
+  ]);
+  useLayoutEffect(() => {
+    // Share the unfiltered panorama between the sky, water and coupe.
+    panorama.mapping = EquirectangularReflectionMapping;
+    panorama.colorSpace = SRGBColorSpace;
+    panorama.wrapS = RepeatWrapping;
+    fir.colorSpace = SRGBColorSpace;
+    ground.wrapS = ground.wrapT = RepeatWrapping;
+    ground.anisotropy = 4;
+  }, [panorama, fir, ground]);
   return (
     <>
-      <color attach="background" args={[theme.sky]} />
+      <Horizon theme={theme} panorama={panorama} />
       <fog
         attach="fog"
         args={[
@@ -587,46 +716,23 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           theme.id === "night" ? 90 : 132,
         ]}
       />
-      <Water theme={theme} />
+      <Water theme={theme} panorama={panorama} />
       {WORLD_ISLANDS.map((island, index) => (
         <Island
           key={island.id}
           {...island}
           seed={index * 2.3 + 1}
+          ground={ground}
           theme={theme}
         />
       ))}
-      {theme.id !== "night" &&
-        (
-          [
-            [-52, -62, 19, 9],
-            [-29, -67, 28, 15],
-            [-12, -67, 32, 10],
-            [21, -68, 36, 17],
-            [43, -62, 24, 12],
-            [56, -57, 22, 9],
-          ] as const
-        ).map(([x, z, width, height]) => (
-          <mesh
-            key={x}
-            position={[x, height * 0.39, z]}
-            scale={[1, 1, 0.51]}
-            rotation={[0, x * 0.16, 0]}
-          >
-            <coneGeometry args={[width, height, 5]} />
-            <meshStandardMaterial
-              color={theme.shore}
-              roughness={1}
-              flatShading
-            />
-          </mesh>
-        ))}
-      <WorldScenery theme={theme} />
+      <WorldScenery theme={theme} panorama={panorama} />
       <CoastalRocks />
-      <Grove theme={theme} />
+      <Grove theme={theme} texture={fir} />
       <CrystalGroves />
       <SignalMotes key={theme.id} snow={theme.snow} />
       <Monuments />
+      {/* Short crossings can be wider than their span. The east-west road follows z = -0.25. */}
       {WORLD_BRIDGES.map((bridge) => (
         <group
           key={`${bridge.x}:${bridge.z}`}
@@ -635,7 +741,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           <Pier
             width={bridge.width}
             depth={bridge.depth}
-            spansEastWest={bridge.width > bridge.depth}
+            spansEastWest={bridge.z === -0.25}
           />
         </group>
       ))}
