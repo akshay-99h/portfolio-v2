@@ -1,6 +1,16 @@
 "use client";
 
-import { ArrowRight, MapPin, X } from "lucide-react";
+import {
+  Anchor,
+  ArrowRight,
+  Building2,
+  type LucideIcon,
+  MapPin,
+  Mountain,
+  Plane,
+  Wrench,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { WorldTelemetry } from "@/components/gl/scenes/developer-world";
 import { Kbd } from "@/components/ui/kbd";
@@ -8,11 +18,28 @@ import type { WorldPlaceId, WorldVehicle } from "@/lib/data/developer-world";
 import type { WorldDirectoryPlace } from "@/lib/data/world-directory";
 import type { WorldTheme } from "@/lib/data/world-themes";
 import styles from "./world-hero.module.css";
-import { ATLAS_BOUNDS, type AtlasView, WorldMinimap } from "./world-minimap";
+import mapStyles from "./world-map.module.css";
+import {
+  ATLAS_BOUNDS,
+  type AtlasView,
+  atlasAt,
+  WorldMinimap,
+} from "./world-minimap";
+
+const cityPins: Record<string, LucideIcon> = {
+  garage: Wrench,
+  airport: Plane,
+  junction: Building2,
+  cape: Mountain,
+  "city-dock": Anchor,
+};
+
+const headings = { islands: "The islands", city: "City", campus: "Campus" };
 
 export function WorldPlaces({
   places,
   position,
+  parked,
   roaming,
   checkpoint,
   theme,
@@ -24,6 +51,7 @@ export function WorldPlaces({
 }: {
   places: WorldDirectoryPlace[];
   position: WorldTelemetry;
+  parked?: { x: number; z: number } | null;
   roaming: boolean;
   checkpoint: number | null;
   theme: WorldTheme;
@@ -33,7 +61,9 @@ export function WorldPlaces({
   onTravel: (place: WorldDirectoryPlace) => void;
   onClose: () => void;
 }) {
-  const [view, setView] = useState<AtlasView>("islands");
+  const [view, setView] = useState<AtlasView>(() =>
+    live ? atlasAt(position) : "campus",
+  );
   const [selected, setSelected] = useState<WorldDirectoryPlace>();
   const close = useRef<HTMLButtonElement>(null);
   const campus = useRef<HTMLButtonElement>(null);
@@ -57,7 +87,7 @@ export function WorldPlaces({
 
   return (
     <aside
-      className={styles.atlas}
+      className={`${styles.atlas} ${mapStyles.atlas}`}
       id="world-places"
       aria-labelledby="world-places-title"
       data-lenis-prevent
@@ -80,6 +110,15 @@ export function WorldPlaces({
           >
             Campus
           </button>
+          {live && (
+            <button
+              type="button"
+              aria-pressed={view === "city"}
+              onClick={() => changeView("city")}
+            >
+              City
+            </button>
+          )}
         </fieldset>
         <button
           ref={close}
@@ -95,6 +134,7 @@ export function WorldPlaces({
         </button>
       </header>
       <WorldMinimap
+        parked={parked}
         position={position}
         checkpoint={checkpoint}
         theme={theme}
@@ -120,28 +160,30 @@ export function WorldPlaces({
               )}
               {places
                 .filter((place) => place.map === view)
-                .map((place) => (
-                  <button
-                    className={styles.atlasPin}
-                    style={placePin(place.x, place.z)}
-                    type="button"
-                    key={place.id}
-                    aria-label={place.name}
-                    aria-pressed={selected?.id === place.id}
-                    onClick={() => setSelected(place)}
-                  >
-                    <MapPin aria-hidden="true" size={15} />
-                  </button>
-                ))}
+                .map((place) => {
+                  const Icon = cityPins[place.id] ?? MapPin;
+                  return (
+                    <button
+                      className={`${styles.atlasPin} ${view === "city" ? mapStyles.cityPin : ""}`}
+                      style={placePin(place.x, place.z)}
+                      type="button"
+                      key={place.id}
+                      aria-label={place.name}
+                      aria-pressed={selected?.id === place.id}
+                      onClick={() => setSelected(place)}
+                    >
+                      <Icon aria-hidden="true" size={15} />
+                      {view === "city" && <span>{place.name}</span>}
+                    </button>
+                  );
+                })}
             </>
           ),
         }}
       />
       <div className={styles.atlasDetails}>
         <div aria-live="polite">
-          <h3>
-            {selected?.name ?? (view === "islands" ? "The islands" : "Campus")}
-          </h3>
+          <h3>{selected?.name ?? headings[view]}</h3>
           <p>{selected?.description ?? "Select a pin to see what’s there."}</p>
         </div>
         {selected && (
