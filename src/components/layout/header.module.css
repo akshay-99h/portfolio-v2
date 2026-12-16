@@ -14,6 +14,9 @@
 }
 
 .header[data-immersive="true"] {
+  --dock: #09101beb;
+  --dock-contact: #f6f8fb;
+  --dock-contact-hover: #ffd0b3;
   margin-bottom: calc(-1 * var(--site-nav-height));
   border: 0;
   background: transparent;
@@ -218,6 +221,20 @@
   place-items: center;
   border-radius: 0.55rem;
   cursor: pointer;
+}
+
+.settingsHeader .settingsBack {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding-inline: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 580;
+}
+
+.settingsHeader button:hover {
+  background: var(--accent);
 }
 
 .themeChoices {

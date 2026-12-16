@@ -136,7 +136,7 @@ export const WORLD_ISLANDS = [
 ] as const;
 
 export const WORLD_BRIDGES = [
-  { x: 11.05, z: -8.25, width: 3.1, depth: 3.8, raise: 0.067 },
+  { x: 11.05, z: -8.25, width: 3.1, depth: 3.8, raise: 0.039 },
   { x: -6.36, z: -0.25, width: 2.75, depth: 2.55 },
   { x: 6.4, z: -0.25, width: 2.75, depth: 2.55 },
   { x: 0, z: 4.65, width: 2.65, depth: 2.45 },
@@ -155,7 +155,12 @@ export const WORLD_LIMITS = {
   top: -57,
   bottom: 47,
 } as const;
-export const WORLD_START = { x: 0, z: 1.3, yaw: Math.PI, pitch: 0.53 } as const;
+export const WORLD_START = {
+  x: 0,
+  z: 1.3,
+  yaw: Math.PI,
+  pitch: 0.185,
+} as const;
 
 export const SCENIC_ARRIVALS = [
   { name: "East Bank", x: 43.4, z: -3.7, yaw: 2.77 },
@@ -315,6 +320,7 @@ export type WorldDrivePose = {
   yaw: number;
   speed: number;
   steering: number;
+  slip?: number;
   vehicle: WorldVehicle;
 };
 
@@ -454,22 +460,37 @@ export function stepWorldDrive(
   const steering =
     Number(directions.has("left")) - Number(directions.has("right")) ||
     (analog?.steering ?? 0);
-  const braking = directions.has("brake");
+  // A pulled handbrake while turning loosens the rear tyres. The heading
+  // changes before the direction of travel catches up as grip returns.
+  const drifting =
+    !ship &&
+    directions.has("brake") &&
+    Math.abs(steering) > 0.12 &&
+    player.speed > 2.3;
+  player.slip =
+    (player.slip ?? 0) +
+    ((drifting ? steering * 0.69 : 0) - (player.slip ?? 0)) *
+      (1 - Math.exp(-dt * (drifting ? 7 : 5)));
+  const braking = directions.has("brake") && !drifting;
   const target = braking
     ? 0
-    : throttle * (throttle < 0 ? (ship ? 3.4 : 3) : ship ? 11.5 : 8.2);
+    : drifting
+      ? Math.min(player.speed, throttle > 0 ? 4.5 : 0)
+      : throttle * (throttle < 0 ? (ship ? 3.4 : 3) : ship ? 11.5 : 8.2);
   const opposed = player.speed * throttle < 0;
-  const acceleration = braking
-    ? 17
-    : opposed
-      ? 13
-      : throttle
-        ? ship
-          ? 4.8
-          : 6.5
-        : ship
-          ? 2.4
-          : 4.1;
+  const acceleration = drifting
+    ? 2.4
+    : braking
+      ? 17
+      : opposed
+        ? 13
+        : throttle
+          ? ship
+            ? 4.8
+            : 6.5
+          : ship
+            ? 2.4
+            : 4.1;
   const change = Math.min(acceleration * dt, Math.abs(target - player.speed));
   player.speed += Math.sign(target - player.speed) * change;
   player.steering += (steering - player.steering) * (1 - Math.exp(-dt * 11));
@@ -479,12 +500,13 @@ export function stepWorldDrive(
   player.yaw +=
     player.steering *
     turn *
-    (ship ? 1.12 : 1.76) *
+    (ship ? 1.12 : drifting ? 2.46 : 1.76) *
     Math.sign(player.speed) *
     dt;
   const distance = player.speed * dt;
-  const x = player.x + Math.sin(player.yaw) * distance;
-  const z = player.z + Math.cos(player.yaw) * distance;
+  const path = player.yaw - player.slip;
+  const x = player.x + Math.sin(path) * distance;
+  const z = player.z + Math.cos(path) * distance;
   const allowed = ship ? canSail : canWalk;
   const movedX = allowed(x, player.z, afterDark);
   if (movedX) player.x = x;
@@ -581,7 +603,7 @@ export const WORLD_FINDS = [
       "The same technology can be a good fit for one job and a poor fit for another. Start with the constraints.",
     proof: "Developer toolkit",
     href: "/tech",
-    position: [1.45, 0.16, -16.25],
+    position: [1.93, 0.16, -16.25],
   },
   {
     id: "outpost",
@@ -609,7 +631,7 @@ export const WORLD_FINDS = [
     title: "Repair the circuit.",
     description: "Use all three relays to get a signal across the reef.",
     proof: "Circuit Run",
-    href: "/#arcade",
+    href: "/world#arcade",
     game: "circuit",
     position: [47, 0.16, 10.8],
   },
@@ -619,7 +641,7 @@ export const WORLD_FINDS = [
     title: "Catch the transmission.",
     description: "Remember the beacon sequence and send it back.",
     proof: "Pulse Sequence",
-    href: "/#arcade",
+    href: "/world#arcade",
     game: "pulse",
     position: [-42, 0.16, 16],
   },
@@ -680,7 +702,7 @@ export const WORLD_FINDS = [
     description:
       "This courtyard is the first of three night stops. Follow the street lights east to Taxi dispatch, or head uphill to the Signal relay.",
     proof: "Circuit Run",
-    href: "/#arcade",
+    href: "/world#arcade",
     game: "circuit",
     position: [41.45, 0.16, -4.15],
     nightOnly: true,
@@ -703,7 +725,7 @@ export const WORLD_FINDS = [
     description:
       "Repeat the relay’s light sequence to send the transmission across East Bank.",
     proof: "Pulse Sequence",
-    href: "/#arcade",
+    href: "/world#arcade",
     game: "pulse",
     position: [45.42, 0.16, -7.25],
     nightOnly: true,

@@ -43,6 +43,22 @@
   background: #293830;
 }
 
+.loadingDrive {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#040910ee, #04091088),
+    url("/portfolio-media/alpine-drive.webp") 68% center / cover;
+  color: #fff;
+}
+
+.hero[data-starting="true"] :is(.copy, .controls) {
+  visibility: hidden;
+}
+
 .poster {
   background:
     radial-gradient(ellipse at 76% 50%, #486451, transparent 62%), #25352c;
@@ -168,8 +184,8 @@
   --half: calc(var(--cell) * 0.49);
   position: absolute;
   inset: 0;
-  border: 1px solid #f4fff384;
-  border-radius: 7%;
+  border: 1px solid #f4fff35e;
+  border-radius: 12%;
   background: linear-gradient(
     145deg,
     var(--cube-light, #dde6dd),
@@ -177,8 +193,8 @@
     var(--cube-dark, #58716c)
   );
   box-shadow:
-    inset 0 0 0 calc(var(--cell) * 0.052) #f5fff123,
-    inset 0 -0.3rem 0.9rem #17362c26;
+    inset 0 0.12rem 0.22rem #f5fff154,
+    inset 0 -0.24rem 0.65rem #17362c33;
   backface-visibility: hidden;
 }
 
@@ -500,7 +516,7 @@
 .nearby > span {
   display: block;
   padding: 0.6rem;
-  background: #283a31ee;
+  background: #0b121ecf;
 }
 
 .copy h1 span {
@@ -521,6 +537,14 @@
   display: flex;
   align-items: center;
   gap: clamp(0.75rem, 2vw, 1.4rem);
+}
+
+.freeDrive {
+  min-height: 44px;
+  margin-left: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.26rem;
+  cursor: pointer;
 }
 
 .actions {
@@ -999,7 +1023,7 @@
 }
 
 .hero[data-roaming="true"] .stage::after {
-  background: linear-gradient(0deg, #1d2922f2, transparent 29%);
+  background: linear-gradient(0deg, #050912ce, transparent 24%);
 }
 
 .hero[data-roaming="true"] .scene {
@@ -1035,8 +1059,17 @@
   line-height: 1.4;
 }
 
+.hero[data-roaming="true"] .controls {
+  justify-content: center;
+  border: none;
+  bottom: 0.35rem;
+}
 .hero[data-roaming="true"] .tourActions {
   margin-left: 0;
+  border: 1px solid #ffffff38;
+  border-radius: 2rem;
+  padding: 0 clamp(0.85rem, 2vw, 1.55rem);
+  background: #090f19dd;
 }
 
 .instructions,
@@ -1053,11 +1086,12 @@
 
 .instructions {
   top: calc(var(--site-nav-height) + 0.5rem);
+  border-radius: 0.7rem;
   max-width: min(18rem, calc(100% - 2 * var(--gutter) - 9.4rem));
   padding: 0.6rem 0.7rem;
   border: 1px solid var(--line);
   color: var(--ink);
-  background: #283a31ee;
+  background: #0b121ecf;
 }
 
 .touchInstructions {
@@ -1101,10 +1135,10 @@
   z-index: 3;
   top: calc(var(--site-nav-height) + 0.5rem);
   right: var(--gutter);
-  width: clamp(8.35rem, 19vw, 13.75rem);
-  border: 1px solid #778d7b;
+  width: 13.4rem;
+  border: 1px solid #97a5b957;
   border-radius: 0.7rem;
-  background: #25342cf2;
+  background: #0b121ee8;
   color: #f3efe3;
 }
 
@@ -1141,7 +1175,7 @@
   display: grid;
   min-height: 44px;
   padding: 0.35rem 0.5rem 0.3rem;
-  border-top: 1px solid #778d7b69;
+  border-top: 1px solid #97a5b945;
   font-size: 0.72rem;
   line-height: 1.1;
 }
@@ -1166,9 +1200,9 @@
   align-items: center;
   gap: 0.42rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid #778d7b;
+  border: 1px solid #97a5b957;
   border-radius: 0.45rem;
-  background: #25342cee;
+  background: #0b121ee8;
   color: #f3efe3;
   font-size: 0.76rem;
   text-align: left;
@@ -1182,7 +1216,7 @@
 .cameraControl kbd {
   margin-left: auto;
   padding-inline: 0.24rem;
-  border: 1px solid #778d7b;
+  border: 1px solid #97a5b957;
   border-radius: 0.16rem;
   color: var(--accent);
 }
@@ -1223,7 +1257,7 @@
   padding: 0.25rem 0.45rem 0.25rem 0.72rem;
   border: 1px solid #ffd89b91;
   border-radius: 0.55rem;
-  background: #25342cf5;
+  background: #0b121ef5;
   color: #fff3d7;
   font-size: 0.82rem;
 }
@@ -1242,7 +1276,37 @@
   white-space: nowrap;
 }
 
-.zoomToggle,
+.zoomToggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.76rem;
+}
+@media (min-width: 45.01rem) and (pointer: fine) and (min-height: 28.01rem) {
+  .mapTools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .minimap,
+  .zoomControl {
+    grid-column: 1 / -1;
+  }
+  .mapTools[data-zoom-open="false"] .zoomControl {
+    display: none;
+  }
+  .cameraControl {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin-block: 0;
+  }
+  .mapTools[data-arcade="true"] {
+    grid-template-columns: 1fr;
+  }
+}
 .joystick,
 .directionPad[hidden] {
   display: none;
@@ -1308,8 +1372,9 @@
   display: grid;
   min-height: 44px;
   place-items: center;
-  border: 1px solid #82948a;
-  background: #34443af2;
+  border: 1px solid #ffffff4a;
+  border-radius: 0.65rem;
+  background: #0b121ebf;
   color: var(--ink);
   cursor: pointer;
   user-select: none;
@@ -1361,7 +1426,7 @@
   }
 
   .hero[data-roaming="true"] .stage::after {
-    background: linear-gradient(0deg, #1d2922e8, transparent 22%);
+    background: linear-gradient(0deg, #050912de, transparent 20%);
   }
 
   .instructions {
@@ -1401,9 +1466,9 @@
     grid-area: minimap;
     margin: 0;
     padding: 0.35rem 0.4rem 0.25rem;
-    border: 1px solid #778d7b;
+    border: 1px solid #97a5b957;
     border-radius: 0.55rem;
-    background: #25342cee;
+    background: #0b121ee8;
   }
 
   .mapCaption {
@@ -1427,9 +1492,9 @@
   .zoomToggle {
     min-height: 44px;
     padding: 0.35rem 0.5rem;
-    border: 1px solid #778d7b;
+    border: 1px solid #97a5b957;
     border-radius: 0.5rem;
-    background: #25342cee;
+    background: #0b121ee8;
     color: var(--ink);
     font-size: 0.76rem;
   }
@@ -1452,9 +1517,9 @@
     grid-area: zoom;
     width: min(12rem, 100%);
     padding: 0.5rem 0.6rem 0.25rem;
-    border: 1px solid #778d7b;
+    border: 1px solid #97a5b957;
     border-radius: 0.5rem;
-    background: #25342cee;
+    background: #0b121ee8;
   }
 
   .mapTools[data-zoom-open="true"] .zoomControl {
@@ -1503,7 +1568,7 @@
     place-items: center;
     border: 1px solid #c0deccaa;
     border-radius: 50%;
-    background: radial-gradient(circle, #172a213d 48%, #25342cd9 50%);
+    background: radial-gradient(circle, #0913205e 48%, #0a1320c9 50%);
     box-shadow:
       0 0 0 3px #172a214d,
       inset 0 0 0 0.3rem #c0decc24;
@@ -1532,7 +1597,7 @@
     aspect-ratio: 1;
     border: 1px solid #e3fbf2;
     border-radius: 50%;
-    background: linear-gradient(150deg, #b3e8cd, #76bfa4);
+    background: linear-gradient(150deg, #fff, #bfccda);
     box-shadow: 0 3px 10px #0e1d17a0;
     transform: translate(var(--stick-x, 0px), var(--stick-y, 0px));
     pointer-events: none;

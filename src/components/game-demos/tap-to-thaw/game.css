@@ -1,0 +1,529 @@
+[data-game-demo="tap-to-thaw"] {
+  --bg: #101d22;
+  --fg: #e9f7f8;
+  --panel: #152b32;
+  --muted: #a9c5c7;
+  --accent: #9ae1da;
+  --accent-2: #77b0bf;
+}
+
+[data-game-demo="tap-to-thaw"] * {
+  box-sizing: border-box;
+}
+
+[data-game-demo="tap-to-thaw"] {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 0%, #294751 0%, var(--bg) 46%);
+  color: var(--fg);
+  font-family:
+    "Space Grotesk", "Sora", "Avenir Next", "Trebuchet MS", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+[data-game-demo="tap-to-thaw"] main {
+  min-height: 100vh;
+}
+
+[data-game-demo="tap-to-thaw"] .industrial-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-game-demo="tap-to-thaw"] .industrial-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(
+      circle at 84% 12%,
+      rgba(255, 255, 255, 0.08),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 16% 22%,
+      rgba(255, 255, 255, 0.05),
+      transparent 35%
+    ), linear-gradient(180deg, #0a0a0d 0%, #050506 100%);
+}
+
+[data-game-demo="tap-to-thaw"] .industrial-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px
+  );
+  background-size: 100% 2px;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+[data-game-demo="tap-to-thaw"] .game-shell {
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 1.2rem;
+}
+
+[data-game-demo="tap-to-thaw"] .grid-noise {
+  position: relative;
+}
+
+[data-game-demo="tap-to-thaw"] .grid-noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.09) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+[data-game-demo="tap-to-thaw"] .game-card {
+  border: 1px solid color-mix(in oklab, var(--accent-2) 45%, #3a3a3a);
+  background: color-mix(in oklab, var(--panel) 92%, black);
+  border-radius: 22px;
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+}
+
+[data-game-demo="tap-to-thaw"] .chrome-card {
+  backdrop-filter: blur(8px);
+  animation: cardFadeIn 360ms ease both;
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-game-demo="tap-to-thaw"] .label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+[data-game-demo="tap-to-thaw"] .dot-led {
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 65%, white);
+  animation: ledPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ledPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+[data-game-demo="tap-to-thaw"] .mono-title,
+[data-game-demo="tap-to-thaw"] .mono-subtitle {
+  font-family: "Eurostile", "Bank Gothic", "Sora", "Space Grotesk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-game-demo="tap-to-thaw"] .mono-subtitle {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--accent-2) 50%, var(--fg));
+}
+
+[data-game-demo="tap-to-thaw"] .status-chip {
+  border: 1px solid color-mix(in oklab, var(--accent-2) 60%, #35353a);
+  background: color-mix(in oklab, #151518 78%, var(--accent-2) 22%);
+  border-radius: 999px;
+  padding: 0.35rem 0.68rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+[data-game-demo="tap-to-thaw"] .game-button {
+  border: 1px solid color-mix(in oklab, var(--accent-2) 56%, #323238);
+  background: #141418;
+  color: var(--fg);
+  padding: 0.62rem 1rem;
+  border-radius: 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 130ms ease,
+    border-color 130ms ease,
+    background-color 130ms ease;
+  text-decoration: none;
+}
+
+[data-game-demo="tap-to-thaw"] .game-button:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklab, var(--accent-2) 85%, white);
+}
+
+[data-game-demo="tap-to-thaw"] .game-button:active {
+  transform: translateY(0);
+}
+
+[data-game-demo="tap-to-thaw"] .game-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-game-demo="tap-to-thaw"] .button-accent {
+  background: color-mix(in oklab, var(--accent) 14%, #111113);
+  border-color: color-mix(in oklab, var(--accent) 46%, #404046);
+}
+
+[data-game-demo="tap-to-thaw"] .button-ghost {
+  background: color-mix(in oklab, var(--panel) 80%, black);
+}
+
+[data-game-demo="tap-to-thaw"] .tap-trigger {
+  min-width: 10.8rem;
+  background: linear-gradient(
+    130deg,
+    color-mix(in oklab, var(--accent-2) 22%, #141418),
+    color-mix(in oklab, var(--accent) 15%, #141418)
+  );
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+[data-game-demo="tap-to-thaw"] .lane-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.62rem;
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button {
+  border: 1px solid color-mix(in oklab, var(--accent-2) 45%, #303037);
+  background: color-mix(in oklab, var(--panel) 92%, black);
+  border-radius: 12px;
+  padding: 0.56rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  cursor: pointer;
+  color: var(--fg);
+  transition:
+    border-color 140ms ease,
+    transform 120ms ease,
+    background-color 140ms ease;
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklab, var(--accent-2) 78%, white);
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button span:first-child {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button span:last-child {
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button--active {
+  border-color: color-mix(in oklab, var(--accent) 74%, white);
+  background: color-mix(in oklab, var(--accent) 20%, var(--panel));
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button--target {
+  border-color: color-mix(in oklab, var(--accent-2) 85%, white);
+  background: color-mix(in oklab, var(--accent-2) 20%, var(--panel));
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button--active-target {
+  border-color: color-mix(in oklab, var(--accent) 88%, white);
+  background: color-mix(in oklab, var(--accent) 20%, var(--panel));
+}
+
+[data-game-demo="tap-to-thaw"] .lane-button--active-target span:last-child,
+[data-game-demo="tap-to-thaw"] .lane-button--active span:last-child,
+[data-game-demo="tap-to-thaw"] .lane-button--target span:last-child {
+  color: color-mix(in oklab, var(--fg) 85%, var(--accent-2));
+}
+
+[data-game-demo="tap-to-thaw"] .scene-shell {
+  appearance: none;
+  padding: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--accent-2) 70%, #36363a);
+  background:
+    radial-gradient(
+      circle at 30% 22%,
+      rgba(255, 255, 255, 0.08),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 72% 78%,
+      rgba(255, 255, 255, 0.06),
+      transparent 42%
+    ), linear-gradient(180deg, #0f1014 0%, #0a0a0d 100%);
+  cursor: pointer;
+  outline: none;
+}
+
+[data-game-demo="tap-to-thaw"] .scene-shell--fullscreen {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+[data-game-demo="tap-to-thaw"] .scene-shell:focus-visible {
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--accent-2) 65%, white),
+    0 0 0 4px rgba(255, 255, 255, 0.08);
+}
+
+[data-game-demo="tap-to-thaw"] .scene-shell canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+[data-game-demo="tap-to-thaw"] .scene-overlay {
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--accent-2) 62%, white);
+}
+
+[data-game-demo="tap-to-thaw"] .scene-overlay__top {
+  top: 0.75rem;
+}
+
+[data-game-demo="tap-to-thaw"] .scene-overlay__bottom {
+  bottom: 0.75rem;
+}
+
+[data-game-demo="tap-to-thaw"] .meter-panel {
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, #3a3a40);
+  border-radius: 14px;
+  padding: 0.68rem;
+  background: color-mix(in oklab, var(--panel) 90%, black);
+}
+
+[data-game-demo="tap-to-thaw"] .meter-label {
+  margin: 0;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+[data-game-demo="tap-to-thaw"] .meter-value {
+  margin: 0.25rem 0 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+[data-game-demo="tap-to-thaw"] .meter-track {
+  margin-top: 0.5rem;
+  height: 0.56rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--accent-2) 35%, #2a2a2f);
+  background: #0f1013;
+  overflow: hidden;
+}
+
+[data-game-demo="tap-to-thaw"] .meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.2);
+  animation: meterSweep 2.2s linear infinite;
+}
+
+@keyframes meterSweep {
+  0% {
+    filter: brightness(0.88);
+  }
+  50% {
+    filter: brightness(1.08);
+  }
+  100% {
+    filter: brightness(0.88);
+  }
+}
+
+[data-game-demo="tap-to-thaw"] .stat-grid {
+  display: grid;
+  gap: 0.68rem;
+  grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+}
+
+[data-game-demo="tap-to-thaw"] .stat-tile {
+  border: 1px solid color-mix(in oklab, var(--accent-2) 34%, #38383f);
+  border-radius: 14px;
+  padding: 0.72rem;
+  background: color-mix(in oklab, var(--panel) 92%, black);
+}
+
+[data-game-demo="tap-to-thaw"] .stat-tile-strong {
+  border-color: color-mix(in oklab, var(--accent) 50%, #45454a);
+  background: color-mix(in oklab, var(--panel) 82%, var(--accent) 18%);
+}
+
+[data-game-demo="tap-to-thaw"] .event-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--accent-2) 25%, #3a3a3f);
+  border-radius: 12px;
+  padding: 0.62rem 0.72rem;
+  font-size: 0.79rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  background: color-mix(in oklab, var(--panel) 90%, black);
+}
+
+[data-game-demo="tap-to-thaw"] .event-row strong {
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+}
+
+[data-game-demo="tap-to-thaw"] .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-game-demo="tap-to-thaw"] .muted {
+  color: var(--muted);
+}
+
+@media (max-width: 768px) {
+  [data-game-demo="tap-to-thaw"] .game-shell {
+    padding: 0.85rem;
+  }
+
+  [data-game-demo="tap-to-thaw"] .lane-grid {
+    grid-template-columns: 1fr;
+  }
+
+  [data-game-demo="tap-to-thaw"] .scene-shell {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+[data-game-demo="tap-to-thaw"] .grid-view-toggle {
+  position: absolute;
+  z-index: 2;
+  bottom: 2.6rem;
+  left: 0.65rem;
+  min-height: 44px;
+}
+
+[data-game-demo="tap-to-thaw"] .grid-board {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  max-height: 100%;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.65rem 1rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+[data-game-demo="tap-to-thaw"] .grid-board :is(p, output) {
+  flex-basis: 100%;
+}
+
+[data-game-demo="tap-to-thaw"] .grid-board-layer h2 {
+  padding-block: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+[data-game-demo="tap-to-thaw"] .grid-board-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+  gap: 0.3rem;
+}
+
+[data-game-demo="tap-to-thaw"] .grid-board-cells :is(button, span) {
+  min-height: 44px;
+  padding: 0.2rem;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 47.99rem) {
+  [data-game-demo="tap-to-thaw"] .grid-noise {
+    display: grid;
+    min-height: 100dvh;
+    height: auto;
+  }
+
+  [data-game-demo="tap-to-thaw"] .tap-console {
+    height: auto;
+  }
+
+  [data-game-demo="tap-to-thaw"] .tap-stage {
+    min-height: clamp(17rem, 48dvh, 28rem);
+  }
+
+  [data-game-demo="tap-to-thaw"] .tap-secondary {
+    display: none;
+  }
+
+  [data-game-demo="tap-to-thaw"] .scene-overlay {
+    gap: 0.3rem;
+    font-size: 0.55rem;
+  }
+}

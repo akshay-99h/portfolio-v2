@@ -8,7 +8,6 @@ import {
   useContext,
   useEffect,
   useEffectEvent,
-  useRef,
   useState,
 } from "react";
 import { useWorldAudio } from "@/components/sections/world-audio";
@@ -23,7 +22,8 @@ const WORLD_THEME_KEY = "akxost-world-theme";
 
 type StudioSettings = {
   themesOpen: boolean;
-  openThemes: (trigger: HTMLElement) => void;
+  themesHavePreviousPanel: boolean;
+  openThemes: (trigger: HTMLElement, restorePanel?: () => void) => void;
   closeThemes: (restoreFocus?: boolean) => void;
   worldTheme: WorldTheme;
   worldThemeOverride: WorldTheme | null;
@@ -55,17 +55,20 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { theme: scheme, setTheme } = useTheme();
   const [ready, setReady] = useState(false);
-  const [panelRoute, setPanelRoute] = useState<string | null>(null);
+  const [themesPanel, setThemesPanel] = useState<{
+    route: string;
+    trigger: HTMLElement;
+    restorePanel?: () => void;
+  } | null>(null);
   const [scheduled, setScheduled] = useState<WorldTheme>(DEFAULT_WORLD_THEME);
   const [worldThemeOverride, setWorldThemeOverride] =
     useState<WorldTheme | null>(null);
-  const trigger = useRef<HTMLElement | null>(null);
-  const themesOpen = panelRoute !== null && panelRoute === pathname;
+  const themesOpen = themesPanel?.route === pathname;
   const worldTheme = worldThemeOverride ?? scheduled;
   const sound = useWorldAudio(worldTheme.id);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: A route change dismisses the previous route's panel.
-  useEffect(() => setPanelRoute(null), [pathname]);
+  useEffect(() => setThemesPanel(null), [pathname]);
 
   useEffect(() => {
     function readTheme(event?: StorageEvent) {
@@ -105,20 +108,20 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
   }, [ready, scheme, setTheme, worldTheme]);
 
   function closeThemes(restoreFocus = true) {
-    const button = trigger.current;
-    trigger.current = null;
-    setPanelRoute(null);
-    if (restoreFocus)
-      requestAnimationFrame(() => button?.focus({ preventScroll: true }));
+    setThemesPanel(null);
+    if (!restoreFocus || !themesPanel) return;
+    themesPanel.restorePanel?.();
+    requestAnimationFrame(() => {
+      themesPanel.trigger.focus({ preventScroll: true });
+    });
   }
 
-  function openThemes(button: HTMLElement) {
+  function openThemes(trigger: HTMLElement, restorePanel?: () => void) {
     if (themesOpen) {
       closeThemes();
       return;
     }
-    trigger.current = button;
-    setPanelRoute(pathname);
+    setThemesPanel({ route: pathname, trigger, restorePanel });
   }
 
   function chooseWorldTheme(next: WorldTheme | null) {
@@ -132,7 +135,13 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
   }
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (!isShortcut(event)) return;
+    if (
+      pathname === "/" ||
+      pathname === "/contact" ||
+      pathname.startsWith("/demos/games/") ||
+      !isShortcut(event)
+    )
+      return;
     const key = event.key.toLowerCase();
     if (key === "t") {
       event.preventDefault();
@@ -144,10 +153,10 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
     } else if (key === "escape" && themesOpen) {
       event.preventDefault();
       closeThemes();
-    } else if (pathname !== "/" && (key === "m" || key === "b")) {
+    } else if (pathname !== "/world" && (key === "m" || key === "b")) {
       event.preventDefault();
       closeThemes(false);
-      router.push(key === "m" ? "/#world-map" : "/#world-first-stop");
+      router.push(key === "m" ? "/world#world-map" : "/world#world-first-stop");
     }
   });
 
@@ -162,6 +171,7 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
     <SettingsContext.Provider
       value={{
         themesOpen,
+        themesHavePreviousPanel: Boolean(themesPanel?.restorePanel),
         openThemes,
         closeThemes,
         worldTheme,

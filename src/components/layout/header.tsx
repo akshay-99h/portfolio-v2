@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Menu, SunMoon, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Menu, SunMoon, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -60,13 +60,21 @@ function Header({ immersive = false }: { immersive?: boolean }) {
         <Link
           href="/"
           className={styles.brand}
-          aria-label="AKXOST Studio home"
+          aria-label={immersive ? "Back to portfolio" : "AKXOST Studio home"}
           onClick={() => setIsOpen(false)}
         >
-          <CubeMark className={styles.mark} />
-          <span className={styles.brandName}>
-            AKXOST <span>Studio</span>
-          </span>
+          {immersive ? (
+            <>
+              <ArrowLeft size={17} aria-hidden="true" /> Portfolio
+            </>
+          ) : (
+            <>
+              <CubeMark className={styles.mark} />
+              <span className={styles.brandName}>
+                AKXOST <span>Studio</span>
+              </span>
+            </>
+          )}
         </Link>
 
         <nav className={styles.nav} aria-label="Main" ref={navigation}>
@@ -128,7 +136,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
               Writing
             </Link>
             {/* biome-ignore lint/a11y/useValidAnchor: The native hash link opens the in-world Arcade and closes this menu. */}
-            <a href="/#arcade" onClick={() => setIsOpen(false)}>
+            <a href="/world#arcade" onClick={() => setIsOpen(false)}>
               Arcade
             </a>
             <button
@@ -138,7 +146,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
               aria-expanded={themesOpen}
               onClick={(event) => {
                 setIsOpen(false);
-                openThemes(menuButton.current ?? event.currentTarget);
+                openThemes(event.currentTarget, () => setIsOpen(true));
               }}
             >
               <SunMoon size={17} aria-hidden="true" /> Themes

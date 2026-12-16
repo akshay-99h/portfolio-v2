@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
+import { PortfolioShell } from "@/components/portfolio/portfolio-shell";
 import { ContactSection } from "@/components/sections/contact";
 
-import styles from "@/components/sections/studio-pages.module.css";
-
 const DESCRIPTION =
-  "Open to collaborations around products, games, tools, and technically interesting builds. Describe what you are making or exploring — replies within two working days.";
+  "Get in touch about web and mobile applications, internal tools, and backend systems.";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -20,12 +17,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = { themeColor: "#080b10" };
+
 export default function ContactPage() {
   return (
-    <div className={styles.page}>
-      <Header />
+    <PortfolioShell>
       <ContactSection />
-      <Footer />
-    </div>
+    </PortfolioShell>
   );
 }

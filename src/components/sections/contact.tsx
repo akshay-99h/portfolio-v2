@@ -80,8 +80,8 @@ function ContactSection() {
 
   return (
     <main
-      id="contact"
-      className={`${styles.container} ${styles.contactLayout}`}
+      id="portfolio-main"
+      className={`${styles.container} ${styles.contactLayout} ${styles.portfolioContact}`}
     >
       <div className={styles.contactIntro}>
         <h1 className={styles.heading}>Let’s talk.</h1>

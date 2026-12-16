@@ -1,0 +1,37 @@
+.game-demo-player {
+  min-height: 100dvh;
+  color-scheme: dark;
+  font-family: var(--font-sans, system-ui);
+}
+
+.game-demo-player .game-loading {
+  display: grid;
+  min-height: 55dvh;
+  place-items: center;
+}
+
+.game-demo-player :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.game-demo-player :is(button, a) svg {
+  flex-shrink: 0;
+}
+
+.game-demo-player .touch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0;
+}
+
+.game-demo-player .touch-controls button {
+  display: grid;
+  min-width: 48px;
+  min-height: 44px;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+}

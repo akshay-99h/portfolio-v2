@@ -4,7 +4,7 @@
 
 Import this repository into Vercel with the Next.js preset. Run the lockfile install and `pnpm build` from the repository root. Keep `www.akxost.com` as the canonical production host and redirect `akxost.com` to it. Configure `RESEND_API_KEY` and `CONTACT_EMAIL` when the live contact form should send email.
 
-Work links to verified live project sites using `src/lib/data/work-live-sites.ts`. Verify the destination serves the intended project before adding it. Projects without a live site can use the built-in Open Circuit demo, a loopback demo during local review, or a hosted sample. For hosted samples, set `WORK_DEMO_URLS` before building. Use a JSON object whose keys match Work project slugs and whose values are the HTTPS URLs of first-party sample routes.
+Work links to verified live project sites using `src/lib/data/work-live-sites.ts`. Verify the destination serves the intended project before adding it. Each Work entry has a portfolio-hosted demo. Keep the verified production URL as a separate Visit site link when one exists.
 
 ```json
 {
@@ -32,7 +32,7 @@ Add a URL after its sample route is confirmed live and safe for the public. The 
 | Link Awesome | Next.js project with browser-local editing. | Configure its production URL for indexable canonical and social metadata. |
 | Vastutva | Expo web export for the sample plus separate native builds. | Configure the public origin and serve the cross-origin isolation headers required by its storage runtime. The compass sample can also open in its own tab. |
 | RakshaAI / Open Router | Deploy the built React static site and sample. Host the FastAPI service separately if enabled. | The sample guides visitors through fictional cases. Production API, database, voice, and authenticated workflows require separate staging checks. |
-| EmployeeGenAI Attendance | Publish only the verified static `Attendance/demo` subtree for portfolio review. | The demo uses fictional records and simulated checks. The original attendance service and private face-profile data require separate deployment and access controls. |
+| ERP Portal | Portfolio Next.js route `/projects/employee-attendance/demo` | The four-angle enrollment and ERP check-in use fictional data. The original ERP and Django ML matcher are separate from the portfolio sample. |
 | God of Photon, Akxost OS, Routine Forge | Hosted documentation or sample landing. The developer, desktop, and Swift workflows run on a compatible machine. | Keep private execution state, credentials, and native integrations outside the public preview. |
 | Invoice Generator, Interview Dojo | Public overview or a disposable sample. | Full applications with local SQLite need persistent storage. A volatile Vercel function filesystem cannot hold the user database. |
 | Shiftfair, Barwise, Pressroom, DiffGuard, AI Friendliness Benchmark, Tokenmax | Deploy the public static landing folder from each repository. | Keep local planner, report, collector, CLI, and real data processing behind their intended runtime boundaries. |

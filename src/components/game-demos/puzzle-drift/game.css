@@ -1,0 +1,69 @@
+[data-game-demo="puzzle-drift"] {
+  --bg: #0a1020;
+  --fg: #e8f2ff;
+  --panel: #101a33;
+  --muted: #99b4d8;
+  --accent: #35d7ff;
+  --accent-2: #ff7a59;
+}
+
+[data-game-demo="puzzle-drift"] * {
+  box-sizing: border-box;
+}
+
+[data-game-demo="puzzle-drift"] {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #1a2f52 0%, var(--bg) 60%);
+  color: var(--fg);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+[data-game-demo="puzzle-drift"] main {
+  min-height: 100vh;
+}
+
+[data-game-demo="puzzle-drift"] .game-shell {
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 1.25rem;
+}
+
+[data-game-demo="puzzle-drift"] .game-card {
+  border: 2px solid color-mix(in oklab, var(--accent) 70%, white);
+  background: color-mix(in oklab, var(--panel) 90%, black);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  border-radius: 16px;
+}
+
+[data-game-demo="puzzle-drift"] .game-button {
+  border: 2px solid color-mix(in oklab, var(--accent) 70%, white);
+  background: color-mix(in oklab, var(--accent) 28%, #020712);
+  color: var(--fg);
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-game-demo="puzzle-drift"] .game-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-game-demo="puzzle-drift"] .stat-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+[data-game-demo="puzzle-drift"] .stat-tile {
+  border: 2px solid color-mix(in oklab, var(--accent-2) 65%, white);
+  background: color-mix(in oklab, var(--panel) 92%, black);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
+[data-game-demo="puzzle-drift"] .muted {
+  color: var(--muted);
+}

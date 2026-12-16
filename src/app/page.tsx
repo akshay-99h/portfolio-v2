@@ -1,24 +1,27 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { LegacyWorldLink } from "@/components/portfolio/legacy-world-link";
+import { PortfolioLanding } from "@/components/portfolio/portfolio-landing";
+import { PortfolioShell } from "@/components/portfolio/portfolio-shell";
 
-import { Header } from "@/components/layout/header";
-import { WorldCursor } from "@/components/sections/world-cursor";
-import { WorldHero } from "@/components/sections/world-hero";
+const title = "AKXOST Studio | Software Engineering";
+const description =
+  "I build web and mobile applications, internal tools, and backend systems for teams that need software to fit the way they work.";
 
 export const metadata: Metadata = {
-  title: { absolute: "AKXOST Studio | Software Development" },
-  description:
-    "AKXOST Studio builds web apps, desktop tools, and data workflows. Explore selected software projects and the studio’s interactive world.",
+  title: { absolute: title },
+  description,
   alternates: { canonical: "/" },
+  openGraph: { title, description, url: "/", type: "website" },
+  twitter: { title, description, card: "summary_large_image" },
 };
+
+export const viewport: Viewport = { themeColor: "#080b10" };
 
 export default function Home() {
   return (
-    <div className="min-h-screen" data-portfolio-world>
-      <WorldCursor />
-      <Header immersive />
-      <main>
-        <WorldHero />
-      </main>
-    </div>
+    <PortfolioShell>
+      <LegacyWorldLink />
+      <PortfolioLanding />
+    </PortfolioShell>
   );
 }
