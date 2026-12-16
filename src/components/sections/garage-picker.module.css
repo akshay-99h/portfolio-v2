@@ -1,0 +1,134 @@
+.panel {
+  position: fixed;
+  inset: auto 0 max(1.1rem, env(safe-area-inset-bottom)) 0;
+  width: min(24rem, calc(100% - 1.2rem));
+  max-height: calc(100dvh - 2.2rem);
+  margin: 0 auto;
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid #ffffff3b;
+  border-radius: 1.2rem;
+  background: #091318f2;
+  color: #f6fafb;
+  box-shadow: 0 12px 36px #0006;
+  font-size: 0.91rem;
+  font-weight: 570;
+}
+
+.panel[open] {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.panel::backdrop {
+  background: linear-gradient(0deg, #04101694, transparent 43%);
+}
+
+.panel header,
+.panel h2,
+.panel footer,
+.panel button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.panel h2 {
+  font-size: 1.04rem;
+  font-weight: 640;
+}
+.panel :where(header) span {
+  margin-left: auto;
+  color: #aed3cb;
+  font-size: 0.82rem;
+}
+.panel fieldset {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  min-width: 0;
+  gap: 0.16rem;
+}
+.panel label {
+  position: relative;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.panel input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.bodies {
+  background: #02060899;
+  border-radius: 0.8rem;
+  padding: 0.18rem;
+}
+.bodies span {
+  display: grid;
+  place-items: center;
+  color: #bdcbd1;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.64rem;
+}
+.bodies :where(input:checked) + span {
+  color: white;
+  background: #30434c;
+}
+.paints span {
+  width: 1.85rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff44;
+  box-shadow:
+    inset 0 -8px 7px #0003,
+    inset 0 7px 7px #fff2;
+}
+.paints input:checked + span {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.panel button {
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 0.72rem;
+  flex: 1;
+  cursor: pointer;
+  color: #dae6eb;
+  background: #ffffff12;
+}
+.panel button:last-child {
+  flex: 1.5;
+  background: #91f9dd;
+  color: #081818;
+}
+.panel label:hover span,
+.panel button:hover {
+  filter: brightness(1.13);
+}
+.panel label:has(input:focus-visible),
+.panel button:focus-visible {
+  outline: 2px solid #ffc070;
+  outline-offset: 1px;
+  border-radius: 0.64rem;
+}
+@media (max-width: 24rem) {
+  .panel {
+    padding: 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+@media (max-height: 36rem) and (min-width: 35rem) {
+  .panel {
+    left: auto;
+    right: 0.6rem;
+    width: min(19.8rem, 44vw);
+    padding: 0.65rem;
+    gap: 0.12rem;
+    font-size: 0.8rem;
+  }
+}
