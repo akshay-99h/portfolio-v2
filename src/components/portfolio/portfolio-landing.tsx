@@ -29,7 +29,7 @@ export function PortfolioLanding({ mode }: { mode: PortfolioMode }) {
               What I do <ArrowDown size={17} aria-hidden="true" />
             </a>
             <Link
-              href={`/world?drive=${mode}`}
+              href={`/world?from=${mode}`}
               prefetch={false}
               className={styles.secondary}
             >

@@ -6,11 +6,13 @@ import { WorldCursor } from "./world-cursor";
 import { WorldHero } from "./world-hero";
 
 export function WorldExperience() {
-  const origin = useSearchParams().get("drive");
+  const query = useSearchParams();
+  const origin = query.get("drive");
+  const source = query.get("from") ?? origin;
   return (
     <>
       <WorldCursor />
-      <Header immersive home={origin === "security" ? "/security" : "/"} />
+      <Header immersive home={source === "security" ? "/security" : "/"} />
       <main>
         <WorldHero
           key={origin}
