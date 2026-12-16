@@ -813,13 +813,19 @@
   display: none;
 }
 
+@media (max-height: 30rem) and (orientation: landscape) {
+  [data-portfolio-world]:has(#world[data-browsing="true"]) > header {
+    visibility: hidden;
+  }
+}
+
 [data-portfolio-world]:has(#world[data-ending="true"]) > header {
   visibility: hidden;
 }
 
 @media (pointer: fine) and (hover: hover) {
-  [data-portfolio-world][data-cursor-live],
-  [data-portfolio-world][data-cursor-live] * {
+  [data-portfolio-world][data-cursor-live]:not(:has(dialog[open])),
+  [data-portfolio-world][data-cursor-live]:not(:has(dialog[open])) * {
     /* biome-ignore lint/complexity/noImportantStyles: The active custom pointer replaces native and inline canvas cursors. */
     cursor: none !important;
   }

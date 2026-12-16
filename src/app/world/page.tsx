@@ -6,7 +6,7 @@ import { WorldExperience } from "@/components/sections/world-experience";
 export const metadata: Metadata = {
   title: { absolute: "AKXOST World" },
   description:
-    "Explore AKXOST World by car, race a rival or follow the guided tour.",
+    "Scroll through the AKXOST portfolio, then take the wheel, explore the city on foot or sail between islands.",
   alternates: { canonical: "/world" },
 };
 

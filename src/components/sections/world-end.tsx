@@ -43,6 +43,9 @@ export function WorldEnd({
           aria-label="End of the world tour"
         >
           <div className={styles.finishCenter}>
+            <p className={styles.finishHint}>
+              Keep scrolling to take the wheel
+            </p>
             <button
               ref={exploreButton}
               className={styles.finishExplore}
