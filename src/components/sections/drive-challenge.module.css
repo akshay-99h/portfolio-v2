@@ -121,3 +121,75 @@
     width: min(19rem, 48vw);
   }
 }
+
+.inputs {
+  position: absolute;
+  display: flex;
+  gap: 0.36rem;
+  bottom: 5.05rem;
+  right: calc(var(--gutter) + 10rem);
+  z-index: 3;
+  pointer-events: none;
+}
+.inputs button,
+.inputs > span {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  gap: 0.38rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #fff4;
+  border-radius: 0.78rem;
+  padding: 0.52rem 0.7rem;
+  background: #07111ad9;
+  color: white;
+  min-height: 46px;
+  font-size: 0.79rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  user-select: none;
+  touch-action: none;
+}
+.inputs button {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.inputs button:hover {
+  border-color: #8ee8d0;
+}
+.inputs button:active {
+  background: #8effd9;
+  color: #142327;
+}
+.inputs kbd {
+  font-size: 0.68rem;
+  color: inherit;
+}
+.gauge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: #5ff5d9;
+}
+@media (max-width: 45rem), (pointer: coarse), (max-height: 28rem) {
+  .inputs {
+    bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+    right: var(--gutter);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(3.9rem, 1fr));
+  }
+  .inputs button,
+  .inputs > span {
+    min-height: 48px;
+    font-size: 0.75rem;
+    padding: 0.45rem 0.52rem;
+  }
+  .inputs kbd {
+    display: none;
+  }
+  .start {
+    bottom: calc(11.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}

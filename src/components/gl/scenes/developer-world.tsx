@@ -16,6 +16,8 @@ import {
 
 import { SceneCanvas } from "@/components/gl/scene-canvas";
 import {
+  CITY_APPROACH,
+  canWalk,
   DAY_FINDS,
   nearbyDock,
   nearbyWorldStop,
@@ -37,22 +39,29 @@ import {
   type WorldPlaceId,
   type WorldStopId,
 } from "@/lib/data/developer-world";
+import type { VehicleSpec } from "@/lib/data/garage";
 import type { GroundArcadeState, GroundTile } from "@/lib/data/world-arcade";
+import { AIRPORT, CAPE, GARAGE } from "@/lib/data/world-city";
+import { stepCar } from "@/lib/data/world-handling";
 import {
-  approachingRamp,
   type Sprint,
   STRIP,
   type Stunt,
   stepSprint,
-  stepStunt,
 } from "@/lib/data/world-motorsport";
-import { DROP_HANDOFF, DROP_LAND } from "@/lib/data/world-opening";
+import { BOARDING_END, boarding } from "@/lib/data/world-opening";
 import type { WorldTheme } from "@/lib/data/world-themes";
+import { type ParkedCar, stepWalk } from "@/lib/data/world-walking";
+import { CityTraffic } from "./city-traffic";
 import { CubeRover } from "./cube-rover";
 import { ProjectExhibit } from "./developer-exhibit";
 import { Landscape } from "./developer-landscape";
 import { NeonSign } from "./east-bank";
 import { GroundArcade } from "./ground-arcade";
+import { WorldAirport } from "./world-airport";
+import { WorldCape } from "./world-cape";
+import { WorldDriver } from "./world-driver";
+import { WorldGarage } from "./world-garage";
 import { DragStrip, JumpRamps } from "./world-motorsport";
 import { WorldRoads } from "./world-roads";
 import { WorldDocks, WorldShip } from "./world-ship";
@@ -73,6 +82,7 @@ type WorldPose = WorldDrivePose & {
   sprint: Sprint | null;
   stunt: Stunt;
   paused: boolean;
+  parked: ParkedCar | null;
 };
 
 type WorldTelemetry = {
@@ -84,6 +94,9 @@ type WorldTelemetry = {
 };
 
 type DeveloperWorldProps = {
+  vehicleSpec: VehicleSpec;
+  garageOpen: boolean;
+  roaming: boolean;
   arcade: GroundArcadeState;
   onArcadeTile: (tile: GroundTile) => void;
   pose: RefObject<WorldPose>;
@@ -105,7 +118,11 @@ const JOURNEY = new CatmullRomCurve3(
   WORLD_TOUR_PATH.map(([x, z]) => new Vector3(x, 0.49, z)),
 );
 JOURNEY.arcLengthDivisions = 800;
-const CUBE_HOME = JOURNEY.getPointAt(0);
+const CAUSEWAY = new CatmullRomCurve3(
+  CITY_APPROACH.map(([x, z]) => new Vector3(x, 0.505, z)),
+);
+const STARTING_CAR = CAUSEWAY.getPointAt(0);
+CAUSEWAY.arcLengthDivisions = 800;
 
 function Block({
   at,
@@ -731,6 +748,9 @@ function Landmark({ kind, theme }: { kind: WorldStopId; theme: WorldTheme }) {
 }
 
 function WorldModel({
+  vehicleSpec,
+  garageOpen,
+  roaming: freeDrive,
   arcade,
   onArcadeTile,
   pose,
@@ -748,7 +768,11 @@ function WorldModel({
 }: DeveloperWorldProps) {
   const cube = useRef<Group>(null);
   const trick = useRef<Group>(null);
-  const assembly = useRef(0);
+  const outline = useRef(false);
+  const driver = useRef<Group>(null);
+  const motion = useRef({ walk: 0, pace: 0, seated: 0 });
+  const door = useRef(0);
+  const exhaust = useRef<Group>(null);
   const wheels = useRef<Group>(null);
   const framed = WORLD_EXHIBITS.find(({ stop }) => stop.id === framedExhibit);
   const sunlight = useRef<DirectionalLight>(null);
@@ -773,7 +797,7 @@ function WorldModel({
       satellite: new Vector3(),
       tangent: new Vector3(),
       initialized: false,
-      lastView: "tour" as WorldCameraView | "tour" | "monitor",
+      lastView: "tour" as WorldCameraView | "tour" | "monitor" | "garage",
       nearby: null as WorldPlaceId | null,
       wheelSpin: 0,
       nextTelemetry: 0,
@@ -795,20 +819,30 @@ function WorldModel({
   useFrame(({ camera: currentCamera, set, size, clock }, delta) => {
     const current = pose.current;
     const roaming = current.mode === "roam";
-    const view = roaming ? (framed ? "monitor" : current.cameraView) : "tour";
+    const parked = roaming ? current.parked : null;
+    const view = roaming
+      ? garageOpen
+        ? "garage"
+        : framed
+          ? "monitor"
+          : current.cameraView
+      : "tour";
     const camera = view === "isometric" ? isometric : perspective.current;
     if (camera !== currentCamera) set({ camera });
-    const dt = Math.min(delta || 1 / 30, 0.045);
+    const dt = Math.min(delta || 1 / 30, 0.067);
     const switchView = view !== state.lastView;
     const visualCut =
-      switchView &&
-      ((view === "third" &&
-        state.lastView === "tour" &&
-        current.introProgress === 0) ||
-        view === "first" ||
-        state.lastView === "first" ||
-        view === "isometric" ||
-        state.lastView === "isometric");
+      (switchView &&
+        (view === "garage" ||
+          state.lastView === "garage" ||
+          view === "tour" ||
+          state.lastView === "tour" ||
+          view === "first" ||
+          state.lastView === "first" ||
+          view === "isometric" ||
+          state.lastView === "isometric")) ||
+      (roaming &&
+        Math.hypot(current.x - state.look.x, current.z - state.look.z) > 16);
     const easing =
       state.initialized && !visualCut ? 1 - Math.exp(-9.5 * dt) : 1;
     state.lastView = view;
@@ -872,24 +906,7 @@ function WorldModel({
           current.yaw = Math.PI;
         } else {
           const input = new Set(current.keys.values());
-          const stunt = current.stunt;
-          const turn =
-            Number(input.has("left")) - Number(input.has("right")) ||
-            current.analog.steering;
-          const brake = input.has("brake");
-          if (!sailing && approachingRamp(current)) input.delete("brake");
-          if (stunt.duration) {
-            // Airborne steering controls the trick, never the trajectory.
-            current.steering = 0;
-            current.slip = 0;
-            stepWorldDrive(
-              current,
-              new Set(),
-              dt,
-              { throttle: current.speed / 8.2, steering: 0 },
-              theme.id === "night",
-            );
-          } else {
+          if (sailing)
             stepWorldDrive(
               current,
               input,
@@ -897,8 +914,25 @@ function WorldModel({
               current.analog,
               theme.id === "night",
             );
-          }
-          if (!sailing) stepStunt(stunt, current, dt, turn, brake);
+          else if (parked)
+            stepWalk(
+              current,
+              input,
+              dt,
+              current.analog,
+              theme.id === "night",
+              canWalk,
+              parked,
+            );
+          else
+            stepCar(
+              current,
+              input,
+              dt,
+              current.analog,
+              theme.id === "night",
+              canWalk,
+            );
         }
       }
       const now = performance.now();
@@ -928,7 +962,21 @@ function WorldModel({
     let facing = current.yaw;
     if (roaming) {
       satellite.set(current.x, sailing ? -0.28 : 0.505 + lift, current.z);
-      if (view === "monitor" && framed) {
+      if (view === "garage") {
+        const narrow = aspect < 0.8;
+        const landscape = size.height <= 576 && size.width >= 560;
+        const offset = landscape ? 1.04 : 0;
+        eye.set(
+          current.x + 1.85 + offset,
+          1.56,
+          current.z + (narrow ? 4.65 : 2.77) - offset * 0.6,
+        );
+        targetLook.set(
+          current.x + offset,
+          0.16 - (narrow ? 0.22 : 0) + offset * 0.4,
+          current.z - offset * 0.6,
+        );
+      } else if (view === "monitor" && framed) {
         const [x, y, z] = framed.position;
         const range =
           Math.max(4.1, 3.0 / aspect) * (1 + (150 - current.zoom) / 150);
@@ -949,7 +997,7 @@ function WorldModel({
         targetLook
           .set(
             current.x + courtOffset * arcadeFraming,
-            0.34,
+            0.34 + lift * 0.72,
             current.z - 1.35 * arcadeFraming,
           )
           .addScaledVector(
@@ -965,7 +1013,7 @@ function WorldModel({
         const yaw = facing + current.orbit;
         eye.set(
           current.x + Math.sin(facing) * 0.28,
-          sailing ? 0.38 : 1.15 + lift,
+          sailing ? 0.38 : parked ? 1.31 : 1.15 + lift,
           current.z + Math.cos(facing) * 0.28,
         );
         targetLook.copy(eye);
@@ -977,7 +1025,10 @@ function WorldModel({
       } else {
         const far = view === "far";
         const distance =
-          Math.max(sailing ? 6.25 : 4.78, 2.75 / aspect) *
+          Math.max(
+            sailing ? 6.25 : parked ? 3.15 : 4.78,
+            (parked ? 1.94 : 2.75) / aspect,
+          ) *
           zoomScale *
           (far ? 1.68 : 1);
         const pitch = Math.min(
@@ -990,7 +1041,7 @@ function WorldModel({
         const lead = 0.87 * Math.max(0, Math.cos(current.orbit));
         targetLook.set(
           (current.sprint ? 0 : current.x) + Math.sin(facing) * lead,
-          sailing ? 0.26 : 0.94 + lift * 0.54,
+          sailing ? 0.26 : 0.94 + lift * 0.87,
           current.z + Math.cos(facing) * lead,
         );
         eye.set(
@@ -1003,13 +1054,15 @@ function WorldModel({
       const progress = current.tourProgress;
       JOURNEY.getPointAt(progress, satellite);
       JOURNEY.getTangentAt(progress, tangent);
-      const descent = MathUtils.clamp(
-        (current.introProgress - DROP_HANDOFF) / (DROP_LAND - DROP_HANDOFF),
-        0,
+      const approach = MathUtils.smoothstep(
+        current.introProgress,
+        BOARDING_END,
         1,
       );
-      const height = (1 - descent ** 2) * 2.3;
-      satellite.y += height;
+      if (current.introProgress < 1) {
+        CAUSEWAY.getPointAt(approach, satellite);
+        CAUSEWAY.getTangentAt(approach, tangent);
+      }
 
       facing = Math.atan2(tangent.x, tangent.z);
       current.x = satellite.x;
@@ -1062,8 +1115,7 @@ function WorldModel({
           0.66 + (1 - wide) * (0.54 * opening),
           compact ? 0.84 : 1.02,
           framing,
-        ) +
-          height * 0.22,
+        ),
         satellite.z + focusZ - MathUtils.lerp(0.72, 0.15, framing),
       );
       eye.set(
@@ -1071,11 +1123,70 @@ function WorldModel({
         lift + framing * 0.16 + pullBack * 0.49,
         satellite.z + behind + focusZ * 0.83 + pullBack,
       );
+      if (current.introProgress < 1) {
+        const walk = MathUtils.smoothstep(
+          current.introProgress,
+          0,
+          BOARDING_END * 0.67,
+        );
+        const portrait = aspect <= 1.12 || size.width <= 720;
+        const depart = MathUtils.smoothstep(approach, 0, 0.16);
+        const cross = MathUtils.smoothstep(approach, 0.68, 1);
+        const orbit =
+          MathUtils.lerp(portrait ? -1.24 : -0.79, -0.72, walk) -
+          depart * 2.26 +
+          cross * 2.98;
+        const zoom =
+          MathUtils.lerp(
+            Math.max(portrait ? 5.8 : 4.86, (portrait ? 4.58 : 6.86) / aspect),
+            Math.max(3.16, 3.78 / aspect),
+            walk,
+          ) +
+          depart * 4;
+        const pan =
+          (1 - walk) * (portrait ? 0.6 : 1.33) +
+          (portrait ? 0.17 : 0.36) * (1 - depart);
+        const lookX = satellite.x - pan * Math.cos(0.72);
+        const lookZ = satellite.z - pan * Math.sin(0.72);
+        const drive = 1 - cross;
+        targetLook.lerp(
+          tangent.set(
+            lookX,
+            0.72 +
+              (portrait ? Math.min(0.95, 0.48 / aspect) : 0) * (1 - walk) +
+              0.2 * depart,
+            lookZ,
+          ),
+          drive,
+        );
+        eye.lerp(
+          tangent.set(
+            lookX + Math.sin(orbit) * zoom,
+            1.52 + 0.36 * (1 - walk) + 4.1 * depart,
+            lookZ + Math.cos(orbit) * zoom,
+          ),
+          drive,
+        );
+      }
       const climb = MathUtils.smoothstep(current.closingProgress, 0, 1);
-      eye.y += climb * 24;
-      eye.z -= climb * 8;
-      targetLook.y += climb * 15;
-      targetLook.z -= climb * 9;
+      if (climb) {
+        const distance = Math.max(4.78, 2.75 / aspect);
+        const height = 0.94 + Math.sin(WORLD_START.pitch) * distance;
+        eye.lerp(
+          tangent.set(
+            satellite.x + 0.87 - distance * Math.cos(WORLD_START.pitch),
+            height,
+            satellite.z,
+          ),
+          climb,
+        );
+        eye.y += Math.sin(climb * Math.PI) * 5;
+        targetLook.lerp(
+          tangent.set(satellite.x + 0.87, 0.94, satellite.z),
+          climb,
+        );
+        facing = MathUtils.lerp(facing, Math.PI / 2, climb);
+      }
     }
 
     // Follow the player with the high-resolution part of the shadow map.
@@ -1095,30 +1206,72 @@ function WorldModel({
       look.distanceToSquared(targetLook) > 0.00004 ||
       camera.position.distanceToSquared(eye) > 0.00008;
     if (cube.current) {
-      assembly.current = roaming
-        ? 1
-        : MathUtils.smoothstep(current.introProgress, 0.84, 0.985);
-      cube.current.visible =
-        !sailing &&
-        view !== "first" &&
-        (roaming || current.introProgress >= DROP_HANDOFF);
+      outline.current =
+        !parked &&
+        !garageOpen &&
+        (roaming || current.introProgress > BOARDING_END);
+      cube.current.visible = !sailing && (view !== "first" || !!parked);
+      if (parked) {
+        satellite.set(parked.x, 0.505, parked.z);
+        facing = parked.yaw;
+      }
+      // Keep the parked door aligned to the driver's hand even when scrolling backwards quickly.
+      const anchored = !roaming && current.introProgress <= BOARDING_END;
       const distance = cube.current.position.distanceTo(satellite) * easing;
-      cube.current.position.lerp(satellite, easing);
-      cube.current.scale.setScalar(roaming ? 0.76 : 0.78);
+      cube.current.position.lerp(satellite, anchored ? 1 : easing);
+      cube.current.scale.setScalar(0.76);
       state.wheelSpin +=
-        (roaming ? current.speed * dt : Math.min(distance, 0.6)) /
+        (parked || (!roaming && current.introProgress <= BOARDING_END)
+          ? 0
+          : roaming
+            ? current.speed * dt
+            : Math.min(distance, 0.6)) /
         (0.215 * cube.current.scale.x);
       for (const wheel of wheels.current?.children ?? []) {
         wheel.rotation.x = state.wheelSpin;
         wheel.rotation.y =
-          wheel.position.z > 0 && roaming ? current.steering * 0.33 : 0;
+          wheel.position.z > 0 && roaming && !parked
+            ? current.steering * 0.33
+            : 0;
       }
       const yaw = cube.current.rotation.y;
       cube.current.rotation.y +=
-        Math.atan2(Math.sin(facing - yaw), Math.cos(facing - yaw)) * easing;
+        Math.atan2(Math.sin(facing - yaw), Math.cos(facing - yaw)) *
+        (anchored ? 1 : easing);
       settling ||= cube.current.position.distanceToSquared(satellite) > 0.00004;
     }
 
+    if (driver.current) {
+      const body = driver.current;
+      const entering = !roaming && current.introProgress < BOARDING_END;
+      body.visible = entering || (!!parked && view !== "first");
+      door.current = 0;
+      if (entering) {
+        const frame = boarding(current.introProgress / BOARDING_END);
+        door.current = frame.door;
+        body.position.set(
+          STARTING_CAR.x + frame.x,
+          0.185 - frame.seated * 0.078,
+          STARTING_CAR.z + frame.z,
+        );
+        body.rotation.y = frame.yaw;
+        motion.current.walk = frame.walk;
+        motion.current.seated = frame.seated;
+        motion.current.pace = frame.pace;
+        body.visible = frame.seated < 0.98;
+      } else if (parked) {
+        body.position.set(current.x, 0.184, current.z);
+        body.rotation.y = current.yaw;
+        motion.current.seated = 0;
+        motion.current.walk += current.speed * dt * 9.8;
+        motion.current.pace = Math.min(1, Math.abs(current.speed) * 0.55);
+      }
+    }
+    if (exhaust.current) {
+      exhaust.current.visible =
+        roaming && !parked && !sailing && stunt.boosting;
+      exhaust.current.scale.z = 0.97 + 0.21 * Math.sin(clock.elapsedTime * 51);
+    }
     if (trick.current) {
       trick.current.rotation.set(
         roaming ? stunt.pitch : 0,
@@ -1129,7 +1282,9 @@ function WorldModel({
     }
     if (headlights.current) {
       headlights.current.visible =
-        !sailing && (roaming || current.introProgress >= DROP_LAND);
+        !sailing &&
+        !parked &&
+        (roaming || current.introProgress >= BOARDING_END * 0.8);
       headlights.current.position.copy(satellite);
       headlights.current.rotation.y = facing;
     }
@@ -1152,6 +1307,10 @@ function WorldModel({
         !current.paused &&
         (current.sprint?.finish === null ||
           stunt.duration > 0 ||
+          (!parked && stunt.boost < 100) ||
+          stunt.jumpQueued ||
+          Math.abs(current.analog.throttle) > 0.001 ||
+          Math.abs(current.analog.steering) > 0.001 ||
           current.keys.size > 0 ||
           Math.abs(current.speed) > 0.01))
     )
@@ -1168,10 +1327,35 @@ function WorldModel({
       <WorldRoads night={theme.id === "night"} />
       {sprintActive ? (
         <DragStrip pose={pose} night={theme.id === "night"} />
-      ) : (
+      ) : freeDrive ? (
         <JumpRamps />
-      )}
+      ) : null}
+      <CityTraffic pose={pose} night={theme.id === "night"} />
       <WorldDocks />
+      <group position={[GARAGE.x, 0, GARAGE.z]}>
+        <pointLight
+          position={[-1.6, 2.75, 5.33]}
+          intensity={theme.id === "night" ? 8 : 3.6}
+          color="#fff0dd"
+          distance={7}
+        />
+        <pointLight
+          position={[1.5, 2.45, 1]}
+          intensity={4.2}
+          color="#e6f8ff"
+          distance={5}
+        />
+        <WorldGarage night={theme.id === "night"} />
+      </group>
+      <group position={[AIRPORT.x, 0, AIRPORT.z]}>
+        <WorldAirport night={theme.id === "night"} />
+      </group>
+      <group position={[CAPE.x, 0, CAPE.z]}>
+        <WorldCape night={theme.id === "night"} />
+      </group>
+      <group ref={driver}>
+        <WorldDriver motion={motion} />
+      </group>
       {theme.id === "night" && (
         <group ref={headlights}>
           <primitive object={beamTarget} position={[0, -0.38, 4]} />
@@ -1188,13 +1372,13 @@ function WorldModel({
       )}
       <group
         ref={moored}
-        position={[5.65, -0.28, 6.5]}
+        position={[5.72, -0.28, 6.5]}
         rotation={[0, Math.PI / 2, 0]}
       >
-        <WorldShip />
+        <WorldShip night={theme.id === "night"} />
       </group>
       <group ref={ship} visible={false}>
-        <WorldShip />
+        <WorldShip pose={pose} night={theme.id === "night"} />
       </group>
       <hemisphereLight
         args={[theme.fill, theme.trim, theme.id === "night" ? 1.26 : 1.36]}
@@ -1224,14 +1408,36 @@ function WorldModel({
       />
       <group
         ref={cube}
-        position={CUBE_HOME}
+        position={STARTING_CAR}
         rotation={[0, -0.38, 0]}
         scale={0.73}
       >
         <group ref={trick}>
+          <group ref={exhaust} visible={false} position={[0, -0.178, -0.98]}>
+            {[-0.34, 0.34].map((x) => (
+              <group key={x} position-x={x} rotation-x={-Math.PI / 2}>
+                <mesh position-y={0.49}>
+                  <coneGeometry args={[0.125, 1.24, 12]} />
+                  <meshBasicMaterial
+                    transparent
+                    opacity={0.64}
+                    depthWrite={false}
+                    toneMapped={false}
+                    color="#31e2ff"
+                  />
+                </mesh>
+                <mesh position-y={0.24}>
+                  <coneGeometry args={[0.082, 0.66, 12]} />
+                  <meshBasicMaterial toneMapped={false} color="#fff7bc" />
+                </mesh>
+              </group>
+            ))}
+          </group>
           <CubeRover
+            outline={outline}
+            door={door}
+            vehicleSpec={vehicleSpec}
             wheels={wheels}
-            assembly={assembly}
             night={theme.id === "night"}
           />
         </group>
@@ -1240,7 +1446,8 @@ function WorldModel({
         <ProjectExhibit
           key={stop.id}
           featured={activeExhibit === stop.id || framedExhibit === stop.id}
-          followCamera={pose.current.mode === "roam"}
+          followCamera={freeDrive || activeExhibit === stop.id}
+          lowered={!freeDrive && activeExhibit !== stop.id}
           {...exhibit}
           onOpen={() => onProject(stop.href)}
         />

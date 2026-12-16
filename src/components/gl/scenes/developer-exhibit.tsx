@@ -23,6 +23,7 @@ export function ProjectExhibit({
   glow,
   featured,
   followCamera,
+  lowered,
   onOpen,
 }: {
   src: string;
@@ -32,12 +33,14 @@ export function ProjectExhibit({
   glow: string;
   featured: boolean;
   followCamera: boolean;
+  lowered: boolean;
   onOpen: () => void;
 }) {
   const [screenshot, setScreenshot] = useState<Texture | null>(null);
   const [hovered, setHovered] = useState(false);
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
+  const stand = useRef<Group>(null);
   const swivel = useRef<Group>(null);
   const face = useRef<Group>(null);
   const sightline = useMemo(() => new Vector3(), []);
@@ -45,7 +48,17 @@ export function ProjectExhibit({
   const stemHeight = screenHeight - HEIGHT / 2 - 0.1;
 
   useFrame(({ camera }, delta) => {
-    if (!swivel.current || !face.current) return;
+    if (!swivel.current || !face.current || !stand.current) return;
+    // Lower the other displays into their pedestals when the guided camera focuses on a project.
+    const targetHeight = lowered ? 0.06 : 1;
+    const height = MathUtils.damp(
+      stand.current.scale.y,
+      targetHeight,
+      14,
+      delta,
+    );
+    stand.current.scale.y = height;
+    if (Math.abs(targetHeight - height) > 0.004) invalidate();
     if (camera instanceof OrthographicCamera) {
       camera.getWorldDirection(sightline).negate();
     } else {
@@ -128,63 +141,69 @@ export function ProjectExhibit({
           depthWrite={false}
         />
       </mesh>
-      <mesh position={[0, 0.1 + stemHeight / 2, -0.05]} castShadow>
-        <cylinderGeometry args={[0.1, 0.21, stemHeight, 6]} />
-        <meshStandardMaterial
-          color="#5e6750"
-          metalness={0.46}
-          roughness={0.44}
-        />
-      </mesh>
-      <group
-        ref={swivel}
-        position={[0, screenHeight, 0]}
-        rotation={[0, yaw, 0]}
-      >
-        <group ref={face} rotation={[-0.14, 0, 0]}>
-          <mesh castShadow>
-            <boxGeometry args={[WIDTH + 0.16, HEIGHT + 0.16, 0.115]} />
-            <meshStandardMaterial
-              color="#27362d"
-              metalness={0.45}
-              roughness={0.42}
-            />
-          </mesh>
-          <mesh position={[0, 0, 0.064]}>
-            <planeGeometry args={[WIDTH + 0.052, HEIGHT + 0.052]} />
-            <meshBasicMaterial
-              color={lit ? glow : "#557767"}
-              toneMapped={false}
-            />
-          </mesh>
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: The chapter also includes a keyboard-accessible project link. */}
-          <mesh
-            position={[0, 0, 0.069]}
-            onPointerOver={() => setHovered(true)}
-            onPointerOut={() => setHovered(false)}
-            onClick={(event) => {
-              if (event.delta > 5) return;
-              event.stopPropagation();
-              onOpen();
-            }}
-          >
-            <planeGeometry args={[WIDTH, HEIGHT]} />
-            <meshBasicMaterial
-              key={screenshot ? "display" : "standby"}
-              color={lit && screenshot ? "#ffffff" : "#a4ad93"}
-              map={screenshot}
-              toneMapped={false}
-            />
-          </mesh>
-          {[-1, 1].map((side) => (
-            <mesh
-              key={side}
-              position={[side * (WIDTH / 2 + 0.035), -HEIGHT / 2 - 0.04, 0.085]}
-            >
-              <boxGeometry args={[0.17, 0.075, 0.07]} />
-              <meshBasicMaterial color={glow} toneMapped={false} />
+      <group ref={stand}>
+        <mesh position={[0, 0.1 + stemHeight / 2, -0.05]} castShadow>
+          <cylinderGeometry args={[0.1, 0.21, stemHeight, 6]} />
+          <meshStandardMaterial
+            color="#5e6750"
+            metalness={0.46}
+            roughness={0.44}
+          />
+        </mesh>
+        <group
+          ref={swivel}
+          position={[0, screenHeight, 0]}
+          rotation={[0, yaw, 0]}
+        >
+          <group ref={face} rotation={[-0.14, 0, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[WIDTH + 0.16, HEIGHT + 0.16, 0.115]} />
+              <meshStandardMaterial
+                color="#27362d"
+                metalness={0.45}
+                roughness={0.42}
+              />
             </mesh>
-          ))}
+            <mesh position={[0, 0, 0.064]}>
+              <planeGeometry args={[WIDTH + 0.052, HEIGHT + 0.052]} />
+              <meshBasicMaterial
+                color={lit ? glow : "#557767"}
+                toneMapped={false}
+              />
+            </mesh>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: The chapter also includes a keyboard-accessible project link. */}
+            <mesh
+              position={[0, 0, 0.069]}
+              onPointerOver={() => setHovered(true)}
+              onPointerOut={() => setHovered(false)}
+              onClick={(event) => {
+                if (event.delta > 5) return;
+                event.stopPropagation();
+                onOpen();
+              }}
+            >
+              <planeGeometry args={[WIDTH, HEIGHT]} />
+              <meshBasicMaterial
+                key={screenshot ? "display" : "standby"}
+                color={lit && screenshot ? "#ffffff" : "#a4ad93"}
+                map={screenshot}
+                toneMapped={false}
+              />
+            </mesh>
+            {[-1, 1].map((side) => (
+              <mesh
+                key={side}
+                position={[
+                  side * (WIDTH / 2 + 0.035),
+                  -HEIGHT / 2 - 0.04,
+                  0.085,
+                ]}
+              >
+                <boxGeometry args={[0.17, 0.075, 0.07]} />
+                <meshBasicMaterial color={glow} toneMapped={false} />
+              </mesh>
+            ))}
+          </group>
         </group>
       </group>
     </group>

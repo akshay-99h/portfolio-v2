@@ -47,6 +47,7 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { ScrollArrowLink } from "@/components/ui/scroll-arrow";
 import {
+  canWalk,
   clearRoverFromBuildings,
   nearbyDock,
   nearbyWorldExhibit,
@@ -61,11 +62,17 @@ import {
   WORLD_START,
   WORLD_STOPS,
   WORLD_TOUR,
+  WORLD_TOUR_PATH,
   type WorldDirection,
   type WorldPlaceId,
   type WorldStopId,
   type WorldVehicle,
 } from "@/lib/data/developer-world";
+import {
+  DEFAULT_VEHICLE,
+  type VehicleSpec,
+  validVehicle,
+} from "@/lib/data/garage";
 import {
   ARCADE_ARRIVAL,
   EXIT,
@@ -78,29 +85,34 @@ import {
   PULSE_BEAT,
   RELAYS,
 } from "@/lib/data/world-arcade";
+import { GARAGE, GARAGE_ARRIVAL } from "@/lib/data/world-city";
 import {
   RALLY_ARRIVAL,
   WORLD_DIRECTORY,
   type WorldDirectoryPlace,
 } from "@/lib/data/world-directory";
+import { queueJump, stepCar } from "@/lib/data/world-handling";
 import {
-  approachingRamp,
   freshStunt,
   STRIP,
   startSprint,
   upshift,
 } from "@/lib/data/world-motorsport";
 import {
-  DROP_HANDOFF,
-  DROP_LAND,
-  DROP_START,
-  PACK_COMPLETE,
+  BOARDING_END,
   WORLD_END_START,
   WORLD_LAUNCH_PORTION,
   worldWindow,
 } from "@/lib/data/world-opening";
+import {
+  closeToCar,
+  type ParkedCar,
+  parkCar,
+  stepWalk,
+} from "@/lib/data/world-walking";
 import { DragHud } from "./drive-challenge";
 import motors from "./drive-challenge.module.css";
+import { GaragePicker } from "./garage-picker";
 import { WorldEnd } from "./world-end";
 import { WorldArcade, WorldGame } from "./world-games";
 import styles from "./world-hero.module.css";
@@ -139,6 +151,7 @@ const STATIC_PLACES = WORLD_DIRECTORY.filter(
 );
 type Overlay = "places";
 
+const PAINT_KEY = "akxost-vehicle-v1";
 const PROGRESS_KEY = "axhost-world-discoveries-v1";
 const BEST_TIME_KEY = "akxost-windward-best";
 const raceTime = (milliseconds: number) =>
@@ -224,6 +237,24 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     closeThemes,
   } = useStudioSettings();
   const [sprinting, setSprinting] = useState(false);
+  const [garageOpen, setGarageOpen] = useState(false);
+  const [vehicleSpec, setVehicleSpec] = useState(DEFAULT_VEHICLE);
+  const savedVehicle = useRef<VehicleSpec>(DEFAULT_VEHICLE);
+  const [parked, setParked] = useState<ParkedCar | null>(null);
+  const [boost, setBoost] = useState(100);
+  useEffect(() => {
+    try {
+      const spec: unknown = JSON.parse(
+        localStorage.getItem(PAINT_KEY) ?? "null",
+      );
+      if (validVehicle(spec)) {
+        savedVehicle.current = spec;
+        setVehicleSpec(spec);
+      }
+    } catch {
+      /* Use the default if storage is unavailable. */
+    }
+  }, []);
   const [trickLabel, setTrickLabel] = useState("");
   const [points, setPoints] = useState(0);
   const [checkpoint, setCheckpoint] = useState<number | null>(null);
@@ -237,6 +268,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const [zoomOpen, setZoomOpen] = useState(false);
   const [cameraView, setCameraView] = useState<WorldCameraView>("third");
   const [enabled, setEnabled] = useState(false);
+  const [motionOptIn, setMotionOptIn] = useState(false);
   const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [chapterIndex, setChapterIndex] = useState(-1);
@@ -246,6 +278,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     stunt: freshStunt(),
     sprint: null,
     paused: false,
+    parked: null,
     mode: "tour",
     tourProgress: 0,
     introProgress: 0,
@@ -269,7 +302,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const placesTrigger = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const joystick = useRef<HTMLDivElement>(null);
-  const brakePointer = useRef<number | null>(null);
+
   const joystickPointer = useRef<number | null>(null);
   const chosenCamera = useRef(false);
   const storyScroll = useRef(0);
@@ -291,7 +324,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
   const stopMotion = useCallback(() => {
     pose.current.keys.clear();
-    brakePointer.current = null;
+
     pose.current.speed = 0;
     pose.current.steering = 0;
     pose.current.slip = 0;
@@ -302,17 +335,26 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
   useEffect(() => {
     if (!roaming) return;
-    clearRoverFromBuildings(pose.current, theme.id === "night");
+    const current = pose.current;
+    const night = theme.id === "night";
+    clearRoverFromBuildings(current, night);
+    if (current.parked && !canWalk(current.parked.x, current.parked.z, night)) {
+      const car = { ...current, ...current.parked };
+      clearRoverFromBuildings(car, night);
+      current.parked = { x: car.x, z: car.z, yaw: car.yaw };
+      setParked(current.parked);
+    }
     const pointerEnded = (event: globalThis.PointerEvent) => {
-      if (brakePointer.current === event.pointerId) {
-        brakePointer.current = null;
-        pose.current.keys.delete("handbrake");
-      }
+      pose.current.keys.delete(`action:${event.pointerId}`);
       if (joystickPointer.current === event.pointerId) releaseJoystick();
     };
+    const releaseKey = (event: globalThis.KeyboardEvent) =>
+      current.keys.delete(event.key.toLowerCase());
+    window.addEventListener("keyup", releaseKey);
     window.addEventListener("pointerup", pointerEnded, true);
     window.addEventListener("pointercancel", pointerEnded, true);
     return () => {
+      window.removeEventListener("keyup", releaseKey);
       window.removeEventListener("pointerup", pointerEnded, true);
       window.removeEventListener("pointercancel", pointerEnded, true);
     };
@@ -321,6 +363,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const onUnavailable = useCallback(() => {
     setStarting(false);
     setUnavailable(true);
+    setGarageOpen(false);
     setRoaming(false);
     pose.current.mode = "tour";
     stopMotion();
@@ -330,15 +373,17 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     const media = matchMedia(MOTION_QUERY);
     let checked = false;
     const update = () => {
-      if (!checked && (drive || media.matches)) {
+      const animated = drive || motionOptIn || media.matches;
+      if (!checked && animated) {
         checked = true;
         if (!supportsDrive()) {
           onUnavailable();
           return;
         }
       }
-      setEnabled(drive || media.matches);
-      if (!drive && !media.matches) {
+      setEnabled(animated);
+      if (!animated) {
+        setGarageOpen(false);
         pose.current.mode = "tour";
         stopMotion();
         setRoaming(false);
@@ -352,7 +397,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       media.removeEventListener("change", update);
       window.removeEventListener("blur", stopMotion);
     };
-  }, [drive, onUnavailable, stopMotion]);
+  }, [drive, motionOptIn, onUnavailable, stopMotion]);
 
   useEffect(() => {
     try {
@@ -409,6 +454,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     pose.current.sprint = null;
     pose.current.stunt = freshStunt();
     setPoints(0);
+    setBoost(100);
     setTrickLabel("");
     run.current = null;
     setCheckpoint(null);
@@ -472,7 +518,26 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
   const recordPosition = useCallback(
     (next: WorldTelemetry) => {
-      updateMotor(pose.current.paused ? 0 : next.speed);
+      const current = pose.current;
+      if (
+        !current.paused &&
+        !current.parked &&
+        !current.sprint &&
+        current.vehicle === "rover" &&
+        !current.stunt.duration &&
+        Math.abs(next.x - GARAGE.x) < 1.45 &&
+        Math.abs(next.z - GARAGE.z) < 1.65
+      ) {
+        stopMotion();
+        cancelRace();
+        Object.assign(current, { ...GARAGE, yaw: 0, orbit: 0, paused: true });
+        setGarageOpen(true);
+        playCue("enter");
+        refresh.current?.();
+        return;
+      }
+      updateMotor(current.paused || current.parked ? 0 : next.speed);
+      setBoost(Math.round(current.stunt.boost));
       const stunt = pose.current.stunt;
       setPoints(stunt.points);
       setTrickLabel(
@@ -523,7 +588,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         return next;
       });
     },
-    [chooseArcadeTile, playCue, updateMotor],
+    [chooseArcadeTile, playCue, updateMotor, stopMotion, cancelRace],
   );
 
   const showScene = enabled && !unavailable;
@@ -545,15 +610,15 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   // The scene only receives a tab stop once React commits free drive.
   // Focusing it earlier can leave the first driving keys on document.body.
   useEffect(() => {
-    if (roaming && !browsing && !active && !themesOpen)
+    if (roaming && !browsing && !active && !themesOpen && !garageOpen)
       map.current?.focus({ preventScroll: true });
-  }, [roaming, browsing, active, themesOpen]);
+  }, [roaming, browsing, active, themesOpen, garageOpen]);
 
   useEffect(() => {
     pose.current.paused = Boolean(
-      browsing || active || themesOpen || framedExhibit,
+      browsing || active || themesOpen || framedExhibit || garageOpen,
     );
-  }, [browsing, active, themesOpen, framedExhibit]);
+  }, [browsing, active, themesOpen, framedExhibit, garageOpen]);
 
   const directory = live ? WORLD_DIRECTORY : STATIC_PLACES;
   const chapter = touring && !ending ? CHAPTERS[chapterIndex] : undefined;
@@ -574,12 +639,18 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
               : "Repeat the sequence."
         : "Drive onto a start tile or tap it.";
 
+  const onTourComplete = useEffectEvent(() => {
+    if (!browsing && !themesOpen && !active && !roaming) takeWheel();
+  });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onTourComplete reads the latest navigation state.
   useEffect(() => {
     const section = hero.current;
     const screen = stage.current;
     if (!touring || !section || !screen) return;
 
     let frame = 0;
+    let previous = 1;
     const update = () => {
       frame = 0;
       const length = section.offsetHeight - screen.offsetHeight;
@@ -592,52 +663,23 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       const opening = worldWindow(progress, 0, WORLD_LAUNCH_PORTION);
       const tour = worldWindow(progress, WORLD_LAUNCH_PORTION, WORLD_END_START);
       const closing = worldWindow(progress, WORLD_END_START, 1);
-      const packing = worldWindow(opening, 0.035, PACK_COMPLETE);
-      const pack = packing * packing * (3 - 2 * packing);
-      const drop = worldWindow(opening, DROP_START, DROP_HANDOFF);
-      const orbs = 1 - worldWindow(opening, 0.045, 0.44);
-      const copy = 1 - worldWindow(opening, 0.52, 0.77);
+      const copy = 1 - worldWindow(opening, 0.02, 0.24);
       const lastOpening = pose.current.introProgress;
-      if (
-        lastOpening > 0.05 &&
-        lastOpening < PACK_COMPLETE &&
-        opening >= PACK_COMPLETE
-      )
+      if (lastOpening > 0 && lastOpening < 0.2 && opening >= 0.2)
         playCue("assemble");
-      if (lastOpening > 0.05 && lastOpening < DROP_LAND && opening >= DROP_LAND)
-        playCue("drop");
+      if (
+        lastOpening > 0 &&
+        lastOpening < BOARDING_END &&
+        opening >= BOARDING_END
+      )
+        playCue("enter");
       pose.current.introProgress = opening;
       pose.current.tourProgress = tour;
       pose.current.closingProgress = closing;
-      screen.style.setProperty(
-        "--launch-bg",
-        String(1 - worldWindow(opening, 0.47, 0.85)),
-      );
-      screen.style.setProperty(
-        "--launch-cube",
-        String(1 - worldWindow(opening, 0.705, DROP_HANDOFF)),
-      );
-      screen.style.setProperty("--launch-drop", `${drop ** 2 * 15}vh`);
-      screen.style.setProperty("--launch-inset", `${-drop * 7}vw`);
-      screen.style.setProperty(
-        "--launch-tilt",
-        `${-27 + pack * 3 - drop * 29}deg`,
-      );
-      screen.style.setProperty(
-        "--launch-roll",
-        `${-7 + pack * 7 + drop * 31}deg`,
-      );
-      screen.style.setProperty("--launch-spread", String(1.5 - pack * 0.49));
-      screen.style.setProperty("--launch-scatter", `${4 * (1 - pack)}deg`);
-      screen.style.setProperty("--launch-orbs", String(orbs));
       screen.style.setProperty("--launch-copy", String(copy));
       screen.style.setProperty(
         "--launch-copy-visibility",
         copy > 0 ? "visible" : "hidden",
-      );
-      screen.style.setProperty(
-        "--launch-orb-visibility",
-        orbs > 0 ? "visible" : "hidden",
       );
       screen.style.setProperty(
         "--end-cloud",
@@ -645,7 +687,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       );
       screen.style.setProperty("--end-cloud-rise", `${(1 - closing) * 13}%`);
       screen.style.setProperty("--end-mist", `${(1 - closing) * 15}%`);
-      setFinishVisible(closing >= 0.68);
+      setFinishVisible(closing >= 0.55);
+      if (progress >= 0.9998 && previous < 0.9998) onTourComplete();
+      previous = progress;
       screen.style.setProperty("--journey", String(progress));
       setChapterIndex(CHAPTERS.findLastIndex(({ at }) => tour >= at));
       refresh.current?.();
@@ -683,6 +727,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       return;
     }
     setFramedExhibit(null);
+    pose.current.parked = null;
+    setParked(null);
     if (!roaming) {
       playCue("enter");
       storyScroll.current = window.scrollY;
@@ -691,7 +737,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       pose.current.orbit = 0;
       if (!chosenCamera.current) {
         const view =
-          !drive && matchMedia(MOBILE_DRIVE_QUERY).matches
+          !drive &&
+          (arrival?.z ?? 0) > -50 &&
+          matchMedia(MOBILE_DRIVE_QUERY).matches
             ? "isometric"
             : "third";
         pose.current.cameraView = view;
@@ -699,6 +747,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       }
       setVehicle("rover");
       setActive(null);
+    }
+    if (arrival && arrival.z < -50 && !chosenCamera.current) {
+      pose.current.cameraView = "third";
+      setCameraView("third");
     }
     if (arrival) {
       cancelRace();
@@ -749,6 +801,22 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         storyHeading.current?.focus({ preventScroll: true });
       else map.current?.focus({ preventScroll: true });
     });
+  }
+
+  function takeWheel() {
+    // Stay on the last stretch of the tour. Return just above the automatic handoff.
+    const last = WORLD_TOUR_PATH[WORLD_TOUR_PATH.length - 1];
+    startExploring(undefined, { x: last[0], z: last[1], yaw: Math.PI / 2 });
+    if (!chosenCamera.current) {
+      pose.current.cameraView = "third";
+      setCameraView("third");
+    }
+    const section = hero.current;
+    if (section)
+      storyScroll.current = Math.min(
+        storyScroll.current,
+        Math.max(0, section.offsetHeight - window.innerHeight - 92),
+      );
   }
 
   const enterDrive = useEffectEvent(() => {
@@ -938,6 +1006,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     stopMotion();
     setActive(null);
     pose.current.mode = "tour";
+    pose.current.parked = null;
+    setParked(null);
     setRoaming(false);
     refresh.current?.();
     requestAnimationFrame(() => {
@@ -963,6 +1033,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     setFramedExhibit(null);
     stopMotion();
     playCue("dock");
+    current.parked = null;
+    setParked(null);
     const nextVehicle = current.vehicle === "rover" ? "ship" : "rover";
     const [x, z] = nextVehicle === "ship" ? pier.water : pier.land;
     Object.assign(current, {
@@ -980,6 +1052,67 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     refresh.current?.();
   }
 
+  function leaveGarage(save: boolean) {
+    if (save) {
+      savedVehicle.current = vehicleSpec;
+      try {
+        localStorage.setItem(PAINT_KEY, JSON.stringify(vehicleSpec));
+      } catch {
+        /* Session-only save. */
+      }
+      playCue("checkpoint");
+    } else setVehicleSpec(savedVehicle.current);
+    Object.assign(pose.current, {
+      x: GARAGE.x,
+      z: GARAGE.z + 7.5,
+      yaw: 0,
+      orbit: 0,
+      paused: false,
+    });
+    setGarageOpen(false);
+    refresh.current?.();
+  }
+
+  function toggleWalking() {
+    const current = pose.current;
+    if (
+      current.sprint ||
+      run.current ||
+      current.paused ||
+      current.vehicle !== "rover" ||
+      current.stunt.duration
+    )
+      return;
+    if (current.parked) {
+      if (!closeToCar(current, current.parked)) return;
+      Object.assign(current, current.parked);
+      clearRoverFromBuildings(current, theme.id === "night");
+      current.parked = null;
+    } else {
+      const parked = parkCar(current, theme.id === "night", canWalk);
+      if (!parked) return;
+      current.parked = parked;
+    }
+    stopMotion();
+    current.stunt = {
+      ...freshStunt(),
+      boost: current.stunt.boost,
+      points: current.stunt.points,
+    };
+    current.orbit = 0;
+    setParked(current.parked);
+    playCue("enter");
+    map.current?.focus({ preventScroll: true });
+    refresh.current?.();
+  }
+
+  function jump() {
+    const current = pose.current;
+    if (current.parked || current.paused || current.vehicle !== "rover") return;
+    queueJump(current.stunt);
+    refresh.current?.();
+  }
+
   function tapDirection(direction: WorldDirection) {
     setFramedExhibit(null);
     const input = new Set([direction]);
@@ -987,8 +1120,35 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     if (direction === "left" || direction === "right") {
       current.orbit += direction === "left" ? 0.12 : -0.12;
     } else {
-      for (let step = 0; step < 6; step++)
-        stepWorldDrive(current, input, 0.036, undefined, theme.id === "night");
+      for (let step = 0; step < 6; step++) {
+        if (current.parked)
+          stepWalk(
+            current,
+            input,
+            0.036,
+            current.analog,
+            theme.id === "night",
+            canWalk,
+            current.parked,
+          );
+        else if (current.vehicle === "rover")
+          stepCar(
+            current,
+            input,
+            0.036,
+            current.analog,
+            theme.id === "night",
+            canWalk,
+          );
+        else
+          stepWorldDrive(
+            current,
+            input,
+            0.036,
+            undefined,
+            theme.id === "night",
+          );
+      }
     }
     refresh.current?.();
   }
@@ -1038,12 +1198,19 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       }
       return;
     }
+    if ((key === " " || key === "g") && pose.current.vehicle === "rover") {
+      event.preventDefault();
+      if (!event.repeat) {
+        if (key === "g") toggleWalking();
+        else jump();
+      }
+      return;
+    }
     const direction = WORLD_KEYS[key];
     if (direction) {
       event.preventDefault();
       setFramedExhibit(null);
-      if (key === " " && approachingRamp(pose.current))
-        pose.current.stunt.armed = true;
+
       pose.current.keys.set(key, direction);
       refresh.current?.();
       return;
@@ -1076,9 +1243,18 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   }
 
   const onWorldShortcut = useEffectEvent((event: globalThis.KeyboardEvent) => {
-    if (!isShortcut(event)) return;
+    if (garageOpen || !isShortcut(event)) return;
     const key = event.key.toLowerCase();
-    if (key === "b" && (roaming || overlay)) {
+    if (
+      ending &&
+      !overlay &&
+      !themesOpen &&
+      ["w", "a", "s", "d", "arrowdown", "arrowleft", "arrowright"].includes(key)
+    ) {
+      event.preventDefault();
+      takeWheel();
+      pose.current.keys.set(key, WORLD_KEYS[key]);
+    } else if (key === "b" && (roaming || overlay)) {
       event.preventDefault();
       if (roaming) exit();
       else closeWorldOverlay();
@@ -1121,10 +1297,17 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         data-phase={ending ? "End cloud" : (chapter?.label ?? "Intro")}
         ref={stage}
       >
-        {starting ? (
+        {unavailable && <WorldLaunch />}
+        {starting && (
           <output className={styles.loadingDrive}>Loading the drive…</output>
-        ) : (
-          <WorldLaunch />
+        )}
+        {garageOpen && (
+          <GaragePicker
+            vehicleSpec={vehicleSpec}
+            onChange={setVehicleSpec}
+            onSave={() => leaveGarage(true)}
+            onCancel={() => leaveGarage(false)}
+          />
         )}
         <div
           className={styles.copy}
@@ -1151,7 +1334,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                     explore the stops on the map.
                   </output>
                 ) : (
-                  "We build web, mobile, and desktop software. Dashboards, workflow tools, and data products."
+                  "A drive through how I build apps for web, desktop and mobile."
                 )}
               </p>
               <div className={styles.actions}>
@@ -1168,18 +1351,22 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                     className={styles.primary}
                     href="#world-first-stop"
                   >
-                    Start the tour
+                    Scroll to get in
                   </ScrollArrowLink>
                 ) : (
-                  <Link className={styles.primary} href="/projects">
-                    View work <ArrowUpRight aria-hidden="true" size={16} />
-                  </Link>
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    onClick={() => setMotionOptIn(true)}
+                  >
+                    Enable the 3D tour
+                  </button>
                 )}
                 {live && (
                   <button
                     type="button"
                     className={styles.freeDrive}
-                    onClick={() => startExploring(undefined, RALLY_ARRIVAL)}
+                    onClick={() => startExploring(undefined, GARAGE_ARRIVAL)}
                   >
                     Free drive
                   </button>
@@ -1288,13 +1475,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
           data-lenis-prevent={roaming ? "" : undefined}
           className={styles.map}
           data-ready={live}
-          inert={browsing}
+          inert={browsing || garageOpen}
           ref={map}
           tabIndex={roaming && !browsing ? 0 : undefined}
           onKeyDown={onKeyDown}
-          onKeyUp={(event) => {
-            pose.current.keys.delete(event.key.toLowerCase());
-          }}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget))
               stopMotion();
@@ -1311,7 +1495,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 if (
                   !roaming ||
                   browsing ||
-                  !event.isPrimary ||
+                  drag.current !== null ||
                   event.button !== 0
                 )
                   return;
@@ -1358,6 +1542,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
             >
               <WorldBoundary onUnavailable={onUnavailable}>
                 <DeveloperWorld
+                  vehicleSpec={vehicleSpec}
+                  roaming={roaming}
+                  garageOpen={garageOpen}
                   connect={connect}
                   arcade={arcade}
                   onArcadeTile={chooseArcadeTile}
@@ -1376,7 +1563,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
               </WorldBoundary>
             </div>
           )}
-          {roaming && !selected && !browsing && (
+          {roaming && !selected && !browsing && !garageOpen && (
             <>
               <div
                 className={styles.mapTools}
@@ -1385,6 +1572,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 data-zoom-open={zoomOpen}
               >
                 <WorldMinimap
+                  parked={parked}
                   position={position}
                   checkpoint={checkpoint}
                   theme={theme}
@@ -1443,8 +1631,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 <span className={styles.keyboardInstructions}>
                   <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or arrow
                   keys to drive. Drag to look around. <Kbd>C</Kbd> changes
-                  camera. Hold <Kbd>Space</Kbd> to drift while turning or roll
-                  off ramps. Steer in the air to spin.
+                  camera. Jump again while steering to flip. Hold <Kbd>S</Kbd>{" "}
+                  and boost in the air to climb.
                 </span>
                 <span className={styles.touchInstructions}>
                   Drag the joystick to drive. Swipe the scene to look around.
@@ -1504,62 +1692,119 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                         {trickLabel} · {points} pts
                       </output>
                     )}
-                    {Math.abs(position.speed) < 0.4 &&
-                    Math.hypot(position.x, position.z - STRIP.start) < 1.8 &&
-                    checkpoint === null ? (
-                      <button
-                        type="button"
-                        className={motors.start}
-                        onClick={startDrag}
-                      >
-                        <Flag size={15} aria-hidden="true" /> Drag race
-                      </button>
-                    ) : (
-                      !closest &&
-                      !monitor &&
-                      !dock &&
-                      Math.abs(position.speed) > 0.4 && (
+                    {!parked &&
+                      Math.abs(position.speed) < 0.4 &&
+                      Math.hypot(position.x, position.z - STRIP.start) < 1.8 &&
+                      checkpoint === null && (
+                        <button
+                          className={motors.start}
+                          type="button"
+                          onClick={startDrag}
+                        >
+                          <Flag size={15} aria-hidden="true" /> Drag race
+                        </button>
+                      )}
+                    <div className={motors.inputs} data-walking={!!parked}>
+                      {!parked && (
                         <button
                           type="button"
-                          className={motors.action}
+                          aria-keyshortcuts="Space"
                           onPointerDown={(event) => {
                             event.preventDefault();
-                            event.currentTarget.setPointerCapture(
-                              event.pointerId,
-                            );
-                            if (approachingRamp(pose.current))
-                              pose.current.stunt.armed = true;
-                            brakePointer.current = event.pointerId;
-                            pose.current.keys.set("handbrake", "brake");
-                            refresh.current?.();
-                          }}
-                          onLostPointerCapture={() =>
-                            pose.current.keys.delete("handbrake")
-                          }
-                          onClick={(event) => {
-                            if (
-                              event.detail === 0 &&
-                              approachingRamp(pose.current)
-                            )
-                              pose.current.stunt.armed = true;
+                            jump();
                             map.current?.focus({ preventScroll: true });
                           }}
+                          onClick={(event) => {
+                            if (event.detail === 0) jump();
+                          }}
                         >
-                          {approachingRamp({
-                            ...position,
-                            vehicle,
-                            steering: 0,
-                          })
-                            ? "Roll"
-                            : "Drift"}{" "}
-                          <Kbd>Space</Kbd>
+                          Jump <Kbd>Space</Kbd>
                         </button>
-                      )
-                    )}
+                      )}
+                      {(["brake", "boost"] as const).map((action) =>
+                        parked && action === "brake" ? null : (
+                          <button
+                            key={action}
+                            type="button"
+                            aria-keyshortcuts={
+                              action === "brake" ? "F" : "Shift"
+                            }
+                            onPointerDown={(event) => {
+                              event.preventDefault();
+                              map.current?.focus({ preventScroll: true });
+                              event.currentTarget.setPointerCapture(
+                                event.pointerId,
+                              );
+                              pose.current.keys.set(
+                                `action:${event.pointerId}`,
+                                action,
+                              );
+                              refresh.current?.();
+                            }}
+                            onLostPointerCapture={(event) =>
+                              pose.current.keys.delete(
+                                `action:${event.pointerId}`,
+                              )
+                            }
+                            onClick={(event) => {
+                              if (event.detail === 0) tapDirection(action);
+                            }}
+                          >
+                            {action === "brake"
+                              ? "Drift"
+                              : parked
+                                ? "Run"
+                                : "Boost"}
+                            <Kbd>{action === "brake" ? "F" : "Shift"}</Kbd>
+                            {action === "boost" && !parked && (
+                              <span
+                                className={motors.gauge}
+                                style={{ width: `${boost}%` }}
+                              />
+                            )}
+                          </button>
+                        ),
+                      )}
+                      {checkpoint === null &&
+                        (!parked || closeToCar(position, parked)) && (
+                          <button
+                            type="button"
+                            onClick={toggleWalking}
+                            aria-keyshortcuts="G"
+                          >
+                            {parked ? "Get in" : "Get out"} <Kbd>G</Kbd>
+                          </button>
+                        )}
+                      {parked && !closeToCar(position, parked) && (
+                        <span>
+                          <ArrowUp
+                            aria-label="Direction to parked car"
+                            size={14}
+                            style={{
+                              transform: `rotate(${position.yaw - Math.atan2(parked.x - position.x, parked.z - position.z)}rad)`,
+                            }}
+                          />
+                          Car ·{" "}
+                          {Math.ceil(
+                            Math.hypot(
+                              position.x - parked.x,
+                              position.z - parked.z,
+                            ),
+                          )}{" "}
+                          m
+                        </span>
+                      )}
+                    </div>
                   </>
                 )
               )}
-              <div className={styles.nearby} hidden={sprinting}>
+              <div
+                className={styles.nearby}
+                data-actions={
+                  !framedExhibit && vehicle === "rover" && !inArcade
+                }
+                hidden={sprinting}
+              >
                 <p aria-live="polite" className="sr-only">
                   {dock && !framedExhibit
                     ? `Near ${dock.name}`
@@ -1654,7 +1899,11 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 hidden={sprinting || Boolean(framedExhibit)}
               >
                 <legend className="sr-only">
-                  {vehicle === "rover" ? "Drive the car" : "Steer the ship"}
+                  {parked
+                    ? "Walk"
+                    : vehicle === "rover"
+                      ? "Drive the car"
+                      : "Steer the ship"}
                 </legend>
                 {DIRECTIONS.map(({ id, label, Icon }) => (
                   <button
@@ -1666,7 +1915,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                     onPointerDown={(event) => {
                       if (event.button !== 0) return;
                       setFramedExhibit(null);
-                      if (event.pointerType === "touch") event.preventDefault();
+                      event.preventDefault();
+                      map.current?.focus({ preventScroll: true });
                       event.currentTarget.setPointerCapture(event.pointerId);
                       pose.current.keys.set(`pad:${event.pointerId}`, id);
                       refresh.current?.();
@@ -1696,7 +1946,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
           <WorldEnd
             active={ending}
             back={backToTop}
-            explore={() => startExploring()}
+            explore={takeWheel}
             openMap={() => openWorldOverlay("places")}
             exploreButton={endExplore}
             sound={sound}
@@ -1705,6 +1955,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
         {browsing && (
           <WorldPlaces
+            parked={parked}
             places={directory}
             position={position}
             roaming={roaming}
@@ -1718,7 +1969,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
           />
         )}
 
-        <div className={styles.controls} hidden={ending && !browsing}>
+        <div
+          className={styles.controls}
+          hidden={garageOpen || (ending && !browsing)}
+        >
           {touring && (
             <span className={styles.track} aria-hidden="true">
               <i />

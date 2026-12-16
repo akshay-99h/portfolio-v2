@@ -1,6 +1,6 @@
 .hero {
   --screen: 100svh;
-  --travel: clamp(1850px, 280svh, 2800px);
+  --travel: clamp(3600px, 520svh, 6200px);
   --gutter: max(var(--page-gutter), calc((100% - var(--page-width)) / 2));
   --ink: var(--landscape-ink);
   --subtle: var(--landscape-text);
@@ -374,6 +374,13 @@
   padding: 1.35rem;
   color: #153a36;
   text-align: center;
+}
+
+.finishHint {
+  position: absolute;
+  bottom: calc(50% + 2.65rem);
+  font-weight: 550;
+  font-size: 0.9rem;
 }
 
 .finishExplore,
@@ -871,7 +878,7 @@
 
 .jumpAnchor {
   position: absolute;
-  top: calc(var(--travel) * 0.275 + var(--site-nav-height));
+  top: calc(var(--travel) * 0.396 + var(--site-nav-height));
   width: 1px;
   height: 1px;
   pointer-events: none;
@@ -1471,6 +1478,10 @@
     background: #0b121ee8;
   }
 
+  .minimap[data-district="true"] .mapCaption {
+    display: flex;
+    gap: 0.2rem;
+  }
   .mapCaption {
     display: block;
     font-size: 0.66rem;
@@ -1533,6 +1544,9 @@
     max-width: calc(100% - 2 * var(--gutter) - 7.2rem);
   }
 
+  .nearby[data-actions="true"] {
+    bottom: calc(11.3rem + env(safe-area-inset-bottom, 0px));
+  }
   .monitorActions {
     justify-items: end;
   }
@@ -1859,24 +1873,10 @@ html[class~="light"] .hero .launchBackdrop {
     ), var(--studio-page, #f7f4e7);
 }
 
-html[class~="light"] .hero .copy[data-compact="false"] {
-  color: #17372c;
-}
-
-html[class~="light"] .hero .lede {
-  color: #395a4d;
-}
-
-html[class~="light"] .hero .byline {
-  color: #77502c;
-}
-
 html[class~="light"] .hero[data-roaming="false"] .controls {
   color: #f9fff3;
-  border-color: #5f8272;
-  border-radius: 0.6rem 0.6rem 0 0;
-  padding-inline: 0.55rem;
-  background: #19332bee;
+  border-color: #ffffff4d;
+  background: transparent;
 }
 
 html[class~="light"] .atlas {
@@ -1896,4 +1896,88 @@ html[class~="light"] .atlasViews {
 html[class~="light"] .atlasViews button[aria-pressed="true"] {
   background: #b7dccc;
   color: #19362b;
+}
+
+.hero .copy[data-compact="false"] {
+  color: white;
+}
+.hero .copy .byline {
+  color: #ffcd82;
+}
+.hero .copy .lede {
+  color: #eff6fe;
+}
+.hero[data-touring="true"] .stage[data-phase="Intro"]::after {
+  background:
+    linear-gradient(
+      90deg,
+      #07101aed 0%,
+      #0b141f99 20%,
+      #0b141f1a 40%,
+      transparent 72%
+    ), linear-gradient(0deg, #07131ed9, transparent 21%);
+}
+.hero:has(dialog[open]) .cursor {
+  display: none;
+}
+.hero .instructions {
+  color: #f7fbff;
+}
+@media (max-width: 45rem), (max-aspect-ratio: 28 / 25) {
+  .hero .copy[data-compact="false"] {
+    top: max(calc(var(--site-nav-height) + 0.65rem), 12svh);
+    transform: none;
+    width: calc(100% - 2 * var(--gutter));
+  }
+  .hero[data-touring="true"] .stage[data-phase="Intro"]::after {
+    background:
+      linear-gradient(180deg, #060d18e8 0%, #060e19b8 30%, transparent 60%),
+      linear-gradient(0deg, #07131ed9, transparent 21%);
+  }
+  .hero .copy .lede {
+    font-size: 0.935rem;
+    line-height: 1.36;
+    margin-top: 0.6rem;
+  }
+  .hero .copy .actions {
+    margin-top: 0.62rem;
+  }
+  .hero .copy .byline {
+    margin-bottom: 0.42rem;
+  }
+}
+
+@media (max-height: 28rem) and (orientation: landscape) {
+  .hero .copy[data-compact="false"] {
+    top: 47%;
+    transform: translateY(-50%);
+    width: 42%;
+  }
+  .hero .copy .lede {
+    display: none;
+  }
+  .hero .copy h1 {
+    font-size: 2.85rem;
+  }
+  .hero .copy .actions {
+    margin-top: 0.4rem;
+    display: flex;
+    align-items: center;
+  }
+  .hero .copy .primary {
+    padding: 0.45rem 0.68rem;
+    font-size: 0.85rem;
+  }
+  .hero .copy .freeDrive {
+    font-size: 0.78rem;
+  }
+  .hero .nearby[data-actions="true"] {
+    left: calc(var(--gutter) + 6rem);
+    right: auto;
+    bottom: 4.6rem;
+    transform: none;
+  }
+  .hero .nearby[data-actions="true"] .nearbyButton {
+    font-size: 0.74rem;
+  }
 }

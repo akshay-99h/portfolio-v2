@@ -35,6 +35,9 @@ const SettingsContext = createContext<StudioSettings | null>(null);
 
 export function isShortcut(event: KeyboardEvent) {
   return (
+    !(
+      event.target instanceof Element && event.target.closest("dialog[open]")
+    ) &&
     !event.defaultPrevented &&
     !event.repeat &&
     !event.isComposing &&
