@@ -6,6 +6,7 @@ import {
   type WorldStopId,
 } from "./developer-world";
 import { ARCADE_ARRIVAL } from "./world-arcade";
+import { AIRPORT, CAPE, CITY_DOCK, GARAGE, GARAGE_ARRIVAL } from "./world-city";
 
 type Arrival = { x: number; z: number; yaw: number };
 
@@ -15,7 +16,7 @@ export type WorldDirectoryPlace = {
   description: string;
   x: number;
   z: number;
-  map: "islands" | "campus";
+  map: "islands" | "campus" | "city";
   destination:
     | { kind: "stop"; stop: WorldStopId }
     | { kind: "arrival"; position: Arrival }
@@ -32,6 +33,66 @@ export const RALLY_ARRIVAL = {
 const signalDock = WORLD_DOCKS[0];
 
 export const WORLD_DIRECTORY: WorldDirectoryPlace[] = [
+  {
+    id: "garage",
+    name: "Garage",
+    description: "Drive onto the marked bay to change your car and paint.",
+    x: GARAGE.x,
+    z: GARAGE.z,
+    map: "city",
+    destination: { kind: "arrival", position: GARAGE_ARRIVAL },
+  },
+  {
+    id: AIRPORT.id,
+    name: "Airport",
+    description: "Visit the runway and see the plane and helicopter up close.",
+    x: AIRPORT.x,
+    z: AIRPORT.z,
+    map: "city",
+    destination: {
+      kind: "arrival",
+      position: { x: AIRPORT.x - 9, z: AIRPORT.z, yaw: 0.43 },
+    },
+  },
+  {
+    id: "junction",
+    name: "Junction",
+    description:
+      "Follow the boulevard east through the city to the airport bridge.",
+    x: 70,
+    z: -135.5,
+    map: "city",
+    destination: { kind: "arrival", position: { x: 70, z: -135.5, yaw: 2.06 } },
+  },
+  {
+    id: CAPE.id,
+    name: "Cape",
+    description:
+      "Cross the western bridge to the lighthouse and look back at the skyline.",
+    x: CAPE.x,
+    z: CAPE.z,
+    map: "city",
+    destination: {
+      kind: "arrival",
+      position: { x: CAPE.x + 6, z: CAPE.z, yaw: -Math.PI / 2 },
+    },
+  },
+  {
+    id: CITY_DOCK.id,
+    name: CITY_DOCK.name,
+    description: "Board a boat on the south shore and sail to the islands.",
+    x: CITY_DOCK.land[0],
+    z: CITY_DOCK.land[1],
+    map: "city",
+    destination: {
+      kind: "arrival",
+      position: {
+        x: CITY_DOCK.land[0],
+        z: CITY_DOCK.land[1],
+        yaw: CITY_DOCK.yaw,
+      },
+    },
+  },
   ...WORLD_STOPS.map(
     (stop): WorldDirectoryPlace => ({
       id: stop.id,

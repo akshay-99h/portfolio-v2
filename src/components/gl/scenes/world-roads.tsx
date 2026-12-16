@@ -8,13 +8,13 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
-import { WINDWARD_COURSE } from "@/lib/data/developer-world";
+import { WINDWARD_COURSE, WORLD_TOUR_PATH } from "@/lib/data/developer-world";
 
 type Route = readonly (readonly [number, number])[];
 
 const routes: { points: Route; width: number; height: number }[] = [
   {
-    width: 1.98,
+    width: 3.24,
     height: 0.184,
     points: [
       [-45, -0.25],
@@ -23,11 +23,23 @@ const routes: { points: Route; width: number; height: number }[] = [
       [-22, -0.25],
       [-13, -0.25],
       [-6.36, -0.25],
-      [-4.65, -0.25],
-      [-3.1, -2.05],
-      [0, -2.7],
-      [3.15, -2.05],
-      [4.8, -0.25],
+    ],
+  },
+  {
+    // Follow the tour through the narrower campus streets between workshops.
+    width: 2.12,
+    height: 0.192,
+    points: WORLD_TOUR_PATH.slice(1, 12),
+  },
+  {
+    width: 1.94,
+    height: 0.194,
+    points: WORLD_TOUR_PATH.slice(27, 36),
+  },
+  {
+    width: 3.24,
+    height: 0.184,
+    points: [
       [6.4, -0.25],
       [13.45, -0.25],
       [23.7, -0.25],
@@ -37,7 +49,7 @@ const routes: { points: Route; width: number; height: number }[] = [
     ],
   },
   {
-    width: 1.72,
+    width: 2.97,
     height: 0.186,
     points: [
       [0, 3],
@@ -51,7 +63,7 @@ const routes: { points: Route; width: number; height: number }[] = [
     ],
   },
   {
-    width: 1.92,
+    width: 3.05,
     height: 0.226,
     points: [
       [11.05, -0.25],
@@ -61,7 +73,7 @@ const routes: { points: Route; width: number; height: number }[] = [
     ],
   },
   {
-    width: 2.89,
+    width: 4.42,
     height: 0.19,
     points: [
       [0, -2.7],
@@ -72,6 +84,34 @@ const routes: { points: Route; width: number; height: number }[] = [
       [-8, -35],
       [-4, -32.1],
       [0, -32.1],
+    ],
+  },
+  {
+    width: 4.72,
+    height: 0.196,
+    points: [
+      [0, -32.1],
+      [0, -44],
+      [0, -58],
+      [0, -62],
+    ],
+  },
+  {
+    width: 4.72,
+    height: 0.19,
+    points: [
+      [157, -103],
+      [169, -103],
+      [182, -103],
+    ],
+  },
+  {
+    width: 4.68,
+    height: 0.19,
+    points: [
+      [-122, -128],
+      [-104, -128],
+      [-92, -128],
     ],
   },
 ];
@@ -151,7 +191,7 @@ function asphalt() {
 function TurnBoard() {
   const [, , [x, z]] = WINDWARD_COURSE.checkpoints;
   return (
-    <group position={[x, 0.93, z - 2.7]}>
+    <group position={[x - 3.85, 0.93, z - 2.7]}>
       {[-0.78, 0.78].map((offset) => (
         <mesh key={offset} position={[offset, -0.48, 0]}>
           <boxGeometry args={[0.048, 0.58, 0.048]} />

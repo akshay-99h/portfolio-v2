@@ -25,6 +25,7 @@ import {
 } from "@/lib/data/developer-world";
 
 import type { WorldTheme } from "@/lib/data/world-themes";
+import { WorldCity } from "./world-city";
 import { WorldScenery } from "./world-scenery";
 import { skyMapping } from "./world-sky";
 
@@ -86,9 +87,15 @@ function Island({
         const cliff =
           band > 3 ? 0.027 * Math.sin(index * 2.81 + band * 1.7) : 0;
         vertices.push(
-          dx * (layer.scale + cliff),
+          dx *
+            (width >= 200 && band > 3
+              ? 1 + (layer.scale - 1 + cliff) * 0.15
+              : layer.scale + cliff),
           y,
-          dz * (layer.scale + cliff),
+          dz *
+            (width >= 200 && band > 3
+              ? 1 + (layer.scale - 1 + cliff) * 0.15
+              : layer.scale + cliff),
         );
         uv.push((dx * layer.scale) / 4, (dz * layer.scale) / 4);
         colors.push(tint.r, tint.g, tint.b);
@@ -190,7 +197,7 @@ function Water({ theme, panorama }: { theme: WorldTheme; panorama: Texture }) {
 
   return (
     <mesh position={[0, -0.45, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[340, 340]} />
+      <planeGeometry args={[930, 930]} />
       <shaderMaterial
         ref={shader}
         uniforms={uniforms}
@@ -726,6 +733,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           theme={theme}
         />
       ))}
+      <WorldCity theme={theme} panorama={panorama} fir={fir} ground={ground} />
       <WorldScenery theme={theme} panorama={panorama} />
       <CoastalRocks />
       <Grove theme={theme} texture={fir} />
@@ -741,7 +749,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           <Pier
             width={bridge.width}
             depth={bridge.depth}
-            spansEastWest={bridge.z === -0.25}
+            spansEastWest={bridge.z === -0.25 || bridge.width > 10}
           />
         </group>
       ))}
