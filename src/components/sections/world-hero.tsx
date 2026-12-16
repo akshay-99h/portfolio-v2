@@ -11,6 +11,7 @@ import {
   Focus,
   LocateFixed,
   Map as MapIcon,
+  MapPinned,
   SlidersHorizontal,
   SunMoon,
   Volume2,
@@ -133,6 +134,24 @@ const BEST_TIME_KEY = "akxost-windward-best";
 const raceTime = (milliseconds: number) =>
   `${(milliseconds / 1000).toFixed(1)}s`;
 
+// Renderer setup is asynchronous, so React's error boundary cannot catch
+// a browser refusing WebGL during initial context creation.
+function supportsDrive() {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2", {
+      antialias: true,
+      stencil: true,
+      alpha: true,
+    });
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 class WorldBoundary extends Component<
   { children: ReactNode; onUnavailable: () => void },
   { failed: boolean }
@@ -141,7 +160,8 @@ class WorldBoundary extends Component<
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
+  componentDidCatch(error: Error) {
+    console.error("World rendering failed", error);
     this.props.onUnavailable();
   }
   render() {
@@ -168,7 +188,7 @@ function clearWorldHash() {
     );
 }
 
-export function WorldHero() {
+export function WorldHero({ drive = false }: { drive?: boolean }) {
   const router = useRouter();
   const [arcade, arcadeInput] = useReducer(
     groundArcadeReducer,
@@ -183,6 +203,8 @@ export function WorldHero() {
     () => new Set(),
   );
   const [roaming, setRoaming] = useState(false);
+  const [hasDriven, setHasDriven] = useState(false);
+  const [starting, setStarting] = useState(drive);
   const [framedExhibit, setFramedExhibit] = useState<WorldStopId | null>(null);
   const {
     worldTheme: theme,
@@ -273,11 +295,27 @@ export function WorldHero() {
     };
   }, [releaseJoystick, roaming, theme.id]);
 
+  const onUnavailable = useCallback(() => {
+    setStarting(false);
+    setUnavailable(true);
+    setRoaming(false);
+    pose.current.mode = "tour";
+    stopMotion();
+  }, [stopMotion]);
+
   useEffect(() => {
     const media = matchMedia(MOTION_QUERY);
+    let checked = false;
     const update = () => {
-      setEnabled(media.matches);
-      if (!media.matches) {
+      if (!checked && (drive || media.matches)) {
+        checked = true;
+        if (!supportsDrive()) {
+          onUnavailable();
+          return;
+        }
+      }
+      setEnabled(drive || media.matches);
+      if (!drive && !media.matches) {
         pose.current.mode = "tour";
         stopMotion();
         setRoaming(false);
@@ -291,7 +329,7 @@ export function WorldHero() {
       media.removeEventListener("change", update);
       window.removeEventListener("blur", stopMotion);
     };
-  }, [stopMotion]);
+  }, [drive, onUnavailable, stopMotion]);
 
   useEffect(() => {
     try {
@@ -407,6 +445,7 @@ export function WorldHero() {
   const recordPosition = useCallback(
     (next: WorldTelemetry) => {
       updateMotor(next.speed);
+      if (Math.abs(next.speed) > 0.5) setHasDriven(true);
       const tile =
         pose.current.vehicle === "rover"
           ? groundTileAt(next.x, next.z)
@@ -469,6 +508,13 @@ export function WorldHero() {
       : undefined;
   const ending = touring && finishVisible;
   const browsing = overlay === "places";
+  // The scene only receives a tab stop once React commits free drive.
+  // Focusing it earlier can leave the first driving keys on document.body.
+  useEffect(() => {
+    if (roaming && !browsing && !active && !themesOpen)
+      map.current?.focus({ preventScroll: true });
+  }, [roaming, browsing, active, themesOpen]);
+
   const directory = live ? WORLD_DIRECTORY : STATIC_PLACES;
   const chapter = touring && !ending ? CHAPTERS[chapterIndex] : undefined;
   const inArcade = roaming && isArcadeCourt(position.x, position.z);
@@ -587,13 +633,6 @@ export function WorldHero() {
     };
   }, []);
 
-  const onUnavailable = useCallback(() => {
-    setUnavailable(true);
-    setRoaming(false);
-    pose.current.mode = "tour";
-    stopMotion();
-  }, [stopMotion]);
-
   function startExploring(
     id?: WorldStopId,
     arrival?: { x: number; z: number; yaw: number },
@@ -611,9 +650,10 @@ export function WorldHero() {
       pose.current.vehicle = "rover";
       pose.current.orbit = 0;
       if (!chosenCamera.current) {
-        const view = matchMedia(MOBILE_DRIVE_QUERY).matches
-          ? "isometric"
-          : "third";
+        const view =
+          !drive && matchMedia(MOBILE_DRIVE_QUERY).matches
+            ? "isometric"
+            : "third";
         pose.current.cameraView = view;
         setCameraView(view);
       }
@@ -670,6 +710,16 @@ export function WorldHero() {
       else map.current?.focus({ preventScroll: true });
     });
   }
+
+  const enterDrive = useEffectEvent(() => {
+    setStarting(false);
+    startExploring(undefined, RALLY_ARRIVAL);
+  });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Effect events always read the latest driving controls.
+  useEffect(() => {
+    if (starting && live) enterDrive();
+  }, [starting, live]);
 
   function startRace() {
     startExploring(undefined, RALLY_ARRIVAL);
@@ -989,6 +1039,7 @@ export function WorldHero() {
       data-ending={ending && !browsing}
       data-browsing={browsing}
       data-roaming={roaming}
+      data-starting={starting}
       data-world-theme={theme.id}
       id="world"
       ref={hero}
@@ -998,7 +1049,11 @@ export function WorldHero() {
         data-phase={ending ? "End cloud" : (chapter?.label ?? "Intro")}
         ref={stage}
       >
-        <WorldLaunch />
+        {starting ? (
+          <output className={styles.loadingDrive}>Loading the drive…</output>
+        ) : (
+          <WorldLaunch />
+        )}
         <div
           className={styles.copy}
           data-compact={Boolean(chapter || selected || roaming || ending)}
@@ -1018,11 +1073,25 @@ export function WorldHero() {
           {!chapter && !selected && !roaming && !ending && (
             <>
               <p className={styles.lede}>
-                We build web, mobile, and desktop software. Dashboards, workflow
-                tools, and data products.
+                {unavailable ? (
+                  <output>
+                    3D driving is unavailable on this device. You can still
+                    explore the stops on the map.
+                  </output>
+                ) : (
+                  "We build web, mobile, and desktop software. Dashboards, workflow tools, and data products."
+                )}
               </p>
               <div className={styles.actions}>
-                {enabled && !unavailable ? (
+                {unavailable ? (
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    onClick={() => openWorldOverlay("places")}
+                  >
+                    Open map <MapIcon aria-hidden="true" size={16} />
+                  </button>
+                ) : enabled ? (
                   <ScrollArrowLink
                     className={styles.primary}
                     href="#world-first-stop"
@@ -1033,6 +1102,15 @@ export function WorldHero() {
                   <Link className={styles.primary} href="/projects">
                     View work <ArrowUpRight aria-hidden="true" size={16} />
                   </Link>
+                )}
+                {live && (
+                  <button
+                    type="button"
+                    className={styles.freeDrive}
+                    onClick={() => startExploring(undefined, RALLY_ARRIVAL)}
+                  >
+                    Free drive
+                  </button>
                 )}
               </div>
             </>
@@ -1051,7 +1129,7 @@ export function WorldHero() {
                   className={styles.driveButton}
                   onClick={() => startExploring()}
                 >
-                  Drive the rover
+                  Drive the car
                 </button>
                 <span className={styles.keyboardInstructions}>
                   <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or arrow
@@ -1186,7 +1264,7 @@ export function WorldHero() {
                 pose.current.orbit -= x * 0.009;
                 pose.current.pitch = Math.min(
                   1.19,
-                  Math.max(0.34, pose.current.pitch + y * 0.007),
+                  Math.max(0.085, pose.current.pitch + y * 0.007),
                 );
                 gesture.x = event.clientX;
                 gesture.y = event.clientY;
@@ -1281,7 +1359,10 @@ export function WorldHero() {
                   <SlidersHorizontal aria-hidden="true" size={15} /> Zoom
                 </button>
               </div>
-              <p className={styles.instructions} id="world-instructions">
+              <p
+                className={hasDriven ? "sr-only" : styles.instructions}
+                id="world-instructions"
+              >
                 <span className={styles.keyboardInstructions}>
                   <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or arrow
                   keys to drive. <Kbd>C</Kbd> changes camera. Scroll to zoom.
@@ -1421,7 +1502,7 @@ export function WorldHero() {
                 hidden={Boolean(framedExhibit)}
               >
                 <legend className="sr-only">
-                  {vehicle === "rover" ? "Drive the rover" : "Steer the ship"}
+                  {vehicle === "rover" ? "Drive the car" : "Steer the ship"}
                 </legend>
                 {DIRECTIONS.map(({ id, label, Icon }) => (
                   <button
@@ -1499,7 +1580,7 @@ export function WorldHero() {
                 onClick={exit}
                 type="button"
               >
-                <X aria-hidden="true" size={16} /> Back to tour
+                <MapPinned aria-hidden="true" size={16} /> Tour
                 <Kbd className={styles.keyboardInstructions} aria-hidden="true">
                   B
                 </Kbd>

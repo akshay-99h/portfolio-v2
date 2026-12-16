@@ -73,7 +73,7 @@ function DemoContent({ study }: { study: ProjectCase }) {
     );
   }
 
-  if (study.builtInDemo === "/") {
+  if (study.builtInDemo === "/world") {
     return (
       <section className={styles.caseArtifact} aria-labelledby="demo-guide">
         <h2 id="demo-guide">What to try</h2>
@@ -85,7 +85,7 @@ function DemoContent({ study }: { study: ProjectCase }) {
             </li>
           ))}
         </ol>
-        <Link href="/" className={styles.projectLink}>
+        <Link href="/world" className={styles.projectLink}>
           Start the tour <ArrowUpRight size={17} aria-hidden="true" />
         </Link>
       </section>

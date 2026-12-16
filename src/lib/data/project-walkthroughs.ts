@@ -27,8 +27,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
     title: "Follow the cube and take the wheel",
-    setup:
-      "Open the portfolio home page at the top and begin scrolling from the hero.",
+    setup: "Open Studio World at the top and begin scrolling from the hero.",
     choices: [
       [
         "Follow the guided tour",

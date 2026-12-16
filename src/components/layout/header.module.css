@@ -14,6 +14,9 @@
 }
 
 .header[data-immersive="true"] {
+  --dock: #09101beb;
+  --dock-contact: #f6f8fb;
+  --dock-contact-hover: #ffd0b3;
   margin-bottom: calc(-1 * var(--site-nav-height));
   border: 0;
   background: transparent;

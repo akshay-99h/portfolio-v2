@@ -532,3 +532,26 @@ html[class~="light"] .projectStack {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.portfolioContact {
+  min-height: min(72svh, 48rem);
+  padding-block: clamp(2.4rem, 7vw, 6.4rem);
+}
+
+.portfolioContact .form,
+.portfolioContact .field {
+  border-color: var(--border);
+  background: var(--card);
+}
+
+.portfolioContact .form {
+  box-shadow: none;
+}
+
+.portfolioContact .field {
+  background: var(--background);
+}
+
+.portfolioContact .field::placeholder {
+  color: var(--muted-foreground);
+}

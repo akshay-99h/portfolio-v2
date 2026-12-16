@@ -135,7 +135,13 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
   }
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (pathname.startsWith("/demos/games/") || !isShortcut(event)) return;
+    if (
+      pathname === "/" ||
+      pathname === "/contact" ||
+      pathname.startsWith("/demos/games/") ||
+      !isShortcut(event)
+    )
+      return;
     const key = event.key.toLowerCase();
     if (key === "t") {
       event.preventDefault();
@@ -147,10 +153,10 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
     } else if (key === "escape" && themesOpen) {
       event.preventDefault();
       closeThemes();
-    } else if (pathname !== "/" && (key === "m" || key === "b")) {
+    } else if (pathname !== "/world" && (key === "m" || key === "b")) {
       event.preventDefault();
       closeThemes(false);
-      router.push(key === "m" ? "/#world-map" : "/#world-first-stop");
+      router.push(key === "m" ? "/world#world-map" : "/world#world-first-stop");
     }
   });
 
