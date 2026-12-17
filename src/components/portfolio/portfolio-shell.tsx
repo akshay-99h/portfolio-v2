@@ -21,6 +21,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
           <nav aria-label="Main" className={styles.nav}>
             <Link href="/#capabilities">Services</Link>
             <Link href="/projects">Work</Link>
+            <Link href="/demos">Demos</Link>
           </nav>
           <Link href={contact} className={styles.headerContact}>
             Contact <ArrowUpRight size={15} aria-hidden="true" />
