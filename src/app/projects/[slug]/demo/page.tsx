@@ -6,6 +6,13 @@ import { ChronoPuzzles } from "@/components/game-demos/chrono-explorers/chrono-p
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import {
+  CourierQuotes,
+  FoundationIntake,
+  OrderQueue,
+  ZenDirectory,
+} from "@/components/project-demos/client-sites";
+import { Resettable } from "@/components/project-demos/sample";
+import {
   EmployeeAttendanceDemo,
   ProjectScenario,
 } from "@/components/sections/project-demo";
@@ -61,6 +68,14 @@ function DemoContent({ study }: { study: ProjectCase }) {
   }
 
   switch (study.projectSlug) {
+    case "shipcouriers":
+      return <CourierQuotes />;
+    case "xpresseato":
+      return <OrderQueue />;
+    case "zen-imf":
+      return <ZenDirectory />;
+    case "garima-setu":
+      return <FoundationIntake />;
     case "employee-attendance":
       return <EmployeeAttendanceDemo />;
     case "carpool":
@@ -100,7 +115,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
         <Link href={`/projects/${study.slug}`} className={styles.projectLink}>
           <ArrowLeft size={17} aria-hidden="true" /> {study.name} case study
         </Link>
-        <header className={styles.caseHeader}>
+        <header className={demoStyles.intro}>
           <div>
             <h1 className={styles.heading}>
               {game ? `Play ${game}` : study.walkthrough.title}
@@ -113,7 +128,15 @@ export default async function DemoPage({ params }: DemoPageProps) {
           </div>
         </header>
 
-        <DemoContent study={study} />
+        {game ||
+        study.builtInDemo ||
+        study.projectSlug === "employee-attendance" ? (
+          <DemoContent study={study} />
+        ) : (
+          <Resettable key={study.slug}>
+            <DemoContent study={study} />
+          </Resettable>
+        )}
 
         <div className={styles.caseNext}>
           <Link href="/projects" className={styles.projectLink}>

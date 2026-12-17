@@ -1,0 +1,259 @@
+.sample {
+  --color: oklch(83% 0.13 var(--tone));
+  --ink: #0f151e;
+  --text: #f5f7fb;
+  --secondary: #afbaca;
+  --line: #35414f;
+  --tint: color-mix(in srgb, var(--color) 10%, var(--ink));
+  --surface: #171f2b;
+  color-scheme: dark;
+  background: var(--surface);
+  color: var(--text);
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.45rem);
+  padding: clamp(1rem, 3.2vw, 2.2rem);
+  border-top: 3px solid var(--color);
+  border-radius: 0.82rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+html[class~="light"] .sample {
+  --color: oklch(43% 0.13 var(--tone));
+  --ink: #f6f8fb;
+  --surface: #fff;
+  --text: #142135;
+  --secondary: #4d5d73;
+  --line: #cfd6df;
+  color-scheme: light;
+  box-shadow:
+    0 2px 8px #17233310,
+    0 0 0 1px #17233313;
+}
+.sample :where(*) {
+  min-width: 0;
+}
+.sample h2 {
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  line-height: 1.18;
+  font-weight: 650;
+  letter-spacing: -0.036em;
+}
+.sample h3,
+.sample strong {
+  font-weight: 640;
+}
+.sample p,
+.sample small {
+  color: var(--secondary);
+}
+.sample small {
+  display: block;
+  font-size: 0.87rem;
+}
+.sample label,
+.sample fieldset {
+  display: grid;
+  align-content: start;
+  gap: 0.38rem;
+  font-size: 0.91rem;
+  font-weight: 570;
+}
+.sample :is(input, select, textarea):not([type="checkbox"], [type="range"]) {
+  background: var(--ink);
+  color: var(--text);
+  border-radius: 0.48rem;
+  border: 1px solid var(--line);
+  padding: 0.62rem 0.72rem;
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 450;
+}
+.sample input[type="checkbox"] {
+  width: 1.12rem;
+  height: 1.12rem;
+  flex-shrink: 0;
+}
+.sample input[type="range"] {
+  width: 100%;
+  min-height: 38px;
+}
+.sample :is(input, progress) {
+  accent-color: var(--color);
+}
+.sample :is(button, a),
+.restart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border-radius: 0.5rem;
+  padding: 0.58rem 0.95rem;
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.38;
+  font-weight: 600;
+  cursor: pointer;
+  justify-self: start;
+}
+.sample button:hover:enabled,
+.sample a:hover {
+  border-color: var(--color);
+  background: var(--tint);
+  color: var(--color);
+}
+.sample :is([aria-pressed="true"], .primary) {
+  background: var(--color);
+  color: var(--ink);
+  border-color: var(--color);
+}
+.sample button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sample :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color);
+  outline-offset: 3px;
+}
+.sample output:not(:empty),
+.result {
+  display: block;
+  padding: 0.95rem 1.15rem;
+  background: var(--tint);
+  border-radius: 0.46rem;
+  color: var(--text);
+}
+.sample output strong {
+  display: block;
+}
+.sample pre,
+.sample code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.91rem;
+  font-family: ui-monospace, monospace;
+}
+.sample pre {
+  background: var(--ink);
+  padding: 1rem;
+  border-radius: 0.45rem;
+}
+.sample ul,
+.sample ol {
+  list-style: none;
+}
+.sample li,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.78rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.sample li:last-child {
+  border-bottom: 0;
+}
+.sample li:first-child {
+  padding-top: 0;
+}
+.sample label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.columns {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem clamp(1rem, 3.2vw, 2.2rem);
+}
+.stack {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.amount {
+  display: block;
+  font-size: clamp(1.5rem, 3.7vw, 2.55rem);
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+}
+.highlight {
+  color: var(--color);
+}
+.meter {
+  display: grid;
+  gap: 0.36rem;
+}
+.meter progress {
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  border: 0;
+  background: var(--line);
+  border-radius: 0.3rem;
+  overflow: hidden;
+}
+.meter progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.meter progress::-webkit-progress-value {
+  background: var(--color);
+}
+.play {
+  overflow-wrap: anywhere;
+}
+.restart {
+  margin-top: 0.7rem;
+  padding-inline: 0.35rem;
+  border: 0;
+  color: var(--signal);
+}
+.restart:hover {
+  text-decoration: underline;
+}
+.graph {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  justify-self: center;
+  color: var(--color);
+}
+.sample canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+@media (max-width: 32rem) {
+  .sample li .meter {
+    flex: 1 1 100%;
+  }
+  .sample :is(button, a) {
+    padding-inline: 0.7rem;
+  }
+}
+.scrollList {
+  max-height: 19.5rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0.55rem 0.25rem 0.25rem;
+}
+.scrollList li {
+  padding-block: 0.35rem;
+}

@@ -71,6 +71,27 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    slug: "shipcouriers",
+    name: "ShipCouriers",
+    group: "product",
+    platform: "Courier booking website",
+    summary:
+      "Compare delivery quotes for a parcel, select a service and check booking details before payment.",
+    details:
+      "A courier booking flow connecting package details, service selection and collection information.",
+    stack: ["React", "JavaScript", "REST APIs"],
+    year: "2024",
+    preview: {
+      frame: "browser",
+      bg: "#f4f7fc",
+      fg: "#152536",
+      accent: "#0372cb",
+      muted: "#dfe5ed",
+      font: "sans",
+      headline: "Compare courier quotes for your parcel.",
+    },
+  },
+  {
     slug: "employee-attendance",
     name: "ERP Portal",
     group: "product",

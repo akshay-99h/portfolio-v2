@@ -46,7 +46,7 @@ test("validates each field without relying on the document to provide valid JSON
     () => readContract(json({ "/x": { get: { responses: [] } } })),
     /responses must be an object/,
   );
-  throws(() => readContract(" ".repeat(2_000_000) + "{}"), /limit/);
+  throws(() => readContract(`${" ".repeat(2_000_000)}{}`), /limit/);
 });
 
 test("path parameters are inherited and operation parameters override them", () => {
