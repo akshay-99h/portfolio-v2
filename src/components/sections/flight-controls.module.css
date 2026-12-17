@@ -83,13 +83,28 @@
   color: #10251e;
   background: #8effd9;
 }
+.hint {
+  color: #ffdba4;
+  font-size: 0.76rem;
+  font-weight: 550;
+  text-align: center;
+}
+.hint[data-clear="true"] {
+  color: #8effd9;
+}
+.pilot button.return,
 .pilot button.home {
   color: #ffdc9c;
 }
+.pilot button.return:active,
 .pilot button.home:active {
   color: #17231b;
 }
 @media (min-width: 45.01rem) and (max-width: 60rem) and (pointer: fine) {
+  .pilot {
+    max-width: calc(100% - 2 * var(--gutter) - 9.5rem);
+    flex-wrap: wrap;
+  }
   .apron {
     bottom: 8.4rem;
   }
@@ -173,7 +188,7 @@
   }
 }
 @media (max-height: 23rem) and (orientation: landscape) {
-  .pilot:has(.home) {
+  .pilot {
     display: flex;
     width: auto;
     bottom: calc(4.05rem + env(safe-area-inset-bottom, 0px));
@@ -181,6 +196,13 @@
   .pilot button {
     min-height: 44px;
     flex: none;
+  }
+  .gauges {
+    gap: 0;
+    padding-block: 0.15rem;
+  }
+  .hint {
+    font-size: 0.7rem;
   }
   .pilot button svg {
     display: none;
