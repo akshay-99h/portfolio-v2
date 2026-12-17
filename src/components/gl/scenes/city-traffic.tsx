@@ -129,7 +129,7 @@ function advance(car: Car, cars: Car[], player: WorldPose, dt: number) {
   // and ease toward the median when the player overtakes or drives at us.
   const dx = player.x - point.x,
     dz = player.z - point.z;
-  if (dx * dx + dz * dz < 24 * 24) {
+  if (!player.flight && dx * dx + dz * dz < 24 * 24) {
     const heading = player.yaw - (player.slip ?? 0);
     const vx = Math.sin(heading) * player.speed,
       vz = Math.cos(heading) * player.speed;
@@ -323,7 +323,10 @@ export function CityTraffic({
       // A teleport or sudden boost can leave no reaction distance. Suppress
       // that car until it leaves the camera, never popping back into view.
       const parked = player.parked;
-      if (overlaps(car, player, !!parked) || (parked && overlaps(car, parked)))
+      if (
+        (!player.flight && overlaps(car, player, !!parked)) ||
+        (parked && overlaps(car, parked))
+      )
         car.cleared = true;
       else if (!visible) car.cleared = false;
       if (!visible || car.cleared) continue;

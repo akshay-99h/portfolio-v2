@@ -85,12 +85,25 @@ import {
   PULSE_BEAT,
   RELAYS,
 } from "@/lib/data/world-arcade";
+import {
+  boardAircraft,
+  leaveAircraft,
+  nearbyAircraft,
+  onAirfield,
+  routeToAircraft,
+} from "@/lib/data/world-boarding";
 import { GARAGE, GARAGE_ARRIVAL } from "@/lib/data/world-city";
 import {
   RALLY_ARRIVAL,
   WORLD_DIRECTORY,
   type WorldDirectoryPlace,
 } from "@/lib/data/world-directory";
+import {
+  type Aircraft,
+  returnFlight,
+  startFlight,
+  stepFlight,
+} from "@/lib/data/world-flight";
 import { queueJump, stepCar } from "@/lib/data/world-handling";
 import {
   freshStunt,
@@ -112,6 +125,7 @@ import {
 } from "@/lib/data/world-walking";
 import { DragHud } from "./drive-challenge";
 import motors from "./drive-challenge.module.css";
+import { ApronControls, FlightControls } from "./flight-controls";
 import { GaragePicker } from "./garage-picker";
 import { WorldEnd } from "./world-end";
 import { WorldArcade, WorldGame } from "./world-games";
@@ -279,6 +293,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     sprint: null,
     paused: false,
     parked: null,
+    flight: null,
+    walkRoute: null,
     mode: "tour",
     tourProgress: 0,
     introProgress: 0,
@@ -325,8 +341,12 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const stopMotion = useCallback(() => {
     pose.current.keys.clear();
 
-    pose.current.speed = 0;
-    pose.current.steering = 0;
+    // Pausing to look at the atlas should not stall an airplane mid-turn.
+    if (!pose.current.flight) {
+      pose.current.speed = 0;
+      pose.current.steering = 0;
+    }
+    pose.current.walkRoute = null;
     pose.current.slip = 0;
     drag.current = null;
     releaseJoystick();
@@ -339,7 +359,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     const night = theme.id === "night";
     clearRoverFromBuildings(current, night);
     if (current.parked && !canWalk(current.parked.x, current.parked.z, night)) {
-      const car = { ...current, ...current.parked };
+      const car = { ...current, ...current.parked, vehicle: "rover" as const };
       clearRoverFromBuildings(car, night);
       current.parked = { x: car.x, z: car.z, yaw: car.yaw };
       setParked(current.parked);
@@ -536,7 +556,13 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         refresh.current?.();
         return;
       }
-      updateMotor(current.paused || current.parked ? 0 : next.speed);
+      if (
+        current.flight &&
+        !current.paused &&
+        current.flight.phase !== "parked"
+      )
+        updateMotor(next.speed, current.flight.kind);
+      else updateMotor(current.paused || current.parked ? 0 : next.speed);
       setBoost(Math.round(current.stunt.boost));
       const stunt = pose.current.stunt;
       setPoints(stunt.points);
@@ -582,7 +608,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
           difference < 0.035 &&
           Math.abs(last.yaw - next.yaw) < 0.016 &&
           Math.abs(last.speed - next.speed) < 0.05 &&
-          last.dock === next.dock
+          last.dock === next.dock &&
+          last.phase === next.phase &&
+          last.walkingTo === next.walkingTo &&
+          Math.round(last.altitude ?? 0) === Math.round(next.altitude ?? 0)
         )
           return last;
         return next;
@@ -622,7 +651,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
   const directory = live ? WORLD_DIRECTORY : STATIC_PLACES;
   const chapter = touring && !ending ? CHAPTERS[chapterIndex] : undefined;
-  const inArcade = roaming && isArcadeCourt(position.x, position.z);
+  const piloting = vehicle === "jet" || vehicle === "helicopter";
+  const atAirport = roaming && vehicle === "rover" && onAirfield(position);
+  const inArcade =
+    roaming && vehicle === "rover" && isArcadeCourt(position.x, position.z);
   const relays = RELAYS.filter((relay) => arcade.trail.includes(relay)).length;
   const arcadeStatus =
     arcade.active === "circuit"
@@ -727,6 +759,13 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       return;
     }
     setFramedExhibit(null);
+    if (pose.current.flight) {
+      pose.current.flight = null;
+      pose.current.vehicle = "rover";
+      setVehicle("rover");
+      stopMotion();
+    }
+    pose.current.walkRoute = null;
     pose.current.parked = null;
     setParked(null);
     if (!roaming) {
@@ -867,7 +906,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     chosenCamera.current = true;
     pose.current.cameraView = next.id;
     pose.current.orbit =
-      next.id === "isometric" && isArcadeCourt(pose.current.x, pose.current.z)
+      next.id === "isometric" &&
+      !pose.current.flight &&
+      isArcadeCourt(pose.current.x, pose.current.z)
         ? -1.13
         : 0;
     pose.current.pitch = WORLD_START.pitch;
@@ -1006,6 +1047,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     stopMotion();
     setActive(null);
     pose.current.mode = "tour";
+    pose.current.flight = null;
+    pose.current.vehicle = "rover";
+    setVehicle("rover");
     pose.current.parked = null;
     setParked(null);
     setRoaming(false);
@@ -1073,6 +1117,82 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     refresh.current?.();
   }
 
+  function syncPilot() {
+    const current = pose.current;
+    current.orbit = 0;
+    current.pitch = WORLD_START.pitch;
+    setVehicle(current.vehicle);
+    setPosition({
+      x: current.x,
+      z: current.z,
+      yaw: current.yaw,
+      speed: current.speed,
+      dock: null,
+      phase: current.flight?.phase,
+      altitude: current.flight?.altitude,
+      walkingTo: current.walkRoute?.kind,
+    });
+    map.current?.focus({ preventScroll: true });
+    refresh.current?.();
+  }
+
+  function approachAircraft(kind: Aircraft) {
+    const current = pose.current;
+    if (current.paused || !current.parked || current.flight) return;
+    stopMotion();
+    if (boardAircraft(current, kind)) {
+      cancelRace();
+      setNearby(null);
+      setZoomOpen(false);
+      playCue("enter");
+    } else {
+      current.walkRoute = routeToAircraft(current, kind, theme.id === "night");
+    }
+    syncPilot();
+  }
+
+  function disembark() {
+    const current = pose.current;
+    if (current.paused || !leaveAircraft(current)) return;
+    stopMotion();
+    playCue("dock");
+    syncPilot();
+  }
+
+  function takeOff() {
+    const { flight, paused } = pose.current;
+    if (paused || flight?.phase !== "parked") return;
+    stopMotion();
+    startFlight(flight);
+    playCue("enter");
+    syncPilot();
+  }
+
+  function land() {
+    const { flight, paused } = pose.current;
+    if (paused || flight?.phase !== "flying") return;
+    stopMotion();
+    returnFlight(flight);
+    playCue("checkpoint");
+    syncPilot();
+  }
+
+  function holdAction(
+    event: PointerEvent<HTMLButtonElement>,
+    action: "brake" | "boost",
+  ) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    map.current?.focus({ preventScroll: true });
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pose.current.keys.set(`action:${event.pointerId}`, action);
+    refresh.current?.();
+  }
+
+  function releaseAction(event: PointerEvent<HTMLButtonElement>) {
+    pose.current.keys.delete(`action:${event.pointerId}`);
+  }
+
   function toggleWalking() {
     const current = pose.current;
     if (
@@ -1117,7 +1237,11 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     setFramedExhibit(null);
     const input = new Set([direction]);
     const current = pose.current;
-    if (direction === "left" || direction === "right") {
+    current.walkRoute = null;
+    if (current.flight) {
+      for (let i = 0; i < 6; i++)
+        stepFlight(current, current.flight, input, 0.036, current.analog);
+    } else if (direction === "left" || direction === "right") {
       current.orbit += direction === "left" ? 0.12 : -0.12;
     } else {
       for (let step = 0; step < 6; step++) {
@@ -1197,6 +1321,27 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         if (!event.repeat) shift();
       }
       return;
+    }
+    if (pose.current.flight && (key === " " || key === "g" || key === "l")) {
+      event.preventDefault();
+      if (!event.repeat) {
+        if (key === " ") takeOff();
+        if (key === "g") disembark();
+        if (key === "l") land();
+      }
+      return;
+    }
+    if (
+      pose.current.parked &&
+      !pose.current.flight &&
+      (key === "g" || key === "e" || key === "enter")
+    ) {
+      const kind = nearbyAircraft(pose.current);
+      if (kind) {
+        event.preventDefault();
+        if (!event.repeat) approachAircraft(kind);
+        return;
+      }
     }
     if ((key === " " || key === "g") && pose.current.vehicle === "rover") {
       event.preventDefault();
@@ -1572,7 +1717,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 data-zoom-open={zoomOpen}
               >
                 <WorldMinimap
-                  parked={parked}
+                  parked={piloting ? null : parked}
                   position={position}
                   checkpoint={checkpoint}
                   theme={theme}
@@ -1622,21 +1767,38 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
               </div>
               <p
                 className={
-                  hasDriven || sprinting || checkpoint !== null
+                  hasDriven ||
+                  sprinting ||
+                  atAirport ||
+                  piloting ||
+                  checkpoint !== null
                     ? "sr-only"
                     : styles.instructions
                 }
                 id="world-instructions"
               >
-                <span className={styles.keyboardInstructions}>
-                  <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or arrow
-                  keys to drive. Drag to look around. <Kbd>C</Kbd> changes
-                  camera. Jump again while steering to flip. Hold <Kbd>S</Kbd>{" "}
-                  and boost in the air to climb.
-                </span>
-                <span className={styles.touchInstructions}>
-                  Drag the joystick to drive. Swipe the scene to look around.
-                </span>
+                {piloting ? (
+                  "Space to take off. Use W and S to change speed, A and D to turn, Shift to climb and F to descend. Press L to return and land, then G to get out."
+                ) : atAirport ? (
+                  parked ? (
+                    "Use the joystick or WASD to walk up to either aircraft, then press G or tap Board."
+                  ) : (
+                    "Press G or tap Get out to fly, then walk up to an aircraft."
+                  )
+                ) : (
+                  <>
+                    <span className={styles.keyboardInstructions}>
+                      <Kbd>W</Kbd> <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> or
+                      arrow keys to drive. Drag to look around. <Kbd>C</Kbd>{" "}
+                      changes camera. Jump again while steering to flip. Hold{" "}
+                      <Kbd>S</Kbd> and boost in the air to climb.
+                    </span>
+                    <span className={styles.touchInstructions}>
+                      Drag the joystick to drive. Swipe the scene to look
+                      around.
+                    </span>
+                  </>
+                )}
               </p>
               {!framedExhibit && (checkpoint !== null || lastTime !== null) && (
                 <div className={styles.raceHud}>
@@ -1673,6 +1835,24 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                   </strong>
                   <span>{arcadeStatus}</span>
                 </output>
+              )}
+              {atAirport && parked && (
+                <ApronControls
+                  position={position}
+                  onApproach={approachAircraft}
+                />
+              )}
+              {piloting && (
+                <FlightControls
+                  kind={vehicle}
+                  position={position}
+                  launch={takeOff}
+                  land={land}
+                  leave={disembark}
+                  hold={holdAction}
+                  release={releaseAction}
+                  tap={tapDirection}
+                />
               )}
               {sprinting ? (
                 <DragHud
@@ -1729,23 +1909,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                             aria-keyshortcuts={
                               action === "brake" ? "F" : "Shift"
                             }
-                            onPointerDown={(event) => {
-                              event.preventDefault();
-                              map.current?.focus({ preventScroll: true });
-                              event.currentTarget.setPointerCapture(
-                                event.pointerId,
-                              );
-                              pose.current.keys.set(
-                                `action:${event.pointerId}`,
-                                action,
-                              );
-                              refresh.current?.();
-                            }}
-                            onLostPointerCapture={(event) =>
-                              pose.current.keys.delete(
-                                `action:${event.pointerId}`,
-                              )
-                            }
+                            onPointerDown={(event) => holdAction(event, action)}
+                            onLostPointerCapture={releaseAction}
                             onClick={(event) => {
                               if (event.detail === 0) tapDirection(action);
                             }}
@@ -1770,9 +1935,22 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                           <button
                             type="button"
                             onClick={toggleWalking}
-                            aria-keyshortcuts="G"
+                            aria-keyshortcuts={
+                              parked && nearbyAircraft(position)
+                                ? undefined
+                                : "G"
+                            }
                           >
-                            {parked ? "Get in" : "Get out"} <Kbd>G</Kbd>
+                            {parked
+                              ? atAirport
+                                ? "Get in car"
+                                : "Get in"
+                              : atAirport
+                                ? "Get out to fly"
+                                : "Get out"}{" "}
+                            {(!parked || !nearbyAircraft(position)) && (
+                              <Kbd>G</Kbd>
+                            )}
                           </button>
                         )}
                       {parked && !closeToCar(position, parked) && (
@@ -1803,7 +1981,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 data-actions={
                   !framedExhibit && vehicle === "rover" && !inArcade
                 }
-                hidden={sprinting}
+                hidden={sprinting || piloting}
               >
                 <p aria-live="polite" className="sr-only">
                   {dock && !framedExhibit
@@ -1869,41 +2047,52 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                   )
                 )}
               </div>
-              {!sprinting && !framedExhibit && (
-                <div
-                  aria-hidden="true"
-                  className={styles.joystick}
-                  ref={joystick}
-                  onPointerDown={(event) => {
-                    if (event.button !== 0 || joystickPointer.current !== null)
-                      return;
-                    event.preventDefault();
-                    map.current?.focus({ preventScroll: true });
-                    joystickPointer.current = event.pointerId;
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                    event.currentTarget.dataset.engaged = "true";
-                    moveJoystick(event);
-                  }}
-                  onPointerMove={moveJoystick}
-                  onLostPointerCapture={(event) => {
-                    if (joystickPointer.current === event.pointerId)
-                      releaseJoystick();
-                  }}
-                >
-                  <ArrowUp className={styles.stickForward} size={14} />
-                  <span className={styles.stickKnob} />
-                </div>
-              )}
+              {!sprinting &&
+                !framedExhibit &&
+                (!piloting || position.phase === "flying") && (
+                  <div
+                    aria-hidden="true"
+                    className={styles.joystick}
+                    ref={joystick}
+                    onPointerDown={(event) => {
+                      if (
+                        event.button !== 0 ||
+                        joystickPointer.current !== null
+                      )
+                        return;
+                      event.preventDefault();
+                      map.current?.focus({ preventScroll: true });
+                      joystickPointer.current = event.pointerId;
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      event.currentTarget.dataset.engaged = "true";
+                      moveJoystick(event);
+                    }}
+                    onPointerMove={moveJoystick}
+                    onLostPointerCapture={(event) => {
+                      if (joystickPointer.current === event.pointerId)
+                        releaseJoystick();
+                    }}
+                  >
+                    <ArrowUp className={styles.stickForward} size={14} />
+                    <span className={styles.stickKnob} />
+                  </div>
+                )}
               <fieldset
                 className={styles.directionPad}
-                hidden={sprinting || Boolean(framedExhibit)}
+                hidden={
+                  sprinting ||
+                  Boolean(framedExhibit) ||
+                  (piloting && position.phase !== "flying")
+                }
               >
                 <legend className="sr-only">
-                  {parked
-                    ? "Walk"
-                    : vehicle === "rover"
-                      ? "Drive the car"
-                      : "Steer the ship"}
+                  {piloting
+                    ? "Fly"
+                    : parked
+                      ? "Walk"
+                      : vehicle === "rover"
+                        ? "Drive the car"
+                        : "Steer the ship"}
                 </legend>
                 {DIRECTIONS.map(({ id, label, Icon }) => (
                   <button
@@ -1955,7 +2144,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
         {browsing && (
           <WorldPlaces
-            parked={parked}
+            parked={piloting ? null : parked}
             places={directory}
             position={position}
             roaming={roaming}

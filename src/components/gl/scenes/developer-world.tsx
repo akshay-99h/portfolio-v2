@@ -41,7 +41,18 @@ import {
 } from "@/lib/data/developer-world";
 import type { VehicleSpec } from "@/lib/data/garage";
 import type { GroundArcadeState, GroundTile } from "@/lib/data/world-arcade";
-import { AIRPORT, CAPE, GARAGE } from "@/lib/data/world-city";
+import {
+  followWalkRoute,
+  onAirfield,
+  type Pilot,
+  type WalkRoute,
+} from "@/lib/data/world-boarding";
+import { AIRPORT, AIRPORT_ARRIVAL, CAPE, GARAGE } from "@/lib/data/world-city";
+import {
+  type Aircraft,
+  type FlightPhase,
+  stepFlight,
+} from "@/lib/data/world-flight";
 import { stepCar } from "@/lib/data/world-handling";
 import {
   type Sprint,
@@ -83,6 +94,8 @@ type WorldPose = WorldDrivePose & {
   stunt: Stunt;
   paused: boolean;
   parked: ParkedCar | null;
+  flight: Pilot | null;
+  walkRoute: WalkRoute | null;
 };
 
 type WorldTelemetry = {
@@ -91,6 +104,9 @@ type WorldTelemetry = {
   yaw: number;
   speed: number;
   dock: WorldDockId | null;
+  phase?: FlightPhase;
+  altitude?: number;
+  walkingTo?: Aircraft;
 };
 
 type DeveloperWorldProps = {
@@ -785,7 +801,7 @@ function WorldModel({
   const sceneCamera = useThree((state) => state.camera);
   const perspective = useRef(sceneCamera);
   const isometric = useMemo(
-    () => new OrthographicCamera(-4, 4, 4, -4, 0.1, 140),
+    () => new OrthographicCamera(-4, 4, 4, -4, 0.1, 320),
     [],
   );
   const invalidate = useThree((state) => state.invalidate);
@@ -797,6 +813,7 @@ function WorldModel({
       satellite: new Vector3(),
       tangent: new Vector3(),
       initialized: false,
+      piloting: false,
       lastView: "tour" as WorldCameraView | "tour" | "monitor" | "garage",
       nearby: null as WorldPlaceId | null,
       wheelSpin: 0,
@@ -816,10 +833,12 @@ function WorldModel({
     };
   }, [canvas, connect, invalidate, onUnavailable]);
 
-  useFrame(({ camera: currentCamera, set, size, clock }, delta) => {
+  useFrame(({ camera: currentCamera, set, size, clock, scene }, delta) => {
     const current = pose.current;
     const roaming = current.mode === "roam";
     const parked = roaming ? current.parked : null;
+    const flight = roaming ? current.flight : null;
+    const airfield = roaming && !flight && onAirfield(current);
     const view = roaming
       ? garageOpen
         ? "garage"
@@ -832,6 +851,8 @@ function WorldModel({
     const dt = Math.min(delta || 1 / 30, 0.067);
     const switchView = view !== state.lastView;
     const visualCut =
+      !!flight !== state.piloting ||
+      (flight && view === "first") ||
       (switchView &&
         (view === "garage" ||
           state.lastView === "garage" ||
@@ -846,6 +867,7 @@ function WorldModel({
     const easing =
       state.initialized && !visualCut ? 1 - Math.exp(-9.5 * dt) : 1;
     state.lastView = view;
+    state.piloting = !!flight;
     const { look, targetLook, eye, satellite, tangent } = state;
     const aspect = size.width / Math.max(size.height, 1);
     const zoomScale = 100 / current.zoom;
@@ -868,11 +890,12 @@ function WorldModel({
               15,
             )
           : 0;
-      const span =
-        Math.max(
-          4.6,
-          (2.85 + Math.max(1.05 * downtown, 2.35 * arcadeFraming)) / aspect,
-        ) * zoomScale;
+      const span = flight
+        ? Math.max(11, 6.8 / aspect) * zoomScale
+        : Math.max(
+            4.6,
+            (2.85 + Math.max(1.05 * downtown, 2.35 * arcadeFraming)) / aspect,
+          ) * zoomScale;
       if (isometric.top !== span || isometric.right !== span * aspect) {
         isometric.left = -span * aspect;
         isometric.right = span * aspect;
@@ -885,7 +908,10 @@ function WorldModel({
         view === "first"
           ? MathUtils.clamp((aspect < 0.8 ? 68 : 57) * zoomScale, 39, 94)
           : view === "third" || view === "far"
-            ? (aspect < 0.8 ? 62 : 50) + Math.abs(current.speed) * 0.83
+            ? flight
+              ? (aspect < 0.8 ? 68 : 57) +
+                Math.min(7, Math.abs(current.speed) * 0.22)
+              : (aspect < 0.8 ? 62 : 50) + Math.abs(current.speed) * 0.83
             : 42;
       if (camera.fov !== fov || camera.aspect !== aspect) {
         camera.fov = fov;
@@ -906,7 +932,11 @@ function WorldModel({
           current.yaw = Math.PI;
         } else {
           const input = new Set(current.keys.values());
-          if (sailing)
+          if (input.size || current.analog.throttle || current.analog.steering)
+            current.walkRoute = null;
+          if (flight) {
+            stepFlight(current, flight, input, dt, current.analog);
+          } else if (sailing)
             stepWorldDrive(
               current,
               input,
@@ -914,6 +944,7 @@ function WorldModel({
               current.analog,
               theme.id === "night",
             );
+          else if (parked && current.walkRoute) followWalkRoute(current, dt);
           else if (parked)
             stepWalk(
               current,
@@ -944,12 +975,15 @@ function WorldModel({
           yaw: current.yaw,
           speed: current.speed,
           dock: nearbyDock(current)?.id ?? null,
+          phase: flight?.phase,
+          altitude: flight?.altitude,
+          walkingTo: current.walkRoute?.kind,
         });
       }
     }
 
     const nearby =
-      roaming && !sailing
+      roaming && !sailing && !flight
         ? nearbyWorldStop(current.x, current.z, theme.id === "night")
         : null;
     if (nearby !== state.nearby) {
@@ -958,11 +992,55 @@ function WorldModel({
     }
 
     const stunt = current.stunt;
-    const lift = roaming && !sailing ? stunt.height : 0;
+    const lift = flight?.altitude ?? (roaming && !sailing ? stunt.height : 0);
     let facing = current.yaw;
     if (roaming) {
       satellite.set(current.x, sailing ? -0.28 : 0.505 + lift, current.z);
-      if (view === "garage") {
+      if (flight) {
+        const jet = flight.kind === "jet";
+        const yaw = facing + current.orbit;
+        const height = lift + (jet ? 1.5 : 1.6);
+        if (view === "first") {
+          const seat = jet ? 2.4 : 0.86;
+          eye.set(
+            current.x + Math.sin(facing) * seat,
+            height,
+            current.z + Math.cos(facing) * seat,
+          );
+          targetLook.set(
+            eye.x + Math.sin(yaw) * 4,
+            eye.y - 4 * (current.pitch + flight.pitch * 0.76),
+            eye.z + Math.cos(yaw) * 4,
+          );
+        } else if (view === "isometric") {
+          const azimuth = Math.PI / 4 + current.orbit;
+          targetLook.set(current.x, height, current.z);
+          eye.set(
+            current.x + Math.sin(azimuth) * 48,
+            height + 43,
+            current.z + Math.cos(azimuth) * 48,
+          );
+        } else {
+          // Keep the wings and rotor in the shorter dimension of the viewport.
+          const far = view === "far";
+          const distance =
+            Math.max(jet ? 12.8 : 10.6, (jet ? 8.8 : 7.2) / aspect) *
+            Math.max(0.8, zoomScale) *
+            (far ? 1.65 : 1);
+          const elevation = Math.min(1.39, current.pitch + (far ? 0.52 : 0.24));
+          const lead = Math.min(distance * 0.13, 2.6) * Math.cos(current.orbit);
+          targetLook.set(
+            current.x + Math.sin(facing) * lead,
+            height + 0.42,
+            current.z + Math.cos(facing) * lead,
+          );
+          eye.set(
+            targetLook.x - Math.sin(yaw) * distance * Math.cos(elevation),
+            targetLook.y + Math.sin(elevation) * distance,
+            targetLook.z - Math.cos(yaw) * distance * Math.cos(elevation),
+          );
+        }
+      } else if (view === "garage") {
         const narrow = aspect < 0.8;
         const landscape = size.height <= 576 && size.width >= 560;
         const offset = landscape ? 1.04 : 0;
@@ -1024,16 +1102,43 @@ function WorldModel({
           (aspect < 0.8 ? 0.56 : 0.12);
       } else {
         const far = view === "far";
-        const distance =
+        // Show both aircraft on arrival, then track closer as the pilot
+        // approaches either cabin. Portrait screens need more room for wings.
+        const apron =
+          airfield && !far
+            ? 1 -
+              MathUtils.smoothstep(
+                Math.hypot(
+                  current.x - AIRPORT_ARRIVAL.x,
+                  current.z - AIRPORT_ARRIVAL.z,
+                ),
+                0.95,
+                parked ? 4.4 : 8,
+              )
+            : 0;
+        const drivingDistance =
           Math.max(
             sailing ? 6.25 : parked ? 3.15 : 4.78,
             (parked ? 1.94 : 2.75) / aspect,
           ) *
+          (far ? 1.68 : 1) *
+          (airfield ? (parked ? 1.65 : 1.95) : 1);
+        const overview = Math.max(
+          size.height < 400 ? 18 : 12.4,
+          (aspect < 0.8 ? 15.6 : 19.8) / aspect,
+        );
+        const distance =
           zoomScale *
-          (far ? 1.68 : 1);
+          MathUtils.lerp(
+            drivingDistance,
+            Math.max(drivingDistance, overview),
+            apron * (parked ? 0.75 : 1),
+          );
         const pitch = Math.min(
           1.25,
-          current.pitch + (far ? 0.29 : 0) + (sailing ? 0.13 : 0),
+          current.pitch +
+            (far ? 0.29 : 0) +
+            (sailing ? 0.13 : airfield ? 0.32 + apron * 0.14 : 0),
         );
         const horizontal = Math.cos(pitch) * distance;
         const chaseYaw = facing + Math.PI + current.orbit;
@@ -1193,8 +1298,15 @@ function WorldModel({
     if (sunlight.current) {
       const x = Math.round(satellite.x * 16) / 16;
       const z = Math.round(satellite.z * 16) / 16;
-      lightTarget.position.set(x, 0, z);
-      sunlight.current.position.set(x - 11, 8, z - 10);
+      const height = flight?.altitude ?? 0;
+      lightTarget.position.set(x, height, z);
+      sunlight.current.position.set(x - 11, height + 8, z - 10);
+    }
+    // At cruising altitude the ground-level fog would hide entire islands.
+    if (scene.fog && "near" in scene.fog) {
+      const altitude = MathUtils.smoothstep(flight?.altitude ?? 0, 0, 16);
+      scene.fog.near = (theme.id === "night" ? 19 : 29) + 50 * altitude;
+      scene.fog.far = (theme.id === "night" ? 90 : 132) + 152 * altitude;
     }
     look.lerp(targetLook, easing);
     camera.position.lerp(eye, easing);
@@ -1244,7 +1356,7 @@ function WorldModel({
     if (driver.current) {
       const body = driver.current;
       const entering = !roaming && current.introProgress < BOARDING_END;
-      body.visible = entering || (!!parked && view !== "first");
+      body.visible = entering || (!!parked && !flight && view !== "first");
       door.current = 0;
       if (entering) {
         const frame = boarding(current.introProgress / BOARDING_END);
@@ -1259,7 +1371,7 @@ function WorldModel({
         motion.current.seated = frame.seated;
         motion.current.pace = frame.pace;
         body.visible = frame.seated < 0.98;
-      } else if (parked) {
+      } else if (parked && !flight) {
         body.position.set(current.x, 0.184, current.z);
         body.rotation.y = current.yaw;
         motion.current.seated = 0;
@@ -1305,7 +1417,9 @@ function WorldModel({
       settling ||
       (roaming &&
         !current.paused &&
-        (current.sprint?.finish === null ||
+        ((flight && flight.phase !== "parked") ||
+          current.walkRoute ||
+          current.sprint?.finish === null ||
           stunt.duration > 0 ||
           (!parked && stunt.boost < 100) ||
           stunt.jumpQueued ||
@@ -1315,7 +1429,7 @@ function WorldModel({
           Math.abs(current.speed) > 0.01))
     )
       invalidate();
-  });
+  }, -1);
 
   const gates = WINDWARD_COURSE.checkpoints;
   const nextGate = checkpoint === null ? undefined : gates[checkpoint];
@@ -1348,7 +1462,7 @@ function WorldModel({
         <WorldGarage night={theme.id === "night"} />
       </group>
       <group position={[AIRPORT.x, 0, AIRPORT.z]}>
-        <WorldAirport night={theme.id === "night"} />
+        <WorldAirport pose={pose} night={theme.id === "night"} />
       </group>
       <group position={[CAPE.x, 0, CAPE.z]}>
         <WorldCape night={theme.id === "night"} />
@@ -1449,7 +1563,9 @@ function WorldModel({
           followCamera={freeDrive || activeExhibit === stop.id}
           lowered={!freeDrive && activeExhibit !== stop.id}
           {...exhibit}
-          onOpen={() => onProject(stop.href)}
+          onOpen={() => {
+            if (!pose.current.flight) onProject(stop.href);
+          }}
         />
       ))}
       {WORLD_STOPS.map((stop) => (
@@ -1458,7 +1574,7 @@ function WorldModel({
           {/* biome-ignore lint/a11y/noStaticElementInteractions: The selected place can also be opened from the HTML directory. */}
           <mesh
             onClick={(event) => {
-              if (pose.current.mode === "tour") return;
+              if (pose.current.mode === "tour" || pose.current.flight) return;
               event.stopPropagation();
               onSelect(stop.id);
             }}
@@ -1519,7 +1635,7 @@ function WorldModel({
             position={[0, 0.56, 0]}
             rotation={[0.1, Math.PI / 4, 0.12]}
             onClick={(event) => {
-              if (pose.current.mode !== "roam") return;
+              if (pose.current.mode !== "roam" || pose.current.flight) return;
               event.stopPropagation();
               onSelect(find.id);
             }}

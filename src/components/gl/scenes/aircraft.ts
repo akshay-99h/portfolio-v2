@@ -193,6 +193,9 @@ export function commuterJet(m: VehicleMesh) {
     m.rod([s * 0.516, 1.605, 2.684], [s * 0.48, 1.328, 2.993], 0.02, WHITE);
     m.sphere([0.075, 0.048, 0.061], [s * 0.82, 0.98, 0.478], "#fffbdd", "lamp");
   }
+}
+
+export function landingGear(m: VehicleMesh) {
   for (const x of [-0.815, 0.815, 0]) {
     const z = x ? -0.559 : 2.556;
     m.rod([x, 0.18, z], [x, 0.932, z], 0.045, STEEL);

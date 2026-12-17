@@ -1947,6 +1947,11 @@ html[class~="light"] .atlasViews button[aria-pressed="true"] {
   }
 }
 
+@media (max-height: 23rem) and (orientation: landscape) {
+  .hero .joystick {
+    bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
 @media (max-height: 28rem) and (orientation: landscape) {
   .hero .copy[data-compact="false"] {
     top: 47%;

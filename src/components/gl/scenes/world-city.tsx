@@ -260,7 +260,8 @@ function Skyline({
           glass+=warm*lamp*(.07+night)*(.49+.51*uv.y);
           vec3 color=mix(stone,glass,mask.x*mask.y);
           color*=mix(.63,1.,smoothstep(.16,2.5,world.y));
-          float fog=smoothstep(20.,mix(132.,90.,night),length(world-cameraPosition));
+          float high=smoothstep(12.,26.,cameraPosition.y);
+          float fog=smoothstep(20.+high*50.,mix(132.,90.,night)+high*152.,length(world-cameraPosition));
           gl_FragColor=vec4(mix(color,haze,fog),1.);
           #include <colorspace_fragment>
       }`}

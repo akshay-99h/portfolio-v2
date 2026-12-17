@@ -6,7 +6,14 @@ import {
   type WorldStopId,
 } from "./developer-world";
 import { ARCADE_ARRIVAL } from "./world-arcade";
-import { AIRPORT, CAPE, CITY_DOCK, GARAGE, GARAGE_ARRIVAL } from "./world-city";
+import {
+  AIRPORT,
+  AIRPORT_ARRIVAL,
+  CAPE,
+  CITY_DOCK,
+  GARAGE,
+  GARAGE_ARRIVAL,
+} from "./world-city";
 
 type Arrival = { x: number; z: number; yaw: number };
 
@@ -45,13 +52,14 @@ export const WORLD_DIRECTORY: WorldDirectoryPlace[] = [
   {
     id: AIRPORT.id,
     name: "Airport",
-    description: "Visit the runway and see the plane and helicopter up close.",
+    description:
+      "Get out of the car and walk up to the airplane or helicopter to fly it.",
     x: AIRPORT.x,
     z: AIRPORT.z,
     map: "city",
     destination: {
       kind: "arrival",
-      position: { x: AIRPORT.x - 9, z: AIRPORT.z, yaw: 0.43 },
+      position: AIRPORT_ARRIVAL,
     },
   },
   {
