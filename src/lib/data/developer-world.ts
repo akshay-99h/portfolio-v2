@@ -1,4 +1,8 @@
-import { AIRPORT_OBSTACLES } from "./airport.ts";
+import {
+  FIXED_AIRPORT_OBSTACLES,
+  HELICOPTER,
+  helicopterBody,
+} from "./airport.ts";
 import {
   AIRPORT,
   CAPE,
@@ -128,10 +132,10 @@ export const STATION_WALL_DEPTH = 1.33;
 export const STATION_WALL_OFFSET = -0.15;
 
 export const WORLD_ISLANDS = [
-  { id: "campus", x: 0, z: 0, width: 11.9, depth: 8.4 },
-  { id: "books", x: -9.6, z: -0.85, width: 5.5, depth: 7.4 },
-  { id: "experiments", x: 9.65, z: -2.37, width: 5.75, depth: 10.44 },
-  { id: "signal", x: 0, z: 7.15, width: 6.7, depth: 4.1 },
+  { id: "campus", x: 0, z: -1.15, width: 11.9, depth: 10.7 },
+  { id: "books", x: -9.6, z: -2.15, width: 5.75, depth: 10.4 },
+  { id: "experiments", x: 9.65, z: -1.05, width: 5.75, depth: 13.1 },
+  { id: "signal", x: -1.85, z: 7.95, width: 10.3, depth: 5.6 },
   { id: "basin", x: -22, z: -0.25, width: 17.2, depth: 13.4 },
   { id: "terraces", x: 23.7, z: -0.25, width: 18.2, depth: 15.2 },
   { id: "observatory", x: 0, z: -15, width: 18.2, depth: 15.2 },
@@ -222,7 +226,7 @@ export const WORLD_TOWERS = [
 
 const DAY_BUILDINGS = [
   GLASSWORKS,
-  ...AIRPORT_OBSTACLES.map((o) => ({
+  ...FIXED_AIRPORT_OBSTACLES.map((o) => ({
     ...o,
     x: o.x + AIRPORT.x,
     z: o.z + AIRPORT.z,
@@ -256,16 +260,21 @@ const NIGHT_BUILDINGS = [
   })),
 ];
 const ROVER_CLEARANCE = 0.3;
+export const HELIPAD = {
+  x: AIRPORT.x + HELICOPTER.x,
+  z: AIRPORT.z + HELICOPTER.z,
+  yaw: HELICOPTER.yaw,
+};
 
-function insideBuilding(
+export function insideBuilding(
   x: number,
   z: number,
   building: (typeof DAY_BUILDINGS)[number],
+  clearance = ROVER_CLEARANCE,
 ) {
   const deltaX = x - building.x;
   const deltaZ = z - building.z;
-  const range =
-    Math.max(building.width, building.depth) * 0.72 + ROVER_CLEARANCE;
+  const range = Math.max(building.width, building.depth) * 0.72 + clearance;
   if (Math.abs(deltaX) > range || Math.abs(deltaZ) > range) return false;
   const cos = Math.cos(building.yaw);
   const sin = Math.sin(building.yaw);
@@ -277,7 +286,7 @@ function insideBuilding(
     0,
     Math.abs(deltaX * sin + deltaZ * cos) - building.depth / 2,
   );
-  return alongWidth ** 2 + alongDepth ** 2 < ROVER_CLEARANCE ** 2;
+  return alongWidth ** 2 + alongDepth ** 2 < clearance ** 2;
 }
 
 export const WINDWARD_COURSE = {
@@ -422,7 +431,25 @@ function insideShore(x: number, z: number, shore: (typeof SHORES)[number]) {
   return inside;
 }
 
-export function canWalk(x: number, z: number, afterDark: boolean) {
+export function islandAt(x: number, z: number) {
+  return SHORES.find((shore) => insideShore(x, z, shore));
+}
+
+// A helicopter away from its pad must be solid at the new site only.
+// Pass null when testing terrain under the aircraft itself.
+export function canWalk(
+  x: number,
+  z: number,
+  afterDark: boolean,
+  helicopter: typeof HELIPAD | null = HELIPAD,
+) {
+  if (
+    helicopter &&
+    Math.abs(helicopter.x - x) < 4.5 &&
+    Math.abs(helicopter.z - z) < 4.5 &&
+    insideBuilding(x, z, helicopterBody(helicopter))
+  )
+    return false;
   if (
     z < -50 &&
     x >= -96 &&
@@ -437,11 +464,18 @@ export function canWalk(x: number, z: number, afterDark: boolean) {
         Math.abs(x - area.x) <= area.width / 2 + 0.08 &&
         Math.abs(z - area.z) <= area.depth / 2 - 0.06,
     ) ||
-      SHORES.some((shore) => insideShore(x, z, shore))) &&
+      islandAt(x, z) !== undefined) &&
     !(afterDark ? NIGHT_BUILDINGS : DAY_BUILDINGS).some((building) =>
       insideBuilding(x, z, building),
     )
   );
+}
+
+export function groundFor(player: { helicopter?: typeof HELIPAD }) {
+  return player.helicopter
+    ? (x: number, z: number, night: boolean) =>
+        canWalk(x, z, night, player.helicopter)
+    : canWalk;
 }
 
 export function clearRoverFromBuildings(
