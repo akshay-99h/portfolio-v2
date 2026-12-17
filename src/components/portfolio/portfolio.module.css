@@ -309,6 +309,12 @@
 }
 
 @media (max-width: 34rem) {
+  .cloud {
+    display: none;
+  }
+  .nav {
+    gap: 0.85rem;
+  }
   .headerInner {
     gap: 0.85rem;
   }

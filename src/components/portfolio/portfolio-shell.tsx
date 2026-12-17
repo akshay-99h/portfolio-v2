@@ -39,7 +39,16 @@ export function PortfolioShell({
           </Link>
           <nav aria-label="Main" className={styles.nav}>
             <Link href={`${home}#capabilities`}>Services</Link>
-            <Link href={other}>{otherLabel}</Link>
+            {!isSecurity && <Link href="/demos">Demos</Link>}
+            <Link href={other} aria-label={otherLabel}>
+              {isSecurity ? (
+                otherLabel
+              ) : (
+                <span>
+                  Security<span className={styles.cloud}> &amp; Cloud</span>
+                </span>
+              )}
+            </Link>
           </nav>
           <Link href={contact} className={styles.headerContact}>
             Contact <ArrowUpRight size={15} aria-hidden="true" />
