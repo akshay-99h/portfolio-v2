@@ -1,8 +1,9 @@
 "use client";
 
-import { Maximize2, Wrench } from "lucide-react";
+import { Helicopter, Maximize2, Plane, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 import type { WorldTelemetry } from "@/components/gl/scenes/developer-world";
+import { HELICOPTER, JET } from "@/lib/data/airport";
 import {
   coastline,
   DAY_FINDS,
@@ -17,6 +18,7 @@ import {
   type WorldVehicle,
 } from "@/lib/data/developer-world";
 import { ARCADE_ARRIVAL } from "@/lib/data/world-arcade";
+import { onAirfield } from "@/lib/data/world-boarding";
 import {
   AIRPORT,
   CANALS,
@@ -24,17 +26,28 @@ import {
   STREETS,
   type Street,
 } from "@/lib/data/world-city";
+import { FLIGHT_LIMITS } from "@/lib/data/world-flight";
 import type { WorldTheme } from "@/lib/data/world-themes";
+import flightStyles from "./flight-minimap.module.css";
 import styles from "./world-hero.module.css";
 
-const islandShapes = WORLD_ISLANDS.map((island, index) => ({
-  id: island.id,
-  points: coastline(island.width, island.depth, index * 2.3 + 1)
+const islandShapes = WORLD_ISLANDS.map((island, index) => {
+  const points = coastline(island.width, island.depth, index * 2.3 + 1)
     .map(
       ([x, z]) => `${(x + island.x).toFixed(2)},${(z + island.z).toFixed(2)}`,
     )
-    .join(" "),
-}));
+    .join(" ");
+  return <polygon key={island.id} points={points} />;
+});
+const bridges = WORLD_BRIDGES.map(({ x, z, width, depth }) => (
+  <rect
+    key={`${x}:${z}`}
+    x={x - width / 2}
+    y={z - depth / 2}
+    width={width}
+    height={depth}
+  />
+));
 
 // The southern archipelago keeps its original scale when new islands are added.
 const southernView = { x: -68, z: -59, width: 153, height: 108 };
@@ -70,6 +83,7 @@ function paths(streets: Street[]) {
   return [...byWidth];
 }
 const streets = paths(STREETS);
+const mainRoads = streets.filter(([width]) => width >= 4);
 const cityLayer = (
   <g fill="none" strokeLinecap="round" strokeLinejoin="round">
     {paths(CANALS).map(([width, d]) => (
@@ -78,17 +92,15 @@ const cityLayer = (
     {streets.map(([width, d]) => (
       <path key={width} d={d} stroke="#293f46" strokeWidth={width} />
     ))}
-    {streets
-      .filter(([width]) => width >= 4)
-      .map(([width, d]) => (
-        <path
-          key={width}
-          d={d}
-          stroke="#ffe5a0"
-          strokeWidth=".62"
-          strokeDasharray="2 1.5"
-        />
-      ))}
+    {mainRoads.map(([width, d]) => (
+      <path
+        key={width}
+        d={d}
+        stroke="#ffe5a0"
+        strokeWidth=".62"
+        strokeDasharray="2 1.5"
+      />
+    ))}
     <g transform={`translate(${AIRPORT.x} ${AIRPORT.z})`}>
       <rect fill="#95a8ab" x="-21" y="-4" width="42" height="16" />
       <rect fill="#273c42" x="-22" y="-11" width="44" height="6" />
@@ -106,6 +118,112 @@ const cityLayer = (
     />
   </g>
 );
+
+// Keep north up and the entire flight envelope in view, even when crossing
+// the sea between the two regions. Leave a margin for the aircraft symbol.
+const { left, right, top, bottom } = FLIGHT_LIMITS;
+const chartRatio = southernView.width / southernView.height;
+const chartHeight = Math.max(
+  bottom - top + 80,
+  (right - left + 80) / chartRatio,
+);
+const chartWidth = chartHeight * chartRatio;
+const chartView = [
+  (left + right - chartWidth) / 2,
+  (top + bottom - chartHeight) / 2,
+  chartWidth,
+  chartHeight,
+].join(" ");
+const compass = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+const chartTerrain = (
+  <>
+    <g fill="#27605f" stroke="#78c9b8" strokeWidth="2.4">
+      {islandShapes}
+    </g>
+    <g fill="#78c9b8">{bridges}</g>
+    <g stroke="#193a40" fill="none">
+      {mainRoads.map(([width, d]) => (
+        <path key={width} d={d} strokeWidth={width} />
+      ))}
+    </g>
+  </>
+);
+
+function FlightChart({
+  position,
+  heading,
+  onExpand,
+}: {
+  position: WorldTelemetry;
+  heading: number;
+  onExpand?: () => void;
+}) {
+  const { x, z } = position;
+  // The scene measures yaw from south toward east. Bearings start at north.
+  const course = Math.round(180 - heading) % 360;
+  const bearing =
+    (360 + (Math.atan2(AIRPORT.x - x, z - AIRPORT.z) * 180) / Math.PI) % 360;
+  const near =
+    Math.abs(AIRPORT.x - x) <= AIRPORT.width / 2 &&
+    Math.abs(AIRPORT.z - z) <= AIRPORT.depth / 2;
+  return (
+    <MinimapPanel
+      label="Flight map"
+      district
+      title={`${String(course).padStart(3, "0")}°`}
+      detail={
+        near ? "Airport" : `Airport ${compass[Math.round(bearing / 45) % 8]}`
+      }
+      onExpand={onExpand}
+    >
+      <svg
+        className={`${styles.mapSvg} ${flightStyles.chart}`}
+        data-southeast={x > right - 96 && z > bottom - 96}
+        viewBox={chartView}
+        role="img"
+        aria-label={`North up. Heading ${course} degrees. ${near ? "At airport." : `Airport bearing ${Math.round(bearing) % 360} degrees.`}`}
+      >
+        {chartTerrain}
+        <path
+          d={`M${x} ${z} L${AIRPORT.x} ${AIRPORT.z}`}
+          stroke="#ffd08c"
+          strokeDasharray="10 8"
+          strokeWidth="4"
+        />
+        <g transform={`translate(${AIRPORT.x} ${AIRPORT.z})`}>
+          <title>Airport</title>
+          <g className={flightStyles.symbol}>
+            <circle
+              r="24"
+              fill={near ? "#12232f" : "#ffc57b"}
+              stroke="#ffc57b"
+              strokeWidth="4"
+            />
+            {!near && (
+              <path
+                d="M-16 -3H-6L3 -18H8L4 -3H15Q22 0 15 3H4L8 18H3L-6 3H-16L-20 9V-9Z"
+                fill="#12232f"
+              />
+            )}
+          </g>
+        </g>
+        <g
+          transform={`translate(${x} ${z}) rotate(${-heading})`}
+          data-player-marker=""
+        >
+          <path
+            className={flightStyles.symbol}
+            d="M0 22L-15 -13L0 -8L15 -13Z"
+            fill="#ffffff"
+            stroke="#071d25"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+        </g>
+      </svg>
+    </MinimapPanel>
+  );
+}
 
 type Atlas = {
   view: AtlasView;
@@ -132,6 +250,15 @@ export function WorldMinimap({
   atlas?: Atlas;
   onExpand?: () => void;
 }) {
+  const heading =
+    (Math.atan2(Math.sin(position.yaw), Math.cos(position.yaw)) * 180) /
+    Math.PI;
+  if (!atlas && (vehicle === "jet" || vehicle === "helicopter")) {
+    return (
+      <FlightChart position={position} heading={heading} onExpand={onExpand} />
+    );
+  }
+  const atAirport = !atlas && vehicle === "rover" && onAirfield(position);
   const city = atlas ? atlas.view === "city" : position.z <= -50;
   const district =
     !atlas &&
@@ -149,9 +276,6 @@ export function WorldMinimap({
   const found = finds.filter(({ id }) => visited.has(id)).length;
   const remaining = finds.length - found;
   const marker = district ? 0.57 : 1.65;
-  const heading =
-    (Math.atan2(Math.sin(position.yaw), Math.cos(position.yaw)) * 180) /
-    Math.PI;
   const bounds = atlas
     ? ATLAS_BOUNDS[atlas.view]
     : city
@@ -173,35 +297,40 @@ export function WorldMinimap({
       viewBox={`${bounds.x} ${bounds.z} ${bounds.width} ${bounds.height}`}
       role="img"
       aria-label={
-        city
-          ? "City roads and canals. The gold bay marks the garage. The white arrow shows your position."
-          : atlas
-            ? "Island coastlines, bridges, docks, and discoveries."
-            : district
-              ? `East Bank streets. Pink diamonds mark night discoveries. You are the white arrow. ${found} of ${finds.length} discovered.`
-              : `You are the white arrow. Diamonds show discoveries. Aqua squares mark docks. The plus sign marks the Arcade. ${found} of ${finds.length} discovered.`
+        atAirport
+          ? "Airport. Icons show the airplane and helicopter. The white arrow shows your position."
+          : city
+            ? "City roads and canals. The gold bay marks the garage. The white arrow shows your position."
+            : atlas
+              ? "Island coastlines, bridges, docks, and discoveries."
+              : district
+                ? `East Bank streets. Pink diamonds mark night discoveries. You are the white arrow. ${found} of ${finds.length} discovered.`
+                : `You are the white arrow. Diamonds show discoveries. Aqua squares mark docks. The plus sign marks the Arcade. ${found} of ${finds.length} discovered.`
       }
     >
-      {islandShapes.map(({ id, points }) => (
-        <polygon
-          fill={theme.ground}
-          stroke="#b2bda0"
-          strokeWidth=".5"
-          key={id}
-          points={points}
-        />
-      ))}
-      {WORLD_BRIDGES.map(({ x, z, width, depth }) => (
-        <rect
-          key={`${x}:${z}`}
-          x={x - width / 2}
-          y={z - depth / 2}
-          width={width}
-          height={depth}
-          fill="#c6baa6"
-        />
-      ))}
+      <g fill={theme.ground} stroke="#b2bda0" strokeWidth=".5">
+        {islandShapes}
+      </g>
+      <g fill="#c6baa6">{bridges}</g>
       {city && cityLayer}
+      {atAirport && (
+        <g transform={`translate(${AIRPORT.x} ${AIRPORT.z})`} color="#0b202b">
+          <circle cx={JET.x} cy={JET.z} r="3.7" fill="#f6faff" />
+          <Plane
+            x={JET.x - 2.75}
+            y={JET.z - 2.75}
+            size={5.5}
+            strokeWidth="2.8"
+          />
+          <circle cx={HELICOPTER.x} cy={HELICOPTER.z} r="3.7" fill="#8effd9" />
+          <Helicopter
+            x={HELICOPTER.x - 2.75}
+            y={HELICOPTER.z - 2.75}
+            size={5.5}
+            strokeWidth="2.8"
+          />
+        </g>
+      )}
       {city && !atlas && (
         <Wrench
           x={GARAGE.x - 2.1}
@@ -338,28 +467,58 @@ export function WorldMinimap({
   }
 
   return (
-    <aside
-      className={styles.minimap}
-      aria-label="Discovery minimap"
-      data-district={district || city}
-    >
-      <div className={styles.mapCaption}>
-        <span>
-          {city
+    <MinimapPanel
+      label="Discovery minimap"
+      district={district || city}
+      onExpand={onExpand}
+      title={
+        atAirport
+          ? "Airport"
+          : city
             ? "City"
             : district
               ? "East Bank"
               : vehicle === "ship"
                 ? "Ship"
-                : "Free drive"}
-        </span>
-        <span>
-          {city
-            ? "North ↑"
-            : district
-              ? `${found}/${finds.length} found`
-              : `${remaining} left to find`}
-        </span>
+                : "Free drive"
+      }
+      detail={
+        city
+          ? "North ↑"
+          : district
+            ? `${found}/${finds.length} found`
+            : `${remaining} left to find`
+      }
+    >
+      {graphic}
+    </MinimapPanel>
+  );
+}
+
+function MinimapPanel({
+  label,
+  title,
+  detail,
+  district,
+  children,
+  onExpand,
+}: {
+  label: string;
+  title: string;
+  detail: string;
+  district: boolean;
+  children: ReactNode;
+  onExpand?: () => void;
+}) {
+  return (
+    <aside
+      className={styles.minimap}
+      aria-label={label}
+      data-district={district}
+    >
+      <div className={styles.mapCaption}>
+        <span>{title}</span>
+        <span>{detail}</span>
       </div>
       {onExpand ? (
         <button
@@ -369,11 +528,11 @@ export function WorldMinimap({
           aria-keyshortcuts="M"
           onClick={onExpand}
         >
-          {graphic}
+          {children}
           <Maximize2 aria-hidden="true" size={13} />
         </button>
       ) : (
-        graphic
+        children
       )}
     </aside>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Aircraft } from "@/lib/data/world-flight";
 import type { WorldTheme } from "@/lib/data/world-themes";
 
 const SOUND = {
@@ -41,6 +42,8 @@ type SoundEngine = {
   music: GainNode;
   motor: OscillatorNode;
   motorGain: GainNode;
+  rotor: OscillatorNode;
+  pulses: GainNode;
 };
 
 function playNote(
@@ -109,6 +112,12 @@ function makeSoundEngine(): SoundEngine {
   music.connect(master);
   motor.connect(motorGain).connect(master);
   motor.start();
+  // Amplitude modulation adds a blade beat only while the helicopter is powered.
+  const rotor = context.createOscillator();
+  const pulses = context.createGain();
+  pulses.gain.value = 0;
+  rotor.connect(pulses).connect(motorGain.gain);
+  rotor.start();
   noise.buffer = buffer;
   noise.loop = true;
   noise
@@ -117,7 +126,17 @@ function makeSoundEngine(): SoundEngine {
     .connect(master)
     .connect(context.destination);
   noise.start();
-  return { context, master, ambience, filter, music, motor, motorGain };
+  return {
+    context,
+    master,
+    ambience,
+    filter,
+    music,
+    motor,
+    motorGain,
+    rotor,
+    pulses,
+  };
 }
 
 export function useWorldAudio(theme: WorldTheme["id"]) {
@@ -151,17 +170,30 @@ export function useWorldAudio(theme: WorldTheme["id"]) {
     [theme],
   );
 
-  const updateMotor = useCallback((speed: number) => {
+  const updateMotor = useCallback((speed: number, aircraft?: Aircraft) => {
     const audio = engine.current;
     if (!audio) return;
-    const travel = Math.min(Math.abs(speed) / 8.2, 1);
+    const travel = Math.min(Math.abs(speed) / (aircraft ? 30 : 8.2), 1);
     const now = audio.context.currentTime;
-    audio.motor.frequency.setTargetAtTime(38 + 56 * travel, now, 0.075);
-    audio.motorGain.gain.setTargetAtTime(
-      audioOn.current && !document.hidden ? travel * 0.044 : 0,
+    const rotor = aircraft === "helicopter";
+    const audible = audioOn.current && !document.hidden;
+    audio.rotor.frequency.setTargetAtTime(9 + 4 * travel, now, 0.2);
+    audio.pulses.gain.setTargetAtTime(audible && rotor ? 0.024 : 0, now, 0.11);
+    audio.motor.frequency.setTargetAtTime(
+      aircraft === "jet"
+        ? 85 + 72 * travel
+        : rotor
+          ? 46 + 23 * travel
+          : 38 + 56 * travel,
       now,
-      0.11,
+      aircraft ? 0.2 : 0.075,
     );
+    const gain = rotor
+      ? 0.035
+      : aircraft
+        ? 0.017 + travel * 0.012
+        : travel * 0.044;
+    audio.motorGain.gain.setTargetAtTime(audible ? gain : 0, now, 0.11);
   }, []);
 
   const toggleSound = useCallback(async () => {

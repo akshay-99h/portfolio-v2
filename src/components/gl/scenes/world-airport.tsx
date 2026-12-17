@@ -1,10 +1,24 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
-import { type Group, RingGeometry, Vector3 } from "three";
+import { type RefObject, useEffect, useMemo, useRef } from "react";
+import {
+  AdditiveBlending,
+  BufferGeometry,
+  DoubleSide,
+  DynamicDrawUsage,
+  Float32BufferAttribute,
+  type Group,
+  MathUtils,
+  type Mesh,
+  type MeshBasicMaterial,
+  RingGeometry,
+  Vector3,
+} from "three";
 import { HANGAR, HELICOPTER, JET, TOWER } from "@/lib/data/airport";
-import { blades, commuterJet, helicopter } from "./aircraft";
+import { AIRPORT } from "@/lib/data/world-city";
+import { blades, commuterJet, helicopter, landingGear } from "./aircraft";
+import type { WorldPose } from "./developer-world";
 import { type VehicleMesh, VehicleParts } from "./vehicle-mesh";
 
 const NAVY = "#1e3446",
@@ -200,41 +214,214 @@ function hangar(m: VehicleMesh) {
   }
 }
 
-function RescueHelicopter({ night }: { night: boolean }) {
+type AirfieldProps = { night: boolean; pose: RefObject<WorldPose> };
+
+// Both wingtip ribbons share one draw call. Sample in airport coordinates so
+// each strip follows the actual turn instead of rotating rigidly with the jet.
+function wingTrails() {
+  const steps = 20;
+  const geometry = new BufferGeometry();
+  const stride = 2 * 3 * 3; // two wings, three vertices each, XYZ per vertex
+  const position = new Float32BufferAttribute(
+    new Float32Array(steps * stride),
+    3,
+  );
+  position.setUsage(DynamicDrawUsage);
+  const colors: number[] = [],
+    indices: number[] = [];
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    for (let side = 0; side < 2; side++) {
+      const j = 6 * i + 3 * side;
+      for (const alpha of [0, (1 - t) ** 2, 0]) colors.push(1, 1, 1, alpha);
+      if (i === 0) continue;
+      for (const k of [j, j + 1])
+        indices.push(k - 6, k, k + 1, k - 6, k + 1, k - 5);
+    }
+  }
+  geometry.setIndex(indices);
+  geometry.setAttribute("position", position);
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 4));
+  const previous = new Vector3(),
+    tip = new Vector3();
+  let filled = false;
+  return {
+    geometry,
+    update(jet: Group, show: boolean) {
+      if (!show) {
+        filled = false;
+        return;
+      }
+      if (!filled || previous.distanceToSquared(jet.position) >= 0.45 ** 2) {
+        position.array.copyWithin(stride, 0);
+        previous.copy(jet.position);
+      }
+      jet.updateMatrix();
+      for (let i = 0; i < 6; i++) {
+        const side = i < 3 ? -1 : 1;
+        tip
+          .set(side * 3.8 + ((i % 3) - 1) * 0.087, 1.16, -1.38)
+          .applyMatrix4(jet.matrix);
+        position.setXYZ(i, tip.x, tip.y, tip.z);
+      }
+      if (!filled) {
+        for (let i = 1; i < steps; i++)
+          position.array.copyWithin(i * stride, 0, stride);
+        filled = true;
+      }
+      position.needsUpdate = true;
+    },
+  };
+}
+
+function AircraftModels({ night, pose }: AirfieldProps) {
+  const jet = useRef<Group>(null);
+  const heli = useRef<Group>(null);
+  const gear = useRef<Group>(null);
   const rotor = useRef<Group>(null);
   const tail = useRef<Group>(null);
-  const location = useRef(new Vector3());
-  useFrame(({ clock, camera, invalidate }) => {
-    if (!rotor.current || !tail.current) return;
-    rotor.current.rotation.y = clock.elapsedTime * 7.5;
-    tail.current.rotation.y = -clock.elapsedTime * 15;
-    rotor.current.getWorldPosition(location.current);
-    if (camera.position.distanceToSquared(location.current) < 35 * 35)
-      invalidate();
+  const rotorSpeed = useRef(0);
+  const occupied = useRef(false);
+  const beacon = useRef<Mesh>(null);
+  const vapor = useRef<Mesh<BufferGeometry, MeshBasicMaterial>>(null);
+  const trails = useMemo(wingTrails, []);
+  useEffect(() => () => trails.geometry.dispose(), [trails]);
+  useFrame(({ clock, invalidate }, delta) => {
+    if (!jet.current || !heli.current) return;
+    const player = pose.current;
+    const flight = player.mode === "roam" ? player.flight : null;
+    // The apron is static except during a flight and the rotor wind-down.
+    if (!flight && !occupied.current && rotorSpeed.current < 0.02) return;
+    occupied.current = !!flight;
+    const flyingJet = flight?.kind === "jet";
+    const piloted = flyingJet ? jet.current : heli.current;
+    for (const [model, stand, y] of [
+      [jet.current, JET, 0.18],
+      [heli.current, HELICOPTER, 0.196],
+    ] as const) {
+      if (flight && model === piloted) {
+        model.visible = player.cameraView !== "first";
+        model.position.set(
+          player.x - AIRPORT.x,
+          y + flight.altitude,
+          player.z - AIRPORT.z,
+        );
+        model.rotation.set(flight.pitch, player.yaw, flight.roll, "YXZ");
+      } else {
+        model.visible = true;
+        model.position.set(stand.x, y, stand.z);
+        model.rotation.set(0, stand.yaw, 0, "YXZ");
+      }
+    }
+
+    if (gear.current) {
+      const retract = flyingJet
+        ? MathUtils.smoothstep(flight.altitude, 0.8, 5)
+        : 0;
+      gear.current.position.y = 0.72 * retract;
+      gear.current.scale.y = 1 - 0.76 * retract;
+      gear.current.visible = retract < 1;
+    }
+    if (vapor.current) {
+      const show = flyingJet && jet.current.visible && flight.altitude > 5;
+      vapor.current.visible = show;
+      trails.update(jet.current, show);
+      if (show) {
+        vapor.current.material.opacity =
+          MathUtils.smoothstep(flight.altitude, 5, 10) *
+          (0.26 + Math.min(0.45, Math.abs(flight.roll)));
+      }
+    }
+
+    // Integrate speed instead of multiplying elapsed time to avoid jumps
+    // in blade angle while spinning up, touching down or pausing the game.
+    const dt = player.paused ? 0 : Math.min(0.067, delta);
+    const powered = flight?.kind === "helicopter" && flight.phase !== "parked";
+    rotorSpeed.current = MathUtils.damp(
+      rotorSpeed.current,
+      powered ? 23 : 0,
+      powered ? 4 : 1.55,
+      dt,
+    );
+    if (rotor.current && tail.current && rotorSpeed.current > 0.02) {
+      rotor.current.rotation.y += dt * rotorSpeed.current;
+      tail.current.rotation.y -= dt * rotorSpeed.current * 2.5;
+      if (!player.paused && heli.current.visible) invalidate();
+    }
+    if (beacon.current) {
+      const cycle = clock.elapsedTime % 1.28;
+      beacon.current.visible =
+        !!flight &&
+        piloted.visible &&
+        (cycle < 0.085 || (cycle > 0.2 && cycle < 0.28));
+      if (beacon.current.visible) {
+        piloted.updateMatrix();
+        beacon.current.position
+          .set(0, flyingJet ? 2.88 : 2.276, flyingJet ? -3.65 : -3.576)
+          .applyMatrix4(piloted.matrix);
+      }
+    }
   });
   return (
-    <group
-      position={[HELICOPTER.x, 0.196, HELICOPTER.z]}
-      rotation={[0, HELICOPTER.yaw, 0]}
-    >
-      <VehicleParts build={helicopter} night={night} />
-      <group ref={rotor} position={[0, 2.42, 0]}>
-        <VehicleParts build={blades} />
-      </group>
+    <>
       <group
-        position={[0.21, 1.83, -3.385]}
-        scale={0.136}
-        rotation={[0, 0, Math.PI / 2]}
+        ref={jet}
+        position={[JET.x, 0.18, JET.z]}
+        rotation={[0, JET.yaw, 0]}
       >
-        <group ref={tail}>
-          <VehicleParts build={blades} />
+        <VehicleParts build={commuterJet} night={night} />
+        <group ref={gear}>
+          <VehicleParts build={landingGear} />
         </group>
       </group>
-    </group>
+      <mesh
+        ref={vapor}
+        geometry={trails.geometry}
+        visible={false}
+        frustumCulled={false}
+      >
+        <meshBasicMaterial
+          vertexColors
+          color="#e8f4ff"
+          side={DoubleSide}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh ref={beacon} visible={false}>
+        <sphereGeometry args={[0.092, 8, 6]} />
+        <meshBasicMaterial
+          color="#ff3323"
+          toneMapped={false}
+          blending={AdditiveBlending}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <group
+        ref={heli}
+        position={[HELICOPTER.x, 0.196, HELICOPTER.z]}
+        rotation={[0, HELICOPTER.yaw, 0]}
+      >
+        <VehicleParts build={helicopter} night={night} />
+        <group ref={rotor} position={[0, 2.42, 0]}>
+          <VehicleParts build={blades} />
+        </group>
+        <group
+          position={[0.21, 1.83, -3.385]}
+          scale={0.136}
+          rotation={[0, 0, Math.PI / 2]}
+        >
+          <group ref={tail}>
+            <VehicleParts build={blades} />
+          </group>
+        </group>
+      </group>
+    </>
   );
 }
 
-export function WorldAirport({ night }: { night: boolean }) {
+export function WorldAirport({ night, pose }: AirfieldProps) {
   return (
     <group>
       <VehicleParts build={airfield} ground />
@@ -244,10 +431,7 @@ export function WorldAirport({ night }: { night: boolean }) {
       <group position={[HANGAR.x, 0.18, HANGAR.z]}>
         <VehicleParts build={hangar} night={night} />
       </group>
-      <group position={[JET.x, 0.18, JET.z]} rotation={[0, JET.yaw, 0]}>
-        <VehicleParts build={commuterJet} night={night} />
-      </group>
-      <RescueHelicopter night={night} />
+      <AircraftModels night={night} pose={pose} />
     </group>
   );
 }

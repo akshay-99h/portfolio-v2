@@ -155,6 +155,19 @@
   cursor: pointer;
   pointer-events: auto;
 }
+@media (max-height: 23rem) and (orientation: landscape) {
+  .inputs[data-walking="false"] {
+    display: flex;
+    bottom: calc(4.05rem + env(safe-area-inset-bottom, 0px));
+  }
+  .inputs[data-walking="false"] button {
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 4.5rem;
+    padding: 0.25rem;
+    line-height: 1.1;
+  }
+}
 .inputs button:hover {
   border-color: #8ee8d0;
 }
