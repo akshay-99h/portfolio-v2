@@ -21,10 +21,18 @@ function footprint(
   };
 }
 
-export const AIRPORT_OBSTACLES = [
+export function helicopterBody(pose: { x: number; z: number; yaw: number }) {
+  return footprint(pose, 1.6, 5.53, 0.93);
+}
+
+export const FIXED_AIRPORT_OBSTACLES = [
   { ...TOWER, width: 2.3, depth: 2.3, yaw: 0 },
   { ...HANGAR, width: 7.2, depth: 5.6, yaw: 0 },
-  footprint(HELICOPTER, 1.6, 5.53, 0.93),
   footprint(JET, 1.46, 7.74, 0.13),
   footprint(JET, 7.98, 2.17, 0.39),
+] as const;
+
+export const AIRPORT_OBSTACLES = [
+  ...FIXED_AIRPORT_OBSTACLES,
+  helicopterBody(HELICOPTER),
 ] as const;

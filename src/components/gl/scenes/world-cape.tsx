@@ -10,6 +10,7 @@ import {
   RingGeometry,
   Vector3,
 } from "three";
+import { CAPE_PINES } from "@/lib/data/world-groves";
 import { type VehicleMesh, VehicleParts } from "./vehicle-mesh";
 
 const IVORY = "#f3ede4",
@@ -145,18 +146,7 @@ function coast(m: VehicleMesh) {
     );
   }
   // Coastal pines fork and lean inland, with broken layers of foliage.
-  const pines = [
-    [-11, 6, 1.26],
-    [-8, 8, 0.95],
-    [-12, -5, 1],
-    [-6, -9, 1.19],
-    [1, 9, 0.84],
-    [4, 8, 1.1],
-    [6, -8, 1.25],
-    [9, -7, 0.8],
-    [11, 6, 0.79],
-  ];
-  for (const [x, z, s] of pines) {
+  for (const [x, z, s] of CAPE_PINES) {
     const trunk = "#734d38";
     m.rod(
       [x, 0.16, z],
