@@ -379,7 +379,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Follow a property enquiry",
     setup:
-      "A renter wants a two-bedroom place in Bengaluru and has a fixed monthly budget.",
+      "Shortlist Bengaluru rentals, open the shortlist in the broker desk and schedule a sample callback.",
     choices: [
       [
         "Shortlist a matching property",
