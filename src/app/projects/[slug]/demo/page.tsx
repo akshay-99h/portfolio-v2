@@ -12,12 +12,23 @@ import {
   ZenDirectory,
 } from "@/components/project-demos/client-sites";
 import {
+  DeliveryBrief,
+  DiffReview,
+  ReviewEdit,
+  RuntimeSnapshot,
+} from "@/components/project-demos/dev-tools";
+import {
   BasketDesk,
   CafeRota,
   CatalogImport,
   EditorialInbox,
   InvoiceDesk,
 } from "@/components/project-demos/operations";
+import {
+  ImageWorkflow,
+  SessionMeter,
+  VerificationReport,
+} from "@/components/project-demos/reports";
 import { Resettable } from "@/components/project-demos/sample";
 import {
   EmployeeAttendanceDemo,
@@ -85,6 +96,20 @@ function DemoContent({ study }: { study: ProjectCase }) {
       return <CatalogImport />;
     case "pressroom":
       return <EditorialInbox />;
+    case "akxost-os":
+      return <ReviewEdit />;
+    case "god-of-photon":
+      return <RuntimeSnapshot />;
+    case "tool-selector":
+      return <DeliveryBrief />;
+    case "diffguard":
+      return <DiffReview />;
+    case "patchbay":
+      return <ImageWorkflow />;
+    case "tokenmax":
+      return <SessionMeter />;
+    case "ai-friendliness-benchmark":
+      return <VerificationReport />;
     case "shipcouriers":
       return <CourierQuotes />;
     case "xpresseato":

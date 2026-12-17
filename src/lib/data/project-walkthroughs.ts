@@ -108,7 +108,8 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
     title: "Inspect a runtime snapshot",
-    setup: "A local sample snapshot shows reflection as its active stage.",
+    setup:
+      "Replay a sample cycle. Step through the roles, inspect the memory layers and check the registered tool.",
     choices: [
       [
         "Inspect the active stage",
@@ -297,7 +298,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Triage a sample change",
     setup:
-      "The sample diff updates a permission check, a focused test, and a README.",
+      "Use DiffGuard’s scoring model to see how the size of a change and a nearby test affect review priority.",
     choices: [
       [
         "Inspect the permission check",
@@ -350,7 +351,8 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
     title: "Compare two delivery briefs",
-    setup: "A small team needs to ship a searchable product directory.",
+    setup:
+      "Pick hosting, team language and search requirements to change the example stack for a product directory.",
     choices: [
       [
         "Prioritize a fast managed rollout",
@@ -431,7 +433,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review a proposed file edit",
     setup:
-      "A sample session proposes replacing an outdated command in a project README.",
+      "Edit the proposed line and approve or reject it. The README lives only in this sample.",
     choices: [
       [
         "Review the proposed change",
@@ -589,7 +591,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review an image workflow",
     setup:
-      "A sample workflow has a source image, a generation step, and an upscale step.",
+      "Recolour the jar and compare the result with the source. Run the next step to render a larger version.",
     choices: [
       [
         "Inspect the generation output",
@@ -744,7 +746,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Read a repair verification",
     setup:
-      "The sample benchmark starts with four findings and verifies two repairs in a repeat scan.",
+      "Filter four findings by directory and compare the original report with the repeat scan.",
     choices: [
       [
         "Inspect the repair result",
