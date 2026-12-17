@@ -404,7 +404,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Balance a café rota",
     setup:
-      "Five staff members cover opening and closing shifts. Two are unavailable on Tuesday.",
+      "Toggle who can work on Tuesday. This five-day example balances closing shifts first, then total hours.",
     choices: [
       [
         "Inspect Tuesday coverage",
@@ -691,7 +691,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Build a sample newsletter issue",
     setup:
-      "The inbox has a relevant release story and a separate commentary piece.",
+      "Filter three stories by score, add them in reading order and preview the newsletter.",
     choices: [
       [
         "Add the release to the draft",

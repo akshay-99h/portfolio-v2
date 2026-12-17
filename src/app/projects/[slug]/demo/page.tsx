@@ -11,6 +11,13 @@ import {
   OrderQueue,
   ZenDirectory,
 } from "@/components/project-demos/client-sites";
+import {
+  BasketDesk,
+  CafeRota,
+  CatalogImport,
+  EditorialInbox,
+  InvoiceDesk,
+} from "@/components/project-demos/operations";
 import { Resettable } from "@/components/project-demos/sample";
 import {
   EmployeeAttendanceDemo,
@@ -68,6 +75,16 @@ function DemoContent({ study }: { study: ProjectCase }) {
   }
 
   switch (study.projectSlug) {
+    case "comqui":
+      return <BasketDesk />;
+    case "invoice-generator":
+      return <InvoiceDesk />;
+    case "shiftfair":
+      return <CafeRota />;
+    case "supplier-catalog-cleaner":
+      return <CatalogImport />;
+    case "pressroom":
+      return <EditorialInbox />;
     case "shipcouriers":
       return <CourierQuotes />;
     case "xpresseato":
