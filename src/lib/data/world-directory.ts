@@ -53,7 +53,7 @@ export const WORLD_DIRECTORY: WorldDirectoryPlace[] = [
     id: AIRPORT.id,
     name: "Airport",
     description:
-      "Get out of the car and walk up to the airplane or helicopter to fly it.",
+      "Walk up to an aircraft to board. Fly the runway circuit or land the helicopter on an island and explore on foot.",
     x: AIRPORT.x,
     z: AIRPORT.z,
     map: "city",

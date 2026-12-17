@@ -17,8 +17,8 @@ import {
 import { SceneCanvas } from "@/components/gl/scene-canvas";
 import {
   CITY_APPROACH,
-  canWalk,
   DAY_FINDS,
+  groundFor,
   nearbyDock,
   nearbyWorldStop,
   STATION_WALL_DEPTH,
@@ -50,7 +50,7 @@ import {
 import { AIRPORT, AIRPORT_ARRIVAL, CAPE, GARAGE } from "@/lib/data/world-city";
 import {
   type Aircraft,
-  type FlightPhase,
+  type Flight,
   stepFlight,
 } from "@/lib/data/world-flight";
 import { stepCar } from "@/lib/data/world-handling";
@@ -94,6 +94,7 @@ type WorldPose = WorldDrivePose & {
   stunt: Stunt;
   paused: boolean;
   parked: ParkedCar | null;
+  helicopter?: ParkedCar;
   flight: Pilot | null;
   walkRoute: WalkRoute | null;
 };
@@ -104,7 +105,10 @@ type WorldTelemetry = {
   yaw: number;
   speed: number;
   dock: WorldDockId | null;
-  phase?: FlightPhase;
+  helicopter?: ParkedCar;
+  phase?: Flight["phase"];
+  site?: Flight["site"];
+  blocked?: boolean;
   altitude?: number;
   walkingTo?: Aircraft;
 };
@@ -952,7 +956,7 @@ function WorldModel({
               dt,
               current.analog,
               theme.id === "night",
-              canWalk,
+              groundFor(current),
               parked,
             );
           else
@@ -962,7 +966,7 @@ function WorldModel({
               dt,
               current.analog,
               theme.id === "night",
-              canWalk,
+              groundFor(current),
             );
         }
       }
@@ -975,7 +979,10 @@ function WorldModel({
           yaw: current.yaw,
           speed: current.speed,
           dock: nearbyDock(current)?.id ?? null,
+          helicopter: current.helicopter,
           phase: flight?.phase,
+          site: flight?.site,
+          blocked: flight?.blocked,
           altitude: flight?.altitude,
           walkingTo: current.walkRoute?.kind,
         });
@@ -1027,11 +1034,24 @@ function WorldModel({
             Math.max(jet ? 12.8 : 10.6, (jet ? 8.8 : 7.2) / aspect) *
             Math.max(0.8, zoomScale) *
             (far ? 1.65 : 1);
-          const elevation = Math.min(1.39, current.pitch + (far ? 0.52 : 0.24));
-          const lead = Math.min(distance * 0.13, 2.6) * Math.cos(current.orbit);
+          // Tip the chase camera down during a hover so the projected skid
+          // position remains visible throughout a vertical approach.
+          const hover =
+            !jet && flight.phase === "flying"
+              ? (1 - MathUtils.smoothstep(Math.abs(current.speed), 1, 9)) *
+                MathUtils.smoothstep(lift, 0, 5)
+              : 0;
+          const elevation = Math.min(
+            1.45,
+            current.pitch + (far ? 0.52 : 0.24) + hover * (far ? 0.56 : 0.83),
+          );
+          const lead =
+            Math.min(distance * 0.13, 2.6) *
+            Math.cos(current.orbit) *
+            (1 - hover);
           targetLook.set(
             current.x + Math.sin(facing) * lead,
-            height + 0.42,
+            height + 0.42 - hover * Math.min(4, lift * 0.45),
             current.z + Math.cos(facing) * lead,
           );
           eye.set(
@@ -1116,13 +1136,21 @@ function WorldModel({
                 parked ? 4.4 : 8,
               )
             : 0;
+        const besideHelicopter = !!(
+          parked &&
+          current.helicopter &&
+          Math.hypot(
+            current.x - current.helicopter.x,
+            current.z - current.helicopter.z,
+          ) < 5
+        );
         const drivingDistance =
           Math.max(
             sailing ? 6.25 : parked ? 3.15 : 4.78,
             (parked ? 1.94 : 2.75) / aspect,
           ) *
           (far ? 1.68 : 1) *
-          (airfield ? (parked ? 1.65 : 1.95) : 1);
+          (airfield ? (parked ? 1.65 : 1.95) : besideHelicopter ? 1.45 : 1);
         const overview = Math.max(
           size.height < 400 ? 18 : 12.4,
           (aspect < 0.8 ? 15.6 : 19.8) / aspect,
@@ -1138,7 +1166,13 @@ function WorldModel({
           1.25,
           current.pitch +
             (far ? 0.29 : 0) +
-            (sailing ? 0.13 : airfield ? 0.32 + apron * 0.14 : 0),
+            (sailing
+              ? 0.13
+              : airfield
+                ? 0.32 + apron * 0.14
+                : besideHelicopter
+                  ? 0.36
+                  : 0),
         );
         const horizontal = Math.cos(pitch) * distance;
         const chaseYaw = facing + Math.PI + current.orbit;

@@ -4,18 +4,21 @@ import { useFrame } from "@react-three/fiber";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
+  Box3,
   BufferGeometry,
   DoubleSide,
   DynamicDrawUsage,
   Float32BufferAttribute,
   type Group,
   MathUtils,
-  type Mesh,
-  type MeshBasicMaterial,
+  Mesh,
+  MeshBasicMaterial,
+  Ray,
   RingGeometry,
   Vector3,
 } from "three";
 import { HANGAR, HELICOPTER, JET, TOWER } from "@/lib/data/airport";
+import { HELIPAD } from "@/lib/data/developer-world";
 import { AIRPORT } from "@/lib/data/world-city";
 import { blades, commuterJet, helicopter, landingGear } from "./aircraft";
 import type { WorldPose } from "./developer-world";
@@ -274,14 +277,136 @@ function wingTrails() {
   };
 }
 
+// A ground reference for a vertical approach. It follows the actual skid
+// footprint, even when the pilot orbits the camera or flies in first person.
+function LandingGuide({ pose }: { pose: RefObject<WorldPose> }) {
+  const guide = useRef<Group>(null);
+  const material = useMemo(
+    () =>
+      new MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+        side: DoubleSide,
+      }),
+    [],
+  );
+  useEffect(() => () => material.dispose(), [material]);
+  useFrame(() => {
+    if (!guide.current) return;
+    const { x, z, yaw, flight } = pose.current;
+    const active =
+      flight?.kind === "helicopter" &&
+      flight.phase === "flying" &&
+      flight.altitude > 0.15 &&
+      flight.altitude < 37 &&
+      Math.abs(pose.current.speed) < 9;
+    guide.current.visible = active;
+    if (!active) return;
+    guide.current.position.set(x - AIRPORT.x, 0.29, z - AIRPORT.z);
+    guide.current.rotation.y = yaw;
+    material.color.set(flight.site === "clear" ? "#53ffbb" : "#ffad48");
+    material.opacity =
+      0.93 *
+      MathUtils.smoothstep(flight.altitude, 0.15, 1.4) *
+      (1 - MathUtils.smoothstep(flight.altitude, 28, 37));
+  });
+  return (
+    <group ref={guide} visible={false}>
+      {[0, 1, 2, 3].map((i) => (
+        <group key={i} rotation-y={(i * Math.PI) / 2}>
+          <mesh material={material} rotation-x={-Math.PI / 2}>
+            <ringGeometry
+              args={[2.14, 2.28, 20, 1, 0.12, Math.PI / 2 - 0.24]}
+            />
+          </mesh>
+          <mesh
+            material={material}
+            position={[0, 0, 2.35]}
+            rotation-x={-Math.PI / 2}
+          >
+            <planeGeometry args={[0.12, 0.72]} />
+          </mesh>
+        </group>
+      ))}
+      {SIDES.map((s) => (
+        <mesh
+          key={s}
+          material={material}
+          position={[s * 0.71, 0, 0.12]}
+          rotation-x={-Math.PI / 2}
+        >
+          <planeGeometry args={[0.09, 2.4]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// Work in helicopter coordinates. Only fade the parts between the camera
+// and the walker, so a blade overhead never hides the player's head.
+const cabin = new Box3(
+  new Vector3(-0.93, 0.2, -1.15),
+  new Vector3(0.93, 2.1, 1.88),
+);
+const boom = new Box3(new Vector3(-0.4, 1, -3.78), new Vector3(0.4, 2.12, -1));
+
+function usePilotVisibility(
+  pose: RefObject<WorldPose>,
+  heli: RefObject<Group | null>,
+  rotor: RefObject<Group | null>,
+) {
+  const ray = useMemo(() => new Ray(), []);
+  const hit = useMemo(() => new Vector3(), []);
+  const previous = useRef(0);
+  useFrame(({ camera }) => {
+    const p = pose.current;
+    const stand = p.helicopter ?? HELIPAD;
+    const dx = p.x - stand.x,
+      dz = p.z - stand.z;
+    let fade = 0;
+    if (
+      p.mode === "roam" &&
+      p.parked &&
+      !p.flight &&
+      p.cameraView !== "first" &&
+      dx * dx + dz * dz < 18 ** 2
+    ) {
+      const c = Math.cos(stand.yaw),
+        s = Math.sin(stand.yaw);
+      ray.origin.set(dx * c - dz * s, 1.09, dx * s + dz * c);
+      const eye = camera.position;
+      const x = eye.x - p.x,
+        z = eye.z - p.z;
+      ray.direction.set(x * c - z * s, eye.y - 1.26, x * s + z * c).normalize();
+      if (ray.intersectBox(cabin, hit) || ray.intersectBox(boom, hit)) fade = 2;
+      else if (eye.y > 2.56 && ray.direction.y > 0) {
+        ray.at((2.42 - ray.origin.y) / ray.direction.y, hit);
+        if (hit.x ** 2 + hit.z ** 2 < 3.55 ** 2) fade = 1;
+      }
+    }
+    if (!heli.current || previous.current === fade) return;
+    previous.current = fade;
+    heli.current.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      const dim = fade === 2 || (fade === 1 && node.parent === rotor.current);
+      node.material.transparent = dim;
+      node.material.opacity = dim ? 0.23 : 1;
+      node.material.depthWrite = !dim;
+    });
+  });
+}
+
 function AircraftModels({ night, pose }: AirfieldProps) {
   const jet = useRef<Group>(null);
   const heli = useRef<Group>(null);
   const gear = useRef<Group>(null);
   const rotor = useRef<Group>(null);
   const tail = useRef<Group>(null);
+  usePilotVisibility(pose, heli, rotor);
   const rotorSpeed = useRef(0);
   const occupied = useRef(false);
+  const lastPad = useRef<WorldPose["helicopter"]>(undefined);
   const beacon = useRef<Mesh>(null);
   const vapor = useRef<Mesh<BufferGeometry, MeshBasicMaterial>>(null);
   const trails = useMemo(wingTrails, []);
@@ -291,7 +416,15 @@ function AircraftModels({ night, pose }: AirfieldProps) {
     const player = pose.current;
     const flight = player.mode === "roam" ? player.flight : null;
     // The apron is static except during a flight and the rotor wind-down.
-    if (!flight && !occupied.current && rotorSpeed.current < 0.02) return;
+    const parked = player.mode === "roam" ? player.helicopter : undefined;
+    if (
+      !flight &&
+      !occupied.current &&
+      rotorSpeed.current < 0.02 &&
+      lastPad.current === parked
+    )
+      return;
+    lastPad.current = parked;
     occupied.current = !!flight;
     const flyingJet = flight?.kind === "jet";
     const piloted = flyingJet ? jet.current : heli.current;
@@ -303,10 +436,19 @@ function AircraftModels({ night, pose }: AirfieldProps) {
         model.visible = player.cameraView !== "first";
         model.position.set(
           player.x - AIRPORT.x,
-          y + flight.altitude,
+          (flyingJet || Math.abs(player.x - AIRPORT.x) < 27 ? y : 0.15) +
+            flight.altitude,
           player.z - AIRPORT.z,
         );
         model.rotation.set(flight.pitch, player.yaw, flight.roll, "YXZ");
+      } else if (parked && model === heli.current) {
+        model.visible = true;
+        model.position.set(
+          parked.x - AIRPORT.x,
+          Math.abs(parked.x - AIRPORT.x) < 27 ? 0.196 : 0.15,
+          parked.z - AIRPORT.z,
+        );
+        model.rotation.set(0, parked.yaw, 0, "YXZ");
       } else {
         model.visible = true;
         model.position.set(stand.x, y, stand.z);
@@ -432,6 +574,7 @@ export function WorldAirport({ night, pose }: AirfieldProps) {
         <VehicleParts build={hangar} night={night} />
       </group>
       <AircraftModels night={night} pose={pose} />
+      <LandingGuide pose={pose} />
     </group>
   );
 }

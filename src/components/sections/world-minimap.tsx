@@ -3,11 +3,12 @@
 import { Helicopter, Maximize2, Plane, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 import type { WorldTelemetry } from "@/components/gl/scenes/developer-world";
-import { HELICOPTER, JET } from "@/lib/data/airport";
+import { JET } from "@/lib/data/airport";
 import {
   coastline,
   DAY_FINDS,
   EAST_BANK_STREETS,
+  HELIPAD,
   NIGHT_FINDS,
   WINDWARD_COURSE,
   WORLD_BRIDGES,
@@ -259,6 +260,7 @@ export function WorldMinimap({
     );
   }
   const atAirport = !atlas && vehicle === "rover" && onAirfield(position);
+  const helicopter = position.helicopter ?? HELIPAD;
   const city = atlas ? atlas.view === "city" : position.z <= -50;
   const district =
     !atlas &&
@@ -319,13 +321,6 @@ export function WorldMinimap({
           <Plane
             x={JET.x - 2.75}
             y={JET.z - 2.75}
-            size={5.5}
-            strokeWidth="2.8"
-          />
-          <circle cx={HELICOPTER.x} cy={HELICOPTER.z} r="3.7" fill="#8effd9" />
-          <Helicopter
-            x={HELICOPTER.x - 2.75}
-            y={HELICOPTER.z - 2.75}
             size={5.5}
             strokeWidth="2.8"
           />
@@ -422,6 +417,21 @@ export function WorldMinimap({
             <title>Next rally checkpoint</title>
           </circle>
         </>
+      )}
+      {(atAirport || position.helicopter) && vehicle !== "helicopter" && (
+        <g
+          transform={`translate(${helicopter.x} ${helicopter.z}) scale(${atAirport ? 1 : scale * 1.38})`}
+          color="#0b202b"
+        >
+          <title>Parked helicopter</title>
+          <circle
+            r="3.7"
+            fill="#8effd9"
+            stroke="currentColor"
+            strokeWidth="0.4"
+          />
+          <Helicopter x={-2.75} y={-2.75} size={5.5} strokeWidth="2.8" />
+        </g>
       )}
       {parked && (
         <g transform={`translate(${parked.x} ${parked.z}) scale(${scale})`}>
