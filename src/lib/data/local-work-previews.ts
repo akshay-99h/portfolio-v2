@@ -1,7 +1,7 @@
 import type { WORK_PREVIEWS } from "./work-catalog";
 
 type WorkDemo = (typeof WORK_PREVIEWS)[number];
-type WorkSlug = Exclude<WorkDemo, { demo: string }>["slug"];
+type WorkSlug = WorkDemo["slug"];
 type LocalRoute = readonly [port: number, path: `/${string}`];
 
 const localRoutes = {

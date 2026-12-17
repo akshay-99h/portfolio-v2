@@ -4,15 +4,11 @@
 
 Import this repository into Vercel with the Next.js preset. Run the lockfile install and `pnpm build` from the repository root. Keep `www.akxost.com` as the canonical production host and redirect `akxost.com` to it. Configure `RESEND_API_KEY` and `CONTACT_EMAIL` when the live contact form should send email.
 
-Work links to verified live project sites using `src/lib/data/work-live-sites.ts`. Verify the destination serves the intended project before adding it. Each Work entry has a portfolio-hosted demo. Keep the verified production URL as a separate Visit site link when one exists.
+Work and the searchable `/demos` directory share the project catalogue. Each demo opens at `/projects/<case-slug>/demo`. Keep verified production URLs in `src/lib/data/work-live-sites.ts` for the separate Visit site links. Demo pages use local components or same-origin players with sample data.
 
-```json
-{
-  "cohortlab": "https://cohortlab.akxost.com/"
-}
-```
+When adding a project, add its screenshot to `public/work-previews`, register it in `src/lib/data/work-catalog.ts`, and add its case to `src/lib/data/project-walkthroughs.ts`. Register a component or a local player path in `src/components/project-demos/registry.tsx`. Games use `src/lib/data/game-demos.ts` and the game player. Run `node --test tests/*.test.mjs` and `npm run build` to check coverage.
 
-Add a URL after its sample route is confirmed live and safe for the public. The portfolio accepts HTTPS subdomains of `akxost.com`. The sample site's frame policy must include `https://www.akxost.com` as an allowed ancestor. For a third-party custom domain, link to the public product page from Work. Keep sample and live account routes separate.
+The two static tools in `public/samples` use the browser code from API Contract Desk and Reconcile Desk. Keep the embedded copies independent of sibling checkouts. When refreshing them, retain their local-only resource policy, noindex metadata and matching tests. The DiffGuard scoring module and Patchbay canvas drawing also come from their project sources. Client workflows use fictional data and do not connect to customer systems.
 
 ## Hosting by project
 

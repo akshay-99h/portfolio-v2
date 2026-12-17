@@ -287,3 +287,14 @@
     max-width: 100%;
   }
 }
+.trail {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+.trail a svg {
+  flex-shrink: 0;
+}
