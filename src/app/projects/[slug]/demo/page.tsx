@@ -42,53 +42,21 @@ export async function generateMetadata({
 type ProjectCase = NonNullable<ReturnType<typeof getProjectCase>>;
 
 function DemoContent({ study }: { study: ProjectCase }) {
-  if (isGameDemo(study.projectSlug)) {
-    const game = `/demos/games/${study.projectSlug}`;
+  const game = isGameDemo(study.projectSlug);
+  const frame = game ? `/demos/games/${study.projectSlug}` : study.builtInDemo;
+  if (frame) {
     return (
       <>
         <iframe
           className={demoStyles.embedded}
-          src={game}
-          title={`Play ${study.name}`}
+          src={frame}
+          title={game ? `Play ${study.name}` : `Interactive ${study.name} demo`}
         />
-        <Link href={game} className={styles.projectLink}>
-          Open full-page game <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+        <a href={frame} className={styles.projectLink}>
+          {game ? "Open full-page game" : "Open full-page demo"}{" "}
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
       </>
-    );
-  }
-
-  if (study.builtInDemo === "/demos/hackathon") {
-    return (
-      <>
-        <iframe
-          className={demoStyles.embedded}
-          src={study.builtInDemo}
-          title="Interactive Open Circuit hackathon portal"
-        />
-        <Link href={study.builtInDemo} className={styles.projectLink}>
-          Open full-page demo <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
-      </>
-    );
-  }
-
-  if (study.builtInDemo === "/world") {
-    return (
-      <section className={styles.caseArtifact} aria-labelledby="demo-guide">
-        <h2 id="demo-guide">What to try</h2>
-        <ol>
-          {study.walkthrough.choices.map(([label, value]) => (
-            <li key={label}>
-              <h3>{label}</h3>
-              <p>{value}</p>
-            </li>
-          ))}
-        </ol>
-        <Link href="/world" className={styles.projectLink}>
-          Start the tour <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
-      </section>
     );
   }
 

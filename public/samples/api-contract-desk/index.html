@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare two OpenAPI 3 JSON contracts in your browser. Find breaking API changes and review the impact before release.">
+    <meta name="theme-color" content="#171e2e">
+    <title>API Contract Desk | Compare OpenAPI 3 contracts</title>
+    <meta name="robots" content="noindex">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-content">
+        <div class="brand">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#bcd6ff"/>
+            <path d="m12 10-6 6 6 6m8-12 6 6-6 6" stroke="#20355c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m17 10-2 12" stroke="#20355c" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          API Contract Desk
+        </div>
+        <span class="local-status"><span aria-hidden="true"></span> Runs in this tab</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <header class="intro">
+        <h1>See what changes<br class="desktop-break"> for API clients.</h1>
+        <p>Compare the OpenAPI contract your clients use today with the one you’re about to ship.</p>
+      </header>
+
+      <form id="comparison" class="workspace" novalidate>
+        <div class="workspace-header">
+          <div>
+            <h2>Compare contracts</h2>
+            <p>Paste OpenAPI 3 JSON on both sides.</p>
+          </div>
+          <button class="secondary" id="sample" type="button">Load sample <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="inputs">
+          <div class="input">
+            <label for="baseline"><span>Baseline</span><small>Currently shipped</small></label>
+            <textarea id="baseline" rows="7" placeholder="{ &quot;openapi&quot;: &quot;3.1.0&quot;, &quot;paths&quot;: {} }" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="baseline-error"></textarea>
+            <p class="error" id="baseline-error" hidden></p>
+          </div>
+          <div class="input">
+            <label for="proposed"><span>Proposed</span><small>Next release</small></label>
+            <textarea id="proposed" rows="7" placeholder="{ &quot;openapi&quot;: &quot;3.1.0&quot;, &quot;paths&quot;: {} }" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="proposed-error"></textarea>
+            <p class="error" id="proposed-error" hidden></p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit">Compare specs <span aria-hidden="true">→</span></button>
+          <span class="shortcut"><kbd>Ctrl / ⌘</kbd> <kbd>Enter</kbd></span>
+          <button id="clear" class="text-button" type="button">Clear inputs</button>
+        </div>
+      </form>
+
+      <p class="status" id="status" aria-live="polite"></p>
+      <section id="result" class="results" aria-labelledby="result-title" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="result-title" tabindex="-1">Changes</h2>
+            <p id="compared"></p>
+          </div>
+          <span id="result-count" class="count"></span>
+        </div>
+        <div id="groups"></div>
+      </section>
+
+      <details class="coverage">
+        <summary>What does the comparison cover?</summary>
+        <p>Checks match HTTP methods and paths, then compare parameter names by location, required request bodies, and documented response codes. Path and operation parameters are merged, and supported local parameter and request-body references are resolved.</p>
+        <p>Review request and response schemas, authentication, server URLs, renamed paths, and actual API behavior separately. External references are never fetched. The tool accepts JSON only and skips referenced Path Items.</p>
+      </details>
+    </main>
+  </body>
+</html>

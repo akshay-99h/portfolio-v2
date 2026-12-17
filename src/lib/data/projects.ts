@@ -12,9 +12,9 @@ export const PROJECTS: Project[] = [
     group: "community",
     platform: "Interactive portfolio",
     summary:
-      "A software portfolio with a scroll-driven world tour and a drivable rover.",
+      "A software portfolio with a guided city drive and islands to explore on foot, by road, by boat or by air.",
     details:
-      "Follow the cube as it becomes a rover, explore with keyboard or touch, and find real project previews across the world.",
+      "Scroll to follow the driver into the car. Take the wheel, find the airport and fly to another island with keyboard or touch controls.",
     stack: ["Next.js", "Three.js", "React Three Fiber"],
     year: "2026",
     preview: {

@@ -18,20 +18,21 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       "A client should be able to assess the work and reach the developer quickly. Visitors who want to explore should also have a reason to stay and see how the portfolio was built.",
     decisions: [
       [
-        "Start the tour on the landing page",
-        "The hero cube assembles and becomes a rover as scrolling starts. Project screenshots appear on monitors in the world.",
+        "Let visitors choose game mode",
+        "Scrolling follows the driver into the car, then moves past project screenshots on monitors in the city.",
       ],
       [
         "Keep navigation available during play",
         "Give Work and Contact persistent links while offering a free-drive mode with keyboard and touch controls.",
       ],
     ],
-    title: "Follow the cube and take the wheel",
-    setup: "Open AKXOST World and scroll to start the tour.",
+    title: "Take the wheel in AKXOST World",
+    setup:
+      "Scroll inside the scene to follow the driver. At the end, take the wheel or head to the airport for a flight.",
     choices: [
       [
         "Follow the guided tour",
-        "Watch the cube assemble, drop, and become the rover as the camera follows it through the world.",
+        "Scroll to board the car and follow the route past five stages of software delivery.",
       ],
       [
         "Explore freely",
@@ -483,11 +484,11 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review a shipment API update",
     setup:
-      "The new sample contract adds an optional response field and removes a previously supported operation.",
+      "Compare the two shipment specs. Find the new warehouse requirement, the removed label endpoint and the added tracking route.",
     choices: [
       [
-        "Inspect the added field",
-        "The optional field is additive. Check any consumers that assume a fixed response shape.",
+        "Inspect the new parameter",
+        "The warehouse query parameter is now required. Existing list requests need to supply it.",
       ],
       [
         "Inspect the removed operation",
@@ -561,14 +562,14 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review a payout mismatch",
     setup:
-      "Transaction 204 appears as ₹2,400 in one export and ₹2,350 in the other. Transaction 205 appears twice in the first export.",
+      "Compare the two CSVs and filter the results. Look for the difference on T-1042 and the duplicate entries for T-1045.",
     choices: [
       [
-        "Review transaction 204",
-        "It matches by ID and differs by ₹50. Compare the original records to resolve the amount.",
+        "Review transaction T-1042",
+        "It matches by ID and differs by 5.00. Compare the original records to resolve the amount.",
       ],
       [
-        "Review transaction 205",
+        "Review transaction T-1045",
         "It has a duplicate ID. Resolve the repeated entry before treating it as a one-to-one match.",
       ],
     ],
