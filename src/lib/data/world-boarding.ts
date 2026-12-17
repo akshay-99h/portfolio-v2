@@ -1,4 +1,9 @@
-import { canWalk, type WorldDrivePose } from "./developer-world.ts";
+import {
+  canWalk,
+  groundFor,
+  HELIPAD,
+  type WorldDrivePose,
+} from "./developer-world.ts";
 import { AIRPORT } from "./world-city.ts";
 import {
   type Aircraft,
@@ -6,25 +11,31 @@ import {
   createFlight,
   type Flight,
 } from "./world-flight.ts";
+import { helicopterExit } from "./world-landing.ts";
 import { type ParkedCar, walkingClearance } from "./world-walking.ts";
 
-type Point = { x: number; z: number };
+type Point = { x: number; z: number; helicopter?: ParkedCar };
 export type Pilot = Flight & { exit: ParkedCar };
 export type WalkRoute = { kind: Aircraft; path: Point[] };
-type Traveler = WorldDrivePose & {
-  parked: ParkedCar | null;
-  flight: Pilot | null;
-  walkRoute: WalkRoute | null;
-};
+type Traveler = WorldDrivePose &
+  Point & {
+    parked: ParkedCar | null;
+    flight: Pilot | null;
+    walkRoute: WalkRoute | null;
+  };
 
 export function onAirfield({ x, z }: Point) {
   return Math.abs(x - AIRPORT.x) <= 25 && Math.abs(z - AIRPORT.z) <= 14;
 }
 
-// The nose and both sides of the cabin are accessible. Walking into the
-// extremities of a wing or a tail does not count as reaching the cockpit.
-function atCabin(point: Point, kind: Aircraft, margin = 0) {
-  const home = aircraftHome(kind);
+function stand(point: Point, kind: Aircraft) {
+  return kind === "helicopter" && point.helicopter
+    ? point.helicopter
+    : aircraftHome(kind);
+}
+
+// Walking up to the wingtip or tail does not reach the cockpit.
+function atCabin(point: Point, home: ParkedCar, kind: Aircraft, margin = 0) {
   const forward = kind === "jet" ? 2.25 : 0.65;
   const x = home.x + Math.sin(home.yaw) * forward;
   const z = home.z + Math.cos(home.yaw) * forward;
@@ -35,9 +46,9 @@ function atCabin(point: Point, kind: Aircraft, margin = 0) {
 }
 
 export function nearbyAircraft(point: Point): Aircraft | null {
-  if (!onAirfield(point)) return null;
-  if (atCabin(point, "jet")) return "jet";
-  if (atCabin(point, "helicopter")) return "helicopter";
+  if (atCabin(point, stand(point, "jet"), "jet")) return "jet";
+  if (atCabin(point, stand(point, "helicopter"), "helicopter"))
+    return "helicopter";
   return null;
 }
 
@@ -46,14 +57,14 @@ export function boardAircraft(player: Traveler, kind: Aircraft) {
     !player.parked ||
     player.vehicle !== "rover" ||
     player.flight ||
-    !atCabin(player, kind)
+    !atCabin(player, stand(player, kind), kind)
   )
     return false;
   // Keep the exact clear spot the pilot boarded from. The car stays put.
   const { x, z, yaw } = player;
   player.flight = { ...createFlight(kind), exit: { x, z, yaw: yaw + Math.PI } };
   player.walkRoute = null;
-  Object.assign(player, aircraftHome(kind), {
+  Object.assign(player, stand(player, kind), {
     vehicle: kind,
     speed: 0,
     steering: 0,
@@ -64,7 +75,27 @@ export function boardAircraft(player: Traveler, kind: Aircraft) {
 
 export function leaveAircraft(player: Traveler) {
   if (player.flight?.phase !== "parked") return false;
-  Object.assign(player, player.flight.exit, {
+  const { kind, exit } = player.flight;
+  let door = exit;
+  if (kind === "helicopter") {
+    const { x, z, yaw } = player;
+    const landed = { x, z, yaw };
+    // A round trip to the same stand can reuse the original exit. A field
+    // landing or an assisted return from a different island needs a new one.
+    if (
+      !atCabin(exit, landed, kind) ||
+      !canWalk(exit.x, exit.z, true, landed)
+    ) {
+      const side = helicopterExit(landed, player.parked);
+      if (!side) return false;
+      door = side;
+    }
+    player.helicopter =
+      x === HELIPAD.x && z === HELIPAD.z && yaw === HELIPAD.yaw
+        ? undefined
+        : landed;
+  }
+  Object.assign(player, door, {
     vehicle: "rover",
     flight: null,
     speed: 0,
@@ -83,7 +114,9 @@ export function routeToAircraft(
 ): WalkRoute | null {
   if (!player.parked || player.vehicle !== "rover" || !onAirfield(player))
     return null;
-  const clear = walkingClearance(player.parked, night, canWalk);
+  const home = stand(player, kind);
+  if (!onAirfield(home)) return null;
+  const clear = walkingClearance(player.parked, night, groundFor(player));
   const open = (a: Point, b: Point) => {
     const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.14);
     for (let i = 1; i <= n; i++)
@@ -96,7 +129,7 @@ export function routeToAircraft(
   const seen = new Set([0]);
   for (let i = 0; i < queue.length; i++) {
     const here = queue[i];
-    if (atCabin(here, kind, 0.95)) {
+    if (atCabin(here, home, kind, 0.95)) {
       const path: Point[] = [];
       let target = here;
       while (target.previous) {
