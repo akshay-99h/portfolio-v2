@@ -126,6 +126,13 @@ function Header({
             data-lenis-prevent
           >
             <Link
+              href="/demos"
+              aria-current={pathname === "/demos" ? "page" : undefined}
+              onClick={() => setIsOpen(false)}
+            >
+              Demos
+            </Link>
+            <Link
               href="/about"
               aria-current={pathname === "/about" ? "page" : undefined}
               onClick={() => setIsOpen(false)}

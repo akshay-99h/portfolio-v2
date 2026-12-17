@@ -12,7 +12,7 @@ type Walkthrough = {
   ];
 };
 
-export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
+export const PROJECT_WALKTHROUGHS = {
   akxost: {
     challenge:
       "A client should be able to assess the work and reach the developer quickly. Visitors who want to explore should also have a reason to stay and see how the portfolio was built.",
@@ -1215,4 +1215,10 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
   },
-};
+} satisfies Record<string, Walkthrough>;
+
+export type ProjectSlug = keyof typeof PROJECT_WALKTHROUGHS;
+
+export function hasWalkthrough(slug: string): slug is ProjectSlug {
+  return Object.hasOwn(PROJECT_WALKTHROUGHS, slug);
+}

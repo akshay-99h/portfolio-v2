@@ -1,15 +1,9 @@
 import { CASE_STUDIES } from "./case-studies";
 import { isGameDemo } from "./game-demos";
 import { projectCaseSlug } from "./project-case-path";
-import { PROJECT_WALKTHROUGHS } from "./project-walkthroughs";
+import { hasWalkthrough, PROJECT_WALKTHROUGHS } from "./project-walkthroughs";
 import { PROJECTS } from "./projects";
 import { WORK_PREVIEWS } from "./work-catalog";
-
-const embeddedTools: ReadonlyMap<string, string> = new Map([
-  ["akxost", "/world"],
-  ["api-contract-desk", "/samples/api-contract-desk/index.html"],
-  ["reconcile-desk", "/samples/reconcile-desk/index.html"],
-]);
 
 const projects = new Map(PROJECTS.map((project) => [project.slug, project]));
 const previews = new Map<string, (typeof WORK_PREVIEWS)[number]>(
@@ -26,9 +20,9 @@ export const PROJECT_CASES = [
   const fullStudy = existing.get(slug);
   const project = projects.get(projectSlug);
   const preview = previews.get(projectSlug);
-  const walkthrough = PROJECT_WALKTHROUGHS[projectSlug];
-  if (!walkthrough)
+  if (!hasWalkthrough(projectSlug))
     throw new Error(`Missing project walkthrough for ${projectSlug}`);
+  const walkthrough = PROJECT_WALKTHROUGHS[projectSlug];
 
   const screenshot =
     fullStudy?.screenshot ??
@@ -55,10 +49,6 @@ export const PROJECT_CASES = [
       walkthrough.decisions.map(([title, detail]) => ({ title, detail })),
     artifact: fullStudy?.artifact,
     walkthrough,
-    builtInDemo:
-      preview && "demo" in preview
-        ? preview.demo
-        : embeddedTools.get(projectSlug),
   };
 });
 

@@ -555,3 +555,23 @@ html[class~="light"] .projectStack {
 .portfolioContact .field::placeholder {
   color: var(--muted-foreground);
 }
+
+.container[data-directory="demos"] {
+  padding-top: clamp(1.25rem, 4vw, 3.5rem);
+}
+.container[data-directory="demos"] .heading {
+  font-size: clamp(2.7rem, 5.6vw, 4.5rem);
+}
+.container[data-directory="demos"] .lede {
+  margin-top: 0.8rem;
+  max-width: 44ch;
+}
+@media (max-width: 43rem) {
+  .container[data-directory] .workToolbar {
+    gap: 0.85rem;
+    padding-bottom: 1rem;
+  }
+  .container[data-directory] .search {
+    width: 100%;
+  }
+}

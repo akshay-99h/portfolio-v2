@@ -8,6 +8,7 @@ import { absoluteUrl } from "@/lib/seo";
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { path: "/", priority: 1, changeFrequency: "weekly" as const },
+    { path: "/demos", priority: 0.85, changeFrequency: "weekly" as const },
     { path: "/projects", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/security", priority: 0.85, changeFrequency: "monthly" as const },
     {

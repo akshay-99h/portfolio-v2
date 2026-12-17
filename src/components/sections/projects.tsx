@@ -36,13 +36,21 @@ const groups = WORK_CATEGORIES.map((category) => ({
   ),
 }));
 
-function ProjectsSection() {
+function ProjectsSection({
+  demoTitles,
+}: {
+  demoTitles?: Readonly<Record<string, string>>;
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
   const input = useRef<HTMLInputElement>(null);
 
+  const filters = [
+    { id: "all" as const, name: demoTitles ? "All demos" : "All projects" },
+    ...WORK_CATEGORIES,
+  ];
   const search = query.trim().toLowerCase();
-  const showFeatured = !search && category === "all";
+  const showFeatured = !demoTitles && !search && category === "all";
   const matchesSearch = (values: readonly string[]) =>
     values.some((value) => value.toLowerCase().includes(search));
 
@@ -55,6 +63,8 @@ function ProjectsSection() {
           (!showFeatured || project.slug !== featured.slug) &&
           matchesSearch([
             project.name,
+            project.slug,
+            demoTitles?.[project.slug] ?? "",
             project.description,
             project.stack,
             group.name,
@@ -64,6 +74,7 @@ function ProjectsSection() {
         matchesSearch([
           project.name,
           project.slug,
+          demoTitles?.[project.slug] ?? "",
           project.summary,
           project.details,
           project.platform,
@@ -155,27 +166,39 @@ function ProjectsSection() {
   }
 
   return (
-    <main className={styles.container}>
+    <main
+      className={styles.container}
+      data-directory={demoTitles ? "demos" : "work"}
+    >
       <div className={styles.workToolbar}>
         <div>
-          <h1 className={styles.heading}>Work</h1>
+          <h1 className={styles.heading}>{demoTitles ? "Demos" : "Work"}</h1>
           <p className={styles.lede}>
-            Software I build for teams. Explore a case study or try a demo.
+            {demoTitles
+              ? "Try a project or play a game right here. The demos use sample data."
+              : "Software I build for teams. Explore a case study or try a demo."}
           </p>
-          <Link href="/security" className={styles.projectLink}>
-            Security &amp; Cloud portfolio{" "}
-            <ArrowRight aria-hidden="true" size={16} />
-          </Link>
+          {!demoTitles && (
+            <div className={localPreviewStyles.actions}>
+              <Link href="/demos" className={styles.projectLink}>
+                Browse all demos <ArrowRight aria-hidden="true" size={16} />
+              </Link>
+              <Link href="/security" className={styles.projectLink}>
+                Security &amp; Cloud portfolio{" "}
+                <ArrowRight aria-hidden="true" size={16} />
+              </Link>
+            </div>
+          )}
         </div>
         <div className={styles.search}>
           <Search size={18} aria-hidden="true" />
           <label className="sr-only" htmlFor="find-projects">
-            Find a project
+            {demoTitles ? "Find a demo" : "Find a project"}
           </label>
           <input
             id="find-projects"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find a project"
+            placeholder={demoTitles ? "Find a demo" : "Find a project"}
             ref={input}
             type="search"
             value={query}
@@ -196,26 +219,42 @@ function ProjectsSection() {
       </div>
       <fieldset className={localPreviewStyles.filters}>
         <legend className="sr-only">Filter by project category</legend>
-        {[{ id: "all" as const, name: "All projects" }, ...WORK_CATEGORIES].map(
-          (group) => (
-            <button
-              key={group.id}
-              type="button"
-              aria-pressed={category === group.id}
-              onClick={() => setCategory(group.id)}
-            >
-              {group.name}
-            </button>
-          ),
-        )}
+        {filters.map((group) => (
+          <button
+            key={group.id}
+            type="button"
+            aria-pressed={category === group.id}
+            onClick={() => setCategory(group.id)}
+          >
+            {group.name}
+          </button>
+        ))}
       </fieldset>
-      {(search || category !== "all") && (
-        <output className="mt-4 block text-sm text-muted-foreground">
-          {count
-            ? `${count} ${count === 1 ? "project" : "projects"} found`
-            : "No projects match your search."}
-        </output>
-      )}
+      <div className={localPreviewStyles.filterSummary}>
+        <select
+          className={localPreviewStyles.condensedFilter}
+          aria-label="Filter by project category"
+          value={category}
+          onChange={(event) =>
+            setCategory(event.target.value as CategoryFilter)
+          }
+        >
+          {filters.map(({ id, name }) => (
+            <option value={id} key={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+        {(demoTitles || search || category !== "all") && (
+          <output className="block text-sm text-muted-foreground">
+            {count
+              ? `${count} ${demoTitles ? "demo" : "project"}${count === 1 ? "" : "s"} found`
+              : demoTitles
+                ? "No demos match your search."
+                : "No projects match your search."}
+          </output>
+        )}
+      </div>
       {showFeatured && (
         <section
           aria-label="Featured project"
@@ -226,28 +265,62 @@ function ProjectsSection() {
       )}
       {visibleGroups.map((group) => (
         <section
-          className={localPreviewStyles.category}
+          className={
+            demoTitles
+              ? `${localPreviewStyles.category} ${localPreviewStyles.demoGroup}`
+              : localPreviewStyles.category
+          }
           aria-labelledby={`category-${group.id}`}
           key={group.id}
         >
           <h2 id={`category-${group.id}`}>{group.name}</h2>
-          {group.previews.length > 0 && (
-            <div className={styles.workGrid}>
-              {group.previews.map((project) => preview(project))}
-            </div>
-          )}
-          {group.index.length > 0 && (
-            <ul className={localPreviewStyles.index}>
-              {group.index.map((project) => (
-                <li key={project.slug} id={project.slug}>
-                  <h3>{project.name}</h3>
-                  <p>{project.summary}</p>
-                  <div className={localPreviewStyles.actions}>
-                    {projectActions(project.slug, project.name)}
-                  </div>
+          {demoTitles ? (
+            <ul className={localPreviewStyles.demos}>
+              {[...group.previews, ...group.index].map((project) => (
+                <li key={project.slug}>
+                  <Link
+                    href={`${projectCasePath(project.slug)}/demo`}
+                    prefetch={false}
+                  >
+                    {"image" in project && (
+                      <Image
+                        src={`/work-previews/${project.image}`}
+                        width={project.imageSize[0]}
+                        height={project.imageSize[1]}
+                        sizes="112px"
+                        alt=""
+                      />
+                    )}
+                    <span>
+                      <strong>{project.name}</strong>
+                      <small>{demoTitles[project.slug]}</small>
+                    </span>
+                    <ArrowRight aria-hidden="true" size={18} />
+                  </Link>
                 </li>
               ))}
             </ul>
+          ) : (
+            <>
+              {group.previews.length > 0 && (
+                <div className={styles.workGrid}>
+                  {group.previews.map((project) => preview(project))}
+                </div>
+              )}
+              {group.index.length > 0 && (
+                <ul className={localPreviewStyles.index}>
+                  {group.index.map((project) => (
+                    <li key={project.slug} id={project.slug}>
+                      <h3>{project.name}</h3>
+                      <p>{project.summary}</p>
+                      <div className={localPreviewStyles.actions}>
+                        {projectActions(project.slug, project.name)}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </section>
       ))}

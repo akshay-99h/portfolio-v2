@@ -11,36 +11,6 @@ import {
 import { useState } from "react";
 import styles from "./project-demo.module.css";
 
-export function ProjectScenario({
-  choices,
-}: {
-  choices: readonly (readonly [string, string])[];
-}) {
-  const [choice, setChoice] = useState<number | null>(null);
-
-  return (
-    <section className={styles.demo} aria-labelledby="sample-heading">
-      <h2 id="sample-heading">Interactive sample</h2>
-      <p>Choose an action to see how the example plays out.</p>
-      <div className={styles.actions}>
-        {choices.map(([label], index) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={choice === index}
-            onClick={() => setChoice(index)}
-          >
-            {label} <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        ))}
-      </div>
-      <output className={styles.result}>
-        {choice !== null && choices[choice][1]}
-      </output>
-    </section>
-  );
-}
-
 const angles = [
   { label: "Straight on", Icon: ScanFace },
   { label: "Turn left", Icon: ArrowLeft },
