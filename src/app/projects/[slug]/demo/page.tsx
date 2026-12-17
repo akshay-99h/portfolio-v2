@@ -25,11 +25,21 @@ import {
   InvoiceDesk,
 } from "@/components/project-demos/operations";
 import {
+  GuidedEnquiry,
+  PracticePlan,
+  PracticeRound,
+} from "@/components/project-demos/practice";
+import {
   ImageWorkflow,
   SessionMeter,
   VerificationReport,
 } from "@/components/project-demos/reports";
 import { Resettable } from "@/components/project-demos/sample";
+import {
+  AprilBudget,
+  CostReport,
+  FloorPlan,
+} from "@/components/project-demos/visualizations";
 import {
   EmployeeAttendanceDemo,
   ProjectScenario,
@@ -110,6 +120,18 @@ function DemoContent({ study }: { study: ProjectCase }) {
       return <SessionMeter />;
     case "ai-friendliness-benchmark":
       return <VerificationReport />;
+    case "interview-dojo":
+      return <PracticeRound />;
+    case "routine-forge":
+      return <PracticePlan />;
+    case "raksha-ai":
+      return <GuidedEnquiry />;
+    case "budget-2025":
+      return <AprilBudget />;
+    case "vastutva":
+      return <FloorPlan />;
+    case "barwise":
+      return <CostReport />;
     case "shipcouriers":
       return <CourierQuotes />;
     case "xpresseato":

@@ -190,7 +190,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Prepare for a sample service enquiry",
     setup:
-      "A fictional applicant wants to ask about correcting a name on a record.",
+      "Choose a fictional request and work through the steps to prepare a question for the issuing office.",
     choices: [
       [
         "Prepare the enquiry",
@@ -215,9 +215,9 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "Switch among 8, 16, and 32 zones while preserving the plan and its orientation.",
       ],
     ],
-    title: "Read the same plan at two scales",
+    title: "Align a floor plan with north",
     setup:
-      "A sample floor plan has a marked entrance and a fixed north reference.",
+      "Rotate north or change the number of zones to see where the entrance falls.",
     choices: [
       [
         "Show 8 zones",
@@ -513,7 +513,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Practice a concurrency explanation",
     setup:
-      "The practice question asks how two workers can safely update the same counter.",
+      "Answer three questions about two workers updating the same counter. Review your answers at the end.",
     choices: [
       [
         "Explain atomicity",
@@ -666,7 +666,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Read a simulated backtest",
     setup:
-      "The sample report starts at 100, displays a low of 93, and ends at 104.",
+      "Start at 100 and follow six simulated sessions. Adjust the cost to compare gross and net values.",
     choices: [
       [
         "Inspect the equity sequence",
@@ -773,7 +773,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Plan practice on a busy day",
     setup:
-      "A longer session was planned, but today's sample calendar leaves only 25 minutes.",
+      "Pick a topic, set a time budget and tick off each task. A longer session adds a second exercise and a review.",
     choices: [
       [
         "Use the 25-minute window",
