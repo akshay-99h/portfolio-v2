@@ -253,3 +253,37 @@
   opacity: 0.58;
   cursor: default;
 }
+
+.intro {
+  margin-block: 0.65rem clamp(1.3rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.intro h1 {
+  font-size: clamp(2rem, 4.5vw, 3.65rem);
+  letter-spacing: -0.047em;
+  line-height: 1.04;
+}
+.intro p {
+  margin-top: 0.85rem;
+  max-width: 64ch;
+  font-size: 1.05rem;
+}
+.demo,
+.demo :is(li, label, li > div) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.demo :is(input, select) {
+  max-width: 100%;
+}
+.sampleList li .reset {
+  max-width: 46%;
+}
+@media (max-width: 28rem) {
+  .sampleList li {
+    flex-wrap: wrap;
+  }
+  .sampleList li .reset {
+    max-width: 100%;
+  }
+}

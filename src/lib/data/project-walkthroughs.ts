@@ -1118,17 +1118,17 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "Make the expert enquiry available after readers have found the relevant product area.",
       ],
     ],
-    title: "Find an entry point in the sample directory",
+    title: "Build a product shortlist",
     setup:
-      "Try two entry points in a sample product directory to see where each leads.",
+      "Search the ZenIMF directory and prepare one enquiry across multiple product categories.",
     choices: [
       [
         "Browse insurance categories",
-        "Compare the site’s descriptions of the available cover categories before opening an expert enquiry.",
+        "Select a category and add a product to the enquiry shortlist.",
       ],
       [
         "Browse loan or investment categories",
-        "Review how the site groups the products and where the information or enquiry continues.",
+        "Switch categories and preview the combined enquiry without sending it.",
       ],
     ],
   },
@@ -1145,9 +1145,9 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "Keep programme details and registration pathways within reach of the relevant audience pages.",
       ],
     ],
-    title: "Find the foundation’s intake pathway",
+    title: "Find a programme",
     setup:
-      "Compare the foundation’s programme and intake paths in this sample.",
+      "Choose a path for a worker, a household or a trainee and preview an enquiry without sharing personal details.",
     choices: [
       [
         "Read about the programmes",
@@ -1156,6 +1156,33 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       [
         "Find the registration path",
         "The registration path leads to a public intake form. The sample uses no personal information.",
+      ],
+    ],
+  },
+  shipcouriers: {
+    challenge:
+      "Senders need to see how parcel details affect the quote before they choose a service and provide collection details.",
+    decisions: [
+      [
+        "Quote the parcel first",
+        "Collect the route and package details once so every service can be compared for the same shipment.",
+      ],
+      [
+        "Carry the selection into booking",
+        "Keep the service, route and price together when moving from a quote to collection and payment.",
+      ],
+    ],
+    title: "Compare delivery quotes",
+    setup:
+      "Change the destination or weight, pick a service and preview the booking. Rates and delivery estimates are fictional.",
+    choices: [
+      [
+        "Compare services",
+        "A change to the parcel weight updates both quotes. The selected service stays visible.",
+      ],
+      [
+        "Review the booking",
+        "Check the final route and service. Go back to edit the parcel without entering payment details.",
       ],
     ],
   },
@@ -1172,9 +1199,9 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "The portfolio walkthrough uses a fictional order queue with illustrative actions.",
       ],
     ],
-    title: "Work through an illustrative order queue",
+    title: "Manage a delivery queue",
     setup:
-      "This sample recreates a common food delivery admin task with fictional orders.",
+      "Follow a delayed order from kitchen to courier. Archive delivered orders to clear the queue. All orders are fictional.",
     choices: [
       [
         "Review the delayed sample order",
