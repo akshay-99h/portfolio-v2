@@ -14,8 +14,8 @@
 * {
   box-sizing: border-box;
 }
-[hidden] {
-  display: none !important;
+:root [hidden] {
+  display: none;
 }
 body {
   min-height: 100svh;
