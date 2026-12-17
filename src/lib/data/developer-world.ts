@@ -340,7 +340,7 @@ export const WORLD_DOCKS = [
 ] as const;
 
 export type WorldDockId = (typeof WORLD_DOCKS)[number]["id"];
-export type WorldVehicle = "rover" | "ship";
+export type WorldVehicle = "rover" | "ship" | "jet" | "helicopter";
 export type WorldDirection =
   | "forward"
   | "back"
@@ -485,6 +485,7 @@ function canSail(x: number, z: number) {
 }
 
 export function nearbyDock({ x, z, vehicle }: WorldDrivePose) {
+  if (vehicle !== "ship" && vehicle !== "rover") return;
   const limit = vehicle === "ship" ? 3.2 : 2.1;
   return WORLD_DOCKS.find((dock) => {
     const [px, pz] = vehicle === "ship" ? dock.water : dock.land;
@@ -499,6 +500,7 @@ export function stepWorldDrive(
   analog?: WorldDriveInput,
   afterDark = false,
 ) {
+  if (player.vehicle !== "rover" && player.vehicle !== "ship") return;
   const ship = player.vehicle === "ship";
   const throttle =
     Number(directions.has("forward")) - Number(directions.has("back")) ||

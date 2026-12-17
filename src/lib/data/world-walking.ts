@@ -58,6 +58,26 @@ export function closeToCar(
   );
 }
 
+export function walkingClearance(
+  parked: ParkedCar | null | undefined,
+  afterDark: boolean,
+  canWalk: FreeSpace,
+) {
+  const sin = parked ? Math.sin(parked.yaw) : 0;
+  const cos = parked ? Math.cos(parked.yaw) : 1;
+  return (x: number, z: number) => {
+    if (parked) {
+      // The shared vehicle body at 0.76 scene scale plus walking clearance.
+      const dx = x - parked.x,
+        dz = z - parked.z;
+      const side = Math.max(0, Math.abs(dx * cos - dz * sin) - 0.48);
+      const along = Math.max(0, Math.abs(dx * sin + dz * cos) - 0.96);
+      if (side * side + along * along < 0.18 ** 2) return false;
+    }
+    return canWalk(x, z, afterDark);
+  };
+}
+
 export function stepWalk(
   current: WorldDrivePose,
   input: ReadonlySet<WorldDirection>,
@@ -67,7 +87,7 @@ export function stepWalk(
   canWalk: FreeSpace,
   parked?: ParkedCar | null,
 ) {
-  if (current.vehicle === "ship" || !(dt > 0)) return;
+  if (current.vehicle !== "rover" || !(dt > 0)) return;
   const throttle =
     Number(input.has("forward")) - Number(input.has("back")) ||
     (analog?.throttle ?? 0);
@@ -79,19 +99,7 @@ export function stepWalk(
   const elapsed = Math.min(0.1, dt);
   const steps = Math.ceil(elapsed * 120);
   const h = elapsed / steps;
-  const sin = parked ? Math.sin(parked.yaw) : 0;
-  const cos = parked ? Math.cos(parked.yaw) : 1;
-  const clear = (x: number, z: number) => {
-    if (parked) {
-      // The shared vehicle body at 0.76 scene scale plus walking clearance.
-      const dx = x - parked.x,
-        dz = z - parked.z;
-      const side = Math.max(0, Math.abs(dx * cos - dz * sin) - 0.48);
-      const along = Math.max(0, Math.abs(dx * sin + dz * cos) - 0.96);
-      if (side * side + along * along < 0.18 ** 2) return false;
-    }
-    return canWalk(x, z, afterDark);
-  };
+  const clear = walkingClearance(parked, afterDark, canWalk);
 
   current.steering = steering;
   current.slip = 0;

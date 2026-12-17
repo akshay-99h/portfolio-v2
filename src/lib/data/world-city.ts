@@ -25,6 +25,8 @@ export const AIRPORT = {
   width: 54,
   depth: 34,
 } as const;
+// Face the two aircraft from a clear space beyond the jet's taxi path.
+export const AIRPORT_ARRIVAL = { x: AIRPORT.x, z: AIRPORT.z + 3.4, yaw: 0 };
 export const CAPE = {
   id: "cape",
   x: -121,
