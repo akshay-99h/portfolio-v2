@@ -5,6 +5,12 @@ import { PROJECT_WALKTHROUGHS } from "./project-walkthroughs";
 import { PROJECTS } from "./projects";
 import { WORK_PREVIEWS } from "./work-catalog";
 
+const embeddedTools: ReadonlyMap<string, string> = new Map([
+  ["akxost", "/world"],
+  ["api-contract-desk", "/samples/api-contract-desk/index.html"],
+  ["reconcile-desk", "/samples/reconcile-desk/index.html"],
+]);
+
 const projects = new Map(PROJECTS.map((project) => [project.slug, project]));
 const previews = new Map<string, (typeof WORK_PREVIEWS)[number]>(
   WORK_PREVIEWS.map((project) => [project.slug, project]),
@@ -52,9 +58,7 @@ export const PROJECT_CASES = [
     builtInDemo:
       preview && "demo" in preview
         ? preview.demo
-        : projectSlug === "akxost"
-          ? "/world"
-          : undefined,
+        : embeddedTools.get(projectSlug),
   };
 });
 

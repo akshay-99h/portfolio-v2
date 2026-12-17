@@ -50,7 +50,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             )}
           </div>
           <Link className={styles.projectLink} href={demoHref}>
-            {study.builtInDemo ? "View demo guide" : "Try the demo"}
+            Try the demo
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </header>
@@ -125,7 +125,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
               ))}
             </ol>
             <Link className={styles.projectLink} href={demoHref}>
-              Open walkthrough <ArrowUpRight size={15} aria-hidden="true" />
+              Try the demo <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </section>
         </div>
