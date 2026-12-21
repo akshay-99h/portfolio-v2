@@ -13,9 +13,11 @@ import styles from "./header.module.css";
 
 function Header({
   immersive = false,
+  embedded = false,
   home = "/",
 }: {
   immersive?: boolean;
+  embedded?: boolean;
   home?: "/" | "/security";
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -59,6 +61,16 @@ function Header({
       document.removeEventListener("keydown", dismissOnEscape);
     };
   }, [closeThemes, isOpen, themesOpen]);
+
+  // The demo page supplies site navigation. Keep the in-world theme menu
+  // and its outside-click handling available inside the player.
+  if (embedded) {
+    return themesOpen ? (
+      <aside ref={navigation} className={styles.playerSettings}>
+        <ThemeSelection />
+      </aside>
+    ) : null;
+  }
 
   return (
     <header className={styles.header} data-immersive={immersive}>

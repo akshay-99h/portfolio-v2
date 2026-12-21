@@ -82,7 +82,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
             <>
               <iframe
                 className={demoStyles.embedded}
-                src={Demo}
+                src={Demo === "/world" ? "/world?embed=1" : Demo}
                 title={
                   game ? `Play ${study.name}` : `Interactive ${study.name} demo`
                 }

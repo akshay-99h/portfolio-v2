@@ -12,7 +12,11 @@ export function WorldExperience() {
   return (
     <>
       <WorldCursor />
-      <Header immersive home={source === "security" ? "/security" : "/"} />
+      <Header
+        immersive
+        embedded={query.get("embed") === "1"}
+        home={source === "security" ? "/security" : "/"}
+      />
       <main>
         <WorldHero
           key={origin}
