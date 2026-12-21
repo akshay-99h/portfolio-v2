@@ -163,15 +163,15 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Set up a creator profile",
     setup:
-      "A sample creator has links for a portfolio, a newsletter, and a contact page.",
+      "Add a link, change the order and try a theme. Select a link in the preview to inspect its address without leaving this page.",
     choices: [
       [
         "Put the portfolio first",
-        "Preview order: Portfolio, Newsletter, Contact. The featured work becomes the first destination.",
+        "Move Portfolio to the top and select it in the preview to see which address a visitor would open.",
       ],
       [
         "Put enquiries first",
-        "Preview order: Contact, Portfolio, Newsletter. The page now starts with a way to reach the creator.",
+        "Move Contact to the top and save the draft in this browser. Reset the demo to clear the saved board.",
       ],
     ],
   },
