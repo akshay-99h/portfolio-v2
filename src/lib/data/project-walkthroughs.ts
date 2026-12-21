@@ -325,7 +325,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Read a weekly retention report",
     setup:
-      "In the sample, 25 people first used the service in one week and 15 returned the following week.",
+      "Compare return rates and revenue across six groups. You can also open a local events CSV and download the report.",
     choices: [
       [
         "Read Week 1 retention",

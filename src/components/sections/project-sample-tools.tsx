@@ -162,56 +162,6 @@ export function LinkProfileSample() {
   );
 }
 
-const cohorts = [
-  { date: "6 April", count: 25, week1: 15, week2: 10 },
-  { date: "13 April", count: 30, week1: 21, week2: 12 },
-  { date: "20 April", count: 20, week1: 10, week2: null },
-];
-
-export function CohortSample() {
-  const [period, setPeriod] = useState<"week1" | "week2">("week1");
-
-  return (
-    <section className={styles.demo} aria-labelledby="cohort-heading">
-      <h2 id="cohort-heading">Returning users by cohort</h2>
-      <label className={styles.field}>
-        Week since first visit
-        <select
-          value={period}
-          onChange={(event) =>
-            setPeriod(event.target.value === "week1" ? "week1" : "week2")
-          }
-        >
-          <option value="week1">Week 1</option>
-          <option value="week2">Week 2</option>
-        </select>
-      </label>
-      <ul className={styles.sampleList}>
-        {cohorts.map((cohort) => {
-          const returned = cohort[period];
-          const percent =
-            returned === null
-              ? null
-              : Math.round((returned / cohort.count) * 100);
-          return (
-            <li key={cohort.date}>
-              <div>
-                <strong>{cohort.date}</strong>
-                <p>
-                  {returned === null
-                    ? "Observation window still open"
-                    : `${returned} of ${cohort.count} users returned`}
-                </p>
-              </div>
-              {percent !== null && <strong>{percent}%</strong>}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 const promptLibraries = {
   verve: [
     {
