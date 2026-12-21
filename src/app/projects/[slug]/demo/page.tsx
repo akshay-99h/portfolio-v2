@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { projectDemo } from "@/components/project-demos/registry";
 import { Resettable } from "@/components/project-demos/sample";
+import { DirectoryLink } from "@/components/projects/directory-link";
 import demoStyles from "@/components/sections/project-demo.module.css";
 import styles from "@/components/sections/studio-pages.module.css";
 import { GAME_DEMOS, isGameDemo } from "@/lib/data/game-demos";
@@ -42,13 +43,24 @@ export default async function DemoPage({ params }: DemoPageProps) {
       <Header />
       <main className={`${styles.container} ${styles.caseStudy}`}>
         <nav className={demoStyles.trail} aria-label="Demo navigation">
-          <Link href="/demos" className={styles.projectLink}>
+          <DirectoryLink
+            filteredLabel={
+              <>
+                <ArrowLeft size={17} aria-hidden="true" /> Demo results
+              </>
+            }
+            href="/demos"
+            className={styles.projectLink}
+          >
             <ArrowLeft size={17} aria-hidden="true" /> All demos
-          </Link>
-          <Link href={`/projects/${study.slug}`} className={styles.projectLink}>
+          </DirectoryLink>
+          <DirectoryLink
+            href={`/projects/${study.slug}`}
+            className={styles.projectLink}
+          >
             {study.name} case study{" "}
             <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          </DirectoryLink>
         </nav>
         <header className={demoStyles.intro}>
           <div>
@@ -88,9 +100,9 @@ export default async function DemoPage({ params }: DemoPageProps) {
         </div>
 
         <div className={styles.caseNext}>
-          <Link href="/projects" className={styles.projectLink}>
+          <DirectoryLink href="/projects" className={styles.projectLink}>
             See all work
-          </Link>
+          </DirectoryLink>
           <Link href="/contact" className={styles.projectLink}>
             Start a conversation <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
