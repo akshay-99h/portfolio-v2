@@ -1,0 +1,166 @@
+.library {
+  --paper: #fff2ea;
+  --type: #4e291c;
+  --strong: #943b25;
+  --tint: #ffdec9;
+  color-scheme: light;
+  background: var(--paper);
+  color: var(--type);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1rem;
+  border: 1px solid #1315271a;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  --line: color-mix(in srgb, var(--type) 27%, transparent);
+}
+.library[data-library="relume"] {
+  --paper: #fff7f8;
+  --type: #521f30;
+  --strong: #933048;
+  --tint: #ffe7ec;
+}
+.library[data-library="voxa"] {
+  --paper: #0e3034;
+  --type: #effff9;
+  --strong: #87f0ca;
+  --tint: #154249;
+  color-scheme: dark;
+}
+.library[data-library="flair"] {
+  --paper: #f4f8ff;
+  --type: #102841;
+  --strong: #204d84;
+  --tint: #d7eaff;
+}
+.library h2 {
+  font-size: 1.56rem;
+  font-weight: 730;
+  letter-spacing: -0.045em;
+}
+.library h2 span {
+  font-size: 1rem;
+  font-weight: 560;
+  letter-spacing: 0;
+}
+.library :where(button, select, .controls label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  padding: 0.48rem 0.87rem;
+  cursor: pointer;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+}
+.library :is(button, select, textarea, input):focus-visible {
+  outline: 2px solid var(--strong);
+  outline-offset: 2px;
+}
+.library button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.library button:enabled:hover {
+  border-color: var(--strong);
+}
+.library :is(.save, [aria-pressed="true"]) {
+  background: var(--strong);
+  color: var(--paper);
+}
+.row,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.controls label {
+  flex: 1 1 14rem;
+}
+.controls :is(select, input) {
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 510;
+  font-size: 1rem;
+}
+.controls input {
+  width: 100%;
+}
+.controls option {
+  background: var(--paper);
+}
+.stage {
+  background: var(--tint);
+  border-radius: 0.65rem;
+  padding: clamp(1rem, 2.6vw, 1.75rem);
+  display: grid;
+  gap: 1rem;
+  min-height: 17rem;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage .row,
+.composer {
+  align-self: start;
+  font-size: 0.95rem;
+  color: var(--strong);
+}
+.stage p,
+.stage textarea {
+  font-size: clamp(1.45rem, 3.2vw, 2.6rem);
+  line-height: 1.22;
+  max-width: 35ch;
+  letter-spacing: -0.02em;
+  font-weight: 510;
+  text-wrap: balance;
+}
+.library:is([data-library="relume"], [data-library="verve"]) .stage p {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.65rem, 3.65vw, 3.25rem);
+  text-align: center;
+  justify-self: center;
+}
+.stage .follow {
+  margin-top: 0.65rem;
+  font-size: 1.2rem;
+}
+.stage button {
+  justify-self: start;
+  align-self: end;
+}
+.composer {
+  display: grid;
+  gap: 0.35rem;
+}
+.stage .composer span {
+  justify-self: end;
+}
+.stage textarea {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  resize: vertical;
+  color: var(--type);
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  font-size: clamp(1.18rem, 2.35vw, 1.84rem);
+}
+@media (max-width: 32rem) {
+  .controls select {
+    width: 100%;
+  }
+  .library button {
+    padding-inline: 0.62rem;
+  }
+  .stage {
+    min-height: 13rem;
+  }
+}

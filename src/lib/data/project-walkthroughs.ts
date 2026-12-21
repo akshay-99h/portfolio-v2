@@ -800,7 +800,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Build a collection of prompts",
     setup:
-      "Search the sample library and save a few prompts for a conversation.",
+      "Choose a collection or search for a topic. Save your favorites and bring them together in a short deck.",
     choices: [
       [
         "Browse a collection",
@@ -827,7 +827,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Find a profile prompt or caption",
     setup:
-      "Search by topic or phrase, then save a profile prompt or caption that fits.",
+      "Filter by purpose, then edit a caption or profile line and save your version.",
     choices: [
       [
         "Search for a topic",
@@ -854,7 +854,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Start a conversation in Spark",
     setup:
-      "Browse fictional sample questions for couples and save one to use together.",
+      "Pick a topic and take turns with one question at a time. Save the ones you’d like to revisit.",
     choices: [
       [
         "Choose a topic",
@@ -881,7 +881,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Find a conversation starter for friends",
     setup:
-      "Search sample conversation starters and save one for your next get-together.",
+      "Choose a setting, find an opener and reveal a follow-up to keep the conversation going.",
     choices: [
       [
         "Browse Friends",
