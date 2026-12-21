@@ -106,7 +106,8 @@ function CohortGrid({
                         onClick={() => select([start + i, j])}
                         style={{
                           background: `color-mix(in srgb, #075971 ${8 + ratio * 92}%, #eaf9fb)`,
-                          color: ratio >= 0.59 ? "white" : "#071e2b",
+                          // The teal ramp reaches 4.5:1 against white near 74%.
+                          color: ratio >= 0.745 ? "white" : "black",
                         }}
                       >
                         {value}
