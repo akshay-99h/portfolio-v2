@@ -136,7 +136,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Find a ride from PG2",
     setup:
-      "Filter a fictional ride feed and request a seat. The request stays pending until a driver accepts it.",
+      "Request a seat, then switch to the driver view to approve it. All rides and passengers are fictional.",
     choices: [
       [
         "Compare departures",
@@ -144,7 +144,7 @@ export const PROJECT_WALKTHROUGHS = {
       ],
       [
         "Check a seat request",
-        "In the sample, request a seat and check the pending request count.",
+        "Approve or decline a request as the driver. Return to the rider view to see the new status or release your seat.",
       ],
     ],
   },
