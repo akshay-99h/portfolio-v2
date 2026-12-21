@@ -6,11 +6,12 @@ import { WorldCursor } from "./world-cursor";
 import { WorldHero } from "./world-hero";
 
 export function WorldExperience() {
-  const origin = useSearchParams().get("drive");
+  const query = useSearchParams();
+  const origin = query.get("drive");
   return (
     <>
       <WorldCursor />
-      <Header immersive />
+      <Header immersive embedded={query.get("embed") === "1"} />
       <main>
         <WorldHero
           key={origin}

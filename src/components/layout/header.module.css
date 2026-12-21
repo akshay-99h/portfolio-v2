@@ -184,6 +184,13 @@
   background: #ffffff19;
 }
 
+.playerSettings {
+  position: fixed;
+  top: 0;
+  right: var(--page-gutter);
+  z-index: 50;
+}
+
 .settings {
   position: absolute;
   top: calc(100% + 0.6rem);

@@ -61,7 +61,8 @@
 
 .poster {
   background:
-    radial-gradient(ellipse at 76% 50%, #486451, transparent 62%), #25352c;
+    linear-gradient(#04091066, #04091022),
+    #091722 url("/portfolio-media/alpine-drive.webp") 68% center / cover;
 }
 
 .scene {
@@ -77,6 +78,7 @@
 
 .map[data-ready="true"] .poster {
   visibility: hidden;
+  transition: visibility 0s 420ms;
 }
 
 .stage::after {

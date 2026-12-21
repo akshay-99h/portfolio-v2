@@ -11,7 +11,13 @@ import { useStudioSettings } from "@/components/providers/studio-settings-provid
 
 import styles from "./header.module.css";
 
-function Header({ immersive = false }: { immersive?: boolean }) {
+function Header({
+  immersive = false,
+  embedded = false,
+}: {
+  immersive?: boolean;
+  embedded?: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const { themesOpen, openThemes, closeThemes } = useStudioSettings();
@@ -53,6 +59,16 @@ function Header({ immersive = false }: { immersive?: boolean }) {
       document.removeEventListener("keydown", dismissOnEscape);
     };
   }, [closeThemes, isOpen, themesOpen]);
+
+  // The demo page supplies site navigation. Keep the in-world theme menu
+  // and its outside-click handling available inside the player.
+  if (embedded) {
+    return themesOpen ? (
+      <aside ref={navigation} className={styles.playerSettings}>
+        <ThemeSelection />
+      </aside>
+    ) : null;
+  }
 
   return (
     <header className={styles.header} data-immersive={immersive}>
