@@ -276,6 +276,11 @@
   font-weight: 650;
 }
 
+.footer nav {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
 .footer p span {
   margin-left: 0.6rem;
   color: var(--quiet);
@@ -344,6 +349,11 @@
   .secondary {
     padding-inline: 1rem;
     font-size: 0.91rem;
+  }
+}
+@media (max-width: 30rem) {
+  .nav a[href="/security"] {
+    display: none;
   }
 }
 @media (max-width: 23rem) {

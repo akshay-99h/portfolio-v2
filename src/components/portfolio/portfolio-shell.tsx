@@ -39,6 +39,7 @@ export function PortfolioShell({
           </Link>
           <nav aria-label="Main" className={styles.nav}>
             <Link href={`${home}#capabilities`}>Services</Link>
+            {!isSecurity && <Link href="/projects">Work</Link>}
             {!isSecurity && <Link href="/demos">Demos</Link>}
             <Link href={other} aria-label={otherLabel}>
               {isSecurity ? (
@@ -62,6 +63,7 @@ export function PortfolioShell({
             AKXOST <span>New Delhi, India</span>
           </p>
           <nav aria-label="Footer">
+            {!isSecurity && <Link href="/projects">Work</Link>}
             <Link href={other}>{otherLabel}</Link>
             <Link href="/blog">Writing</Link>
             <Link href={contact}>Contact</Link>
