@@ -10,6 +10,15 @@ When adding a project, add its screenshot to `public/work-previews`, register it
 
 The two static tools in `public/samples` use the browser code from API Contract Desk and Reconcile Desk. Keep the embedded copies independent of sibling checkouts. When refreshing them, retain their local-only resource policy, noindex metadata and matching tests. The DiffGuard scoring module and Patchbay canvas drawing also come from their project sources. Client workflows use fictional data and do not connect to customer systems.
 
+## Checking the embedded demos
+
+Run `npm test` with Node 22.18 or newer. Open `/demos` and filter the list. Check that following a demo and its case study preserves the category and search terms. Search terms appear in the URL, so keep them free of private information.
+
+- Import a small synthetic CSV in CohortLab. Check that a repeat purchase changes revenue without inflating the user count. Only aggregate reports should download.
+- Scrub the Roamline map and export a trip. A browser without a supported recording format can save the current frame as PNG.
+- In Carpool, request a ride as the rider, approve it as the driver and release the seat. In ERP Portal, confirm that only the matched shift appears in the CSV. In Invoice Generator, print one A4 page and move the saved draft through sent and paid.
+- Link Awesome saves to the current browser only when the visitor chooses Save draft. Reset clears its sample key. The four prompt libraries keep their saved items for the current demo session.
+
 ## Hosting by project
 
 | Project | Deployable surface | Runtime and search notes |

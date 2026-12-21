@@ -41,7 +41,9 @@ export default async function DemoPage({ params }: DemoPageProps) {
   return (
     <div className={styles.page}>
       <Header />
-      <main className={`${styles.container} ${styles.caseStudy}`}>
+      <main
+        className={`${styles.container} ${styles.caseStudy} ${demoStyles.demoPage}`}
+      >
         <nav className={demoStyles.trail} aria-label="Demo navigation">
           <DirectoryLink
             filteredLabel={
