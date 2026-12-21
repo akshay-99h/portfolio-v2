@@ -3,22 +3,27 @@
 import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
+import {
+  setDirectoryFilters,
+  useDirectoryFilters,
+} from "@/components/projects/directory-link";
+import {
+  type DirectoryFilters,
+  filterSuffix,
+  matchProjects,
+  searchLimit,
+} from "@/lib/data/directory-filters";
 import { projectCasePath } from "@/lib/data/project-case-path";
 import { PROJECTS } from "@/lib/data/projects";
 import { WORK_PREVIEWS } from "@/lib/data/work-catalog";
-import {
-  WORK_CATEGORIES,
-  type WorkCategory,
-  workCategory,
-} from "@/lib/data/work-categories";
+import { WORK_CATEGORIES, workCategory } from "@/lib/data/work-categories";
 import { liveWorkSite } from "@/lib/data/work-live-sites";
 import localPreviewStyles from "./local-preview.module.css";
 import styles from "./studio-pages.module.css";
 
 type WorkPreview = (typeof WORK_PREVIEWS)[number];
-type CategoryFilter = WorkCategory | "all";
 
 const featured = WORK_PREVIEWS[0];
 const knownGroups = new Map(PROJECTS.map(({ slug, group }) => [slug, group]));
@@ -37,22 +42,27 @@ const groups = WORK_CATEGORIES.map((category) => ({
 }));
 
 function ProjectsSection({
-  demoTitles,
+  directory,
+  titles,
 }: {
-  demoTitles?: Readonly<Record<string, string>>;
+  directory: "demos" | "work";
+  titles: Readonly<Record<string, string>>;
 }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategoryFilter>("all");
+  const isDemos = directory === "demos";
+  const { query, category } = useDirectoryFilters();
+  const suffix = filterSuffix({ query, category });
+  const setQuery = (query: string) => setDirectoryFilters({ query, category });
+  const setCategory = (category: DirectoryFilters["category"]) =>
+    setDirectoryFilters({ query, category });
   const input = useRef<HTMLInputElement>(null);
 
   const filters = [
-    { id: "all" as const, name: demoTitles ? "All demos" : "All projects" },
+    { id: "all" as const, name: isDemos ? "All demos" : "All projects" },
     ...WORK_CATEGORIES,
   ];
   const search = query.trim().toLowerCase();
-  const showFeatured = !demoTitles && !search && category === "all";
-  const matchesSearch = (values: readonly string[]) =>
-    values.some((value) => value.toLowerCase().includes(search));
+  const showFeatured = !isDemos && !search && category === "all";
+  const matchesSearch = matchProjects(search);
 
   const visibleGroups = groups
     .filter((group) => category === "all" || group.id === category)
@@ -64,7 +74,7 @@ function ProjectsSection({
           matchesSearch([
             project.name,
             project.slug,
-            demoTitles?.[project.slug] ?? "",
+            titles[project.slug] ?? "",
             project.description,
             project.stack,
             group.name,
@@ -74,7 +84,7 @@ function ProjectsSection({
         matchesSearch([
           project.name,
           project.slug,
-          demoTitles?.[project.slug] ?? "",
+          titles[project.slug] ?? "",
           project.summary,
           project.details,
           project.platform,
@@ -93,7 +103,8 @@ function ProjectsSection({
     return (
       <>
         <Link
-          href={`${projectCasePath(slug)}/demo`}
+          href={`${projectCasePath(slug)}/demo${suffix}`}
+          prefetch={false}
           className={localPreviewStyles.preview}
           aria-label={`Try the ${name} demo`}
         >
@@ -116,7 +127,8 @@ function ProjectsSection({
   function caseLink(slug: string, name: string) {
     return (
       <Link
-        href={projectCasePath(slug)}
+        href={projectCasePath(slug) + suffix}
+        prefetch={false}
         className={styles.projectLink}
         aria-label={`Read the ${name} case study`}
       >
@@ -166,21 +178,22 @@ function ProjectsSection({
   }
 
   return (
-    <main
-      className={styles.container}
-      data-directory={demoTitles ? "demos" : "work"}
-    >
+    <main className={styles.container} data-directory={directory}>
       <div className={styles.workToolbar}>
         <div>
-          <h1 className={styles.heading}>{demoTitles ? "Demos" : "Work"}</h1>
+          <h1 className={styles.heading}>{isDemos ? "Demos" : "Work"}</h1>
           <p className={styles.lede}>
-            {demoTitles
+            {isDemos
               ? "Try a project or play a game right here. The demos use sample data."
               : "Software I build for teams. Explore a case study or try a demo."}
           </p>
-          {!demoTitles && (
+          {!isDemos && (
             <div className={localPreviewStyles.actions}>
-              <Link href="/demos" className={styles.projectLink}>
+              <Link
+                href={`/demos${suffix}`}
+                className={styles.projectLink}
+                prefetch={false}
+              >
                 Browse all demos <ArrowRight aria-hidden="true" size={16} />
               </Link>
             </div>
@@ -189,12 +202,13 @@ function ProjectsSection({
         <div className={styles.search}>
           <Search size={18} aria-hidden="true" />
           <label className="sr-only" htmlFor="find-projects">
-            {demoTitles ? "Find a demo" : "Find a project"}
+            {isDemos ? "Find a demo" : "Find a project"}
           </label>
           <input
             id="find-projects"
+            maxLength={searchLimit}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={demoTitles ? "Find a demo" : "Find a project"}
+            placeholder={isDemos ? "Find a demo" : "Find a project"}
             ref={input}
             type="search"
             value={query}
@@ -232,7 +246,7 @@ function ProjectsSection({
           aria-label="Filter by project category"
           value={category}
           onChange={(event) =>
-            setCategory(event.target.value as CategoryFilter)
+            setCategory(event.target.value as DirectoryFilters["category"])
           }
         >
           {filters.map(({ id, name }) => (
@@ -241,16 +255,28 @@ function ProjectsSection({
             </option>
           ))}
         </select>
-        {(demoTitles || search || category !== "all") && (
+        {(isDemos || search || category !== "all") && (
           <output className="block text-sm text-muted-foreground">
             {count
-              ? `${count} ${demoTitles ? "demo" : "project"}${count === 1 ? "" : "s"} found`
-              : demoTitles
+              ? `${count} ${isDemos ? "demo" : "project"}${count === 1 ? "" : "s"} found`
+              : isDemos
                 ? "No demos match your search."
                 : "No projects match your search."}
           </output>
         )}
       </div>
+      {count === 0 && (
+        <button
+          type="button"
+          className={styles.projectLink}
+          onClick={() => {
+            setDirectoryFilters({ category: "all", query: "" });
+            input.current?.focus();
+          }}
+        >
+          Clear search and filters <X aria-hidden="true" size={16} />
+        </button>
+      )}
       {showFeatured && (
         <section
           aria-label="Featured project"
@@ -262,7 +288,7 @@ function ProjectsSection({
       {visibleGroups.map((group) => (
         <section
           className={
-            demoTitles
+            isDemos
               ? `${localPreviewStyles.category} ${localPreviewStyles.demoGroup}`
               : localPreviewStyles.category
           }
@@ -270,12 +296,12 @@ function ProjectsSection({
           key={group.id}
         >
           <h2 id={`category-${group.id}`}>{group.name}</h2>
-          {demoTitles ? (
+          {isDemos ? (
             <ul className={localPreviewStyles.demos}>
               {[...group.previews, ...group.index].map((project) => (
                 <li key={project.slug}>
                   <Link
-                    href={`${projectCasePath(project.slug)}/demo`}
+                    href={`${projectCasePath(project.slug)}/demo${suffix}`}
                     prefetch={false}
                   >
                     {"image" in project && (
@@ -289,7 +315,7 @@ function ProjectsSection({
                     )}
                     <span>
                       <strong>{project.name}</strong>
-                      <small>{demoTitles[project.slug]}</small>
+                      <small>{titles[project.slug]}</small>
                     </span>
                     <ArrowRight aria-hidden="true" size={18} />
                   </Link>

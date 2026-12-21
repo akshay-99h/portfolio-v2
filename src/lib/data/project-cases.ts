@@ -52,6 +52,13 @@ export const PROJECT_CASES = [
   };
 });
 
+export const DEMO_TITLES = Object.fromEntries(
+  PROJECT_CASES.map(({ projectSlug, walkthrough, summary }) => [
+    projectSlug,
+    isGameDemo(projectSlug) ? summary : walkthrough.title,
+  ]),
+);
+
 export function getProjectCase(slug: string) {
   return PROJECT_CASES.find((study) => study.slug === slug);
 }

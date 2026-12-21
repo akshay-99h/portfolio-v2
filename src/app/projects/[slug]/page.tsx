@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { DirectoryLink } from "@/components/projects/directory-link";
 import styles from "@/components/sections/studio-pages.module.css";
 import {
   getProjectCase,
@@ -38,9 +38,17 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
     <div className={styles.page}>
       <Header />
       <main className={`${styles.container} ${styles.caseStudy}`}>
-        <Link href="/projects" className={styles.projectLink}>
+        <DirectoryLink
+          filteredLabel={
+            <>
+              <ArrowLeft size={17} aria-hidden="true" /> Work results
+            </>
+          }
+          href="/projects"
+          className={styles.projectLink}
+        >
           <ArrowLeft size={17} aria-hidden="true" /> All work
-        </Link>
+        </DirectoryLink>
         <header className={styles.caseHeader}>
           <div>
             <h1 className={styles.heading}>{study.name}</h1>
@@ -49,10 +57,10 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
               <p className={styles.projectStack}>{study.stack}</p>
             )}
           </div>
-          <Link className={styles.projectLink} href={demoHref}>
+          <DirectoryLink className={styles.projectLink} href={demoHref}>
             Try the demo
             <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
+          </DirectoryLink>
         </header>
 
         {study.screenshot && (
@@ -124,15 +132,15 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                 </li>
               ))}
             </ol>
-            <Link className={styles.projectLink} href={demoHref}>
+            <DirectoryLink className={styles.projectLink} href={demoHref}>
               Try the demo <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
+            </DirectoryLink>
           </section>
         </div>
         <div className={styles.caseNext}>
-          <Link href="/projects" className={styles.projectLink}>
+          <DirectoryLink href="/projects" className={styles.projectLink}>
             Explore more work
-          </Link>
+          </DirectoryLink>
           <Link href="/contact" className={styles.projectLink}>
             Start a conversation <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
