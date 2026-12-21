@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowDown, ArrowUp, Check } from "lucide-react";
+import { useState } from "react";
 
 import styles from "./project-demo.module.css";
 
@@ -208,92 +208,6 @@ export function CohortSample() {
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-const checkpoints = [
-  { label: "Greater Noida · 3 January 2026", x: 24, y: 37 },
-  { label: "Jaipur · 29 January 2026", x: 63, y: 77 },
-  { label: "Mumbai · 15 March 2026", x: 127, y: 109 },
-  { label: "Kochi · 5 June 2026", x: 196, y: 145 },
-  { label: "Dubai · 19 October 2026", x: 289, y: 42 },
-];
-
-export function RoutePlaybackSample() {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const end = checkpoints.length - 1;
-  const checkpoint = checkpoints[step];
-
-  useEffect(() => {
-    if (!playing || step === end) return;
-    const timer = window.setTimeout(() => {
-      setStep(step + 1);
-      if (step + 1 === end) setPlaying(false);
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, [playing, step, end]);
-
-  const track = (points: typeof checkpoints) =>
-    points.map(({ x, y }) => `${x},${y}`).join(" ");
-
-  return (
-    <section className={styles.demo} aria-labelledby="journey-heading">
-      <h2 id="journey-heading">2026 journey playback</h2>
-      <svg viewBox="0 0 315 174" className={styles.route} aria-hidden="true">
-        <polyline
-          points={track(checkpoints)}
-          stroke="currentColor"
-          opacity="0.25"
-          strokeWidth="2"
-          strokeDasharray="3 5"
-          fill="none"
-        />
-        <polyline
-          points={track(checkpoints.slice(0, step + 1))}
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        {checkpoints.map(({ x, y, label }) => (
-          <circle
-            key={label}
-            cx={x}
-            cy={y}
-            r="3"
-            fill="currentColor"
-            opacity="0.38"
-          />
-        ))}
-        <circle cx={checkpoint.x} cy={checkpoint.y} r="7" fill="currentColor" />
-      </svg>
-      <output className={styles.progress}>{checkpoint.label}</output>
-      <label className={styles.field}>
-        Scrub through stops
-        <input
-          type="range"
-          min={0}
-          max={end}
-          value={step}
-          onChange={(event) => {
-            setPlaying(false);
-            setStep(Number(event.target.value));
-          }}
-        />
-      </label>
-      <button
-        type="button"
-        className={styles.reset}
-        onClick={() => {
-          if (step === end) setStep(0);
-          setPlaying(!playing);
-        }}
-      >
-        <Play size={16} aria-hidden="true" />{" "}
-        {playing ? "Pause" : step === end ? "Replay" : "Play"}
-      </button>
     </section>
   );
 }

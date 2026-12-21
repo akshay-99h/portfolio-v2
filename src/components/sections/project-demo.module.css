@@ -215,14 +215,6 @@
   font-weight: 650;
 }
 
-.route {
-  width: min(100%, 38rem);
-  border: 1px solid var(--border);
-  border-radius: 0.55rem;
-  background: var(--accent);
-  color: var(--signal);
-}
-
 .embedded {
   width: 100%;
   height: clamp(32rem, 80svh, 56rem);

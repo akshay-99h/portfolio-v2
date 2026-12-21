@@ -271,7 +271,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Play the 2026 sample trip",
     setup:
-      "Scrub or play a fictional 2026 route through five stops. No location file is needed.",
+      "Play a five-stop journey, jump to a city or follow the route. The sample runs on an offline map.",
     choices: [
       [
         "Scrub the timeline",
@@ -279,7 +279,7 @@ export const PROJECT_WALKTHROUGHS = {
       ],
       [
         "Preview the film",
-        "Play from an earlier point and compare the continuous camera motion with what you saw while scrubbing.",
+        "Choose a speed and export the trip. Browsers without video recording can save the current frame.",
       ],
     ],
   },
