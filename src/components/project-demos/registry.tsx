@@ -36,7 +36,6 @@ import {
 } from "@/components/project-demos/visualizations";
 import { EmployeeAttendanceDemo } from "@/components/sections/project-demo";
 import {
-  LinkProfileSample,
   PromptLibrarySample,
   PropertySearchSample,
 } from "@/components/sections/project-sample-tools";
@@ -44,6 +43,7 @@ import { type GameDemoSlug, isGameDemo } from "@/lib/data/game-demos";
 import type { ProjectSlug } from "@/lib/data/project-walkthroughs";
 import { CarpoolSample } from "./carpool";
 import { CohortSample } from "./cohortlab/report";
+import { LinkProfileSample } from "./profile/profile";
 import { RoutePlaybackSample } from "./roamline/playback";
 
 type Demo = ComponentType | `/${string}`;

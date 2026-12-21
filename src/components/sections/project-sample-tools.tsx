@@ -1,94 +1,9 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 
 import styles from "./project-demo.module.css";
-
-const initialLinks = ["Portfolio", "Newsletter", "Contact"];
-
-export function LinkProfileSample() {
-  const [name, setName] = useState("Mira Rao");
-  const [order, setOrder] = useState(initialLinks);
-  const [dark, setDark] = useState(false);
-
-  function move(index: number, offset: number) {
-    setOrder((previous) => {
-      const next = [...previous];
-      const target = index + offset;
-      if (target < 0 || target >= next.length) return previous;
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
-  }
-
-  return (
-    <section className={styles.demo} aria-labelledby="links-heading">
-      <h2 id="links-heading">Edit the profile</h2>
-      <div className={styles.sampleColumns}>
-        <div className={styles.sampleEditor}>
-          <label className={styles.field}>
-            Display name
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={32}
-            />
-          </label>
-          <label className={styles.field}>
-            Theme
-            <select
-              value={dark ? "dark" : "light"}
-              onChange={(event) => setDark(event.target.value === "dark")}
-            >
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </label>
-          <ol className={styles.sampleList}>
-            {order.map((link, index) => (
-              <li key={link}>
-                {link}
-                <div className={styles.inlineActions}>
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    disabled={index === 0}
-                    aria-label={`Move ${link} up`}
-                    onClick={() => move(index, -1)}
-                  >
-                    <ArrowUp size={16} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    disabled={index === order.length - 1}
-                    aria-label={`Move ${link} down`}
-                    onClick={() => move(index, 1)}
-                  >
-                    <ArrowDown size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <section
-          className={styles.profilePreview}
-          data-dark={dark}
-          aria-label="Profile preview"
-        >
-          <strong>{name.trim() || "Your name"}</strong>
-          <ol aria-label="Profile links">
-            {order.map((link) => (
-              <li key={link}>{link}</li>
-            ))}
-          </ol>
-        </section>
-      </div>
-    </section>
-  );
-}
 
 const promptLibraries = {
   verve: [
