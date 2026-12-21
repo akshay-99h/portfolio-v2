@@ -41,10 +41,10 @@ import {
   LinkProfileSample,
   PromptLibrarySample,
   PropertySearchSample,
-  RoutePlaybackSample,
 } from "@/components/sections/project-sample-tools";
 import { type GameDemoSlug, isGameDemo } from "@/lib/data/game-demos";
 import type { ProjectSlug } from "@/lib/data/project-walkthroughs";
+import { RoutePlaybackSample } from "./roamline/playback";
 
 type Demo = ComponentType | `/${string}`;
 
