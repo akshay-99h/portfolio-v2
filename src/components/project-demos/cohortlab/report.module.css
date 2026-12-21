@@ -107,8 +107,11 @@
   min-width: 0;
 }
 .table {
+  /* Keep the hidden labels for incomplete periods inside this scroller. */
+  position: relative;
   overflow: auto;
   overscroll-behavior-x: contain;
+  scroll-padding-inline-start: 5.7rem;
 }
 .table table {
   width: 100%;
