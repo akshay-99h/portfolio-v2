@@ -537,7 +537,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Prepare a sample invoice",
     setup:
-      "A fictional client is invoiced for three hours of work at ₹2,000 an hour.",
+      "Edit the services for Ridge Works, check the A4 preview, then follow the invoice from draft to payment.",
     choices: [
       [
         "Check the draft preview",

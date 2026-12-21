@@ -17,7 +17,6 @@ import {
   CafeRota,
   CatalogImport,
   EditorialInbox,
-  InvoiceDesk,
 } from "@/components/project-demos/operations";
 import {
   GuidedEnquiry,
@@ -40,6 +39,7 @@ import { type GameDemoSlug, isGameDemo } from "@/lib/data/game-demos";
 import type { ProjectSlug } from "@/lib/data/project-walkthroughs";
 import { CarpoolSample } from "./carpool";
 import { CohortSample } from "./cohortlab/report";
+import { InvoiceDesk } from "./invoice";
 import { LinkProfileSample } from "./profile/profile";
 import { PromptLibrarySample } from "./prompt-library";
 import { RoutePlaybackSample } from "./roamline/playback";
