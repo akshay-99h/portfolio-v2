@@ -90,8 +90,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
                 <ArrowUpRight size={17} aria-hidden="true" />
               </a>
             </>
-          ) : study.projectSlug === "employee-attendance" ||
-            study.projectSlug === "link-awesome" ? (
+          ) : study.projectSlug === "link-awesome" ? (
             <Demo />
           ) : (
             <Resettable key={study.slug}>

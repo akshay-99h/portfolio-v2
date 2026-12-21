@@ -82,7 +82,7 @@ export const PROJECT_WALKTHROUGHS = {
     ],
     title: "Enroll, check in, and review",
     setup:
-      "Use four fictional enrollment samples, run a sample scan, and see when the ERP records an attendance entry.",
+      "Record a shift for Sam Rao, review a scan that didn’t match, and download the attendance register.",
     choices: [
       [
         "Scan the enrolled employee",
