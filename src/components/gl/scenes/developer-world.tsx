@@ -1375,15 +1375,17 @@ function WorldModel({
           MathUtils.lerp(portrait ? -1.08 : -0.61, -0.77, walk) -
           depart * 2.26 +
           cross * 2.98;
+        // Keep the whole approach in frame on tablets as well as phones.
+        // The near shoulder and the opposite bumper set the horizontal bounds.
         const zoom =
           MathUtils.lerp(
-            Math.max(portrait ? 5.8 : 4.86, (portrait ? 4.58 : 6.86) / aspect),
-            Math.max(3.08, 3.55 / aspect),
+            Math.max(portrait ? 5.8 : 5.12, (portrait ? 5.12 : 7.75) / aspect),
+            Math.max(3.08, 3.85 / aspect),
             walk,
           ) +
           depart * 4;
         const pan =
-          (1 - walk) * (portrait ? 0.6 : 1.33) +
+          (1 - walk) * (portrait ? 0.7 : 1.21) +
           (portrait ? 0.17 : 0.36) * (1 - depart);
         const lookX = satellite.x - pan * Math.cos(0.72);
         const lookZ = satellite.z - pan * Math.sin(0.72);
