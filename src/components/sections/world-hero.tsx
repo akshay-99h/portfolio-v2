@@ -95,6 +95,7 @@ import {
 } from "@/lib/data/world-boarding";
 import { GARAGE, GARAGE_ARRIVAL } from "@/lib/data/world-city";
 import {
+  type Arrival,
   RALLY_ARRIVAL,
   WORLD_DIRECTORY,
   type WorldDirectoryPlace,
@@ -813,10 +814,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     };
   }, []);
 
-  function startExploring(
-    id?: WorldStopId,
-    arrival?: { x: number; z: number; yaw: number },
-  ) {
+  function startExploring(id?: WorldStopId, arrival?: Arrival) {
     if (id !== "arcade" && location.hash === "#arcade") clearWorldHash();
     if (!live) {
       openWorldOverlay("places");
@@ -850,6 +848,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       if (!chosenCamera.current) {
         const view =
           !drive &&
+          arrival?.pitch === undefined &&
           (arrival?.z ?? 0) > -50 &&
           matchMedia(MOBILE_DRIVE_QUERY).matches
             ? "isometric"
@@ -860,7 +859,11 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       setVehicle("rover");
       setActive(null);
     }
-    if (arrival && arrival.z < -50 && !chosenCamera.current) {
+    if (
+      arrival &&
+      (arrival.z < -50 || arrival.pitch !== undefined) &&
+      !chosenCamera.current
+    ) {
       pose.current.cameraView = "third";
       setCameraView("third");
     }
@@ -873,7 +876,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         yaw: arrival.yaw,
         vehicle: "rover",
         orbit: 0,
-        pitch: WORLD_START.pitch,
+        pitch: arrival.pitch ?? WORLD_START.pitch,
       });
       setVehicle("rover");
       setActive(null);

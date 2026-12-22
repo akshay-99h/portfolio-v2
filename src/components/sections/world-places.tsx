@@ -8,6 +8,7 @@ import {
   MapPin,
   Mountain,
   Plane,
+  Trees,
   Wrench,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const cityPins: Record<string, LucideIcon> = {
   junction: Building2,
   cape: Mountain,
   "city-dock": Anchor,
+  "sky-park": Trees,
 };
 
 const headings = { islands: "The islands", city: "City", campus: "Campus" };
@@ -168,6 +170,7 @@ export function WorldPlaces({
                       style={placePin(place.x, place.z)}
                       type="button"
                       key={place.id}
+                      data-place={place.id}
                       aria-label={place.name}
                       aria-pressed={selected?.id === place.id}
                       onClick={() => setSelected(place)}

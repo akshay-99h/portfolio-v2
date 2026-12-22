@@ -13,9 +13,10 @@ import {
   CITY_DOCK,
   GARAGE,
   GARAGE_ARRIVAL,
+  SKY_PARK,
 } from "./world-city.ts";
 
-type Arrival = { x: number; z: number; yaw: number };
+export type Arrival = { x: number; z: number; yaw: number; pitch?: number };
 
 export type WorldDirectoryPlace = {
   id: string;
@@ -83,6 +84,24 @@ export const WORLD_DIRECTORY: WorldDirectoryPlace[] = [
     destination: {
       kind: "arrival",
       position: { x: CAPE.x + 6, z: CAPE.z, yaw: -Math.PI / 2 },
+    },
+  },
+  {
+    id: "sky-park",
+    name: "Sky Park",
+    description:
+      "Stop on the causeway for a view of the three towers and their rooftop garden.",
+    x: SKY_PARK.x,
+    z: SKY_PARK.z,
+    map: "city",
+    destination: {
+      kind: "arrival",
+      position: {
+        x: 0,
+        z: -38,
+        yaw: Math.atan2(SKY_PARK.x + 1.1, SKY_PARK.z + 38),
+        pitch: 0.04,
+      },
     },
   },
   {

@@ -5,6 +5,7 @@ import {
   WORLD_TOUR,
   WORLD_TOUR_PATH,
 } from "./developer-world.ts";
+import { SKY_PARK } from "./world-city.ts";
 import { BOARDING_END } from "./world-opening.ts";
 
 export const TOUR_FOV = 42;
@@ -40,7 +41,16 @@ export function frameTour(
   const progress = current.tourProgress;
   JOURNEY.getPointAt(progress, satellite);
   JOURNEY.getTangentAt(progress, tangent);
-  const approach = MathUtils.smoothstep(current.introProgress, BOARDING_END, 1);
+  const driveProgress = MathUtils.smoothstep(
+    current.introProgress,
+    BOARDING_END,
+    1,
+  );
+  // Give the waterfront turn more scroll travel without stopping the car or
+  // changing the boarding and handoff points. This curve stays monotonic.
+  const approach =
+    driveProgress +
+    0.16 * (driveProgress - MathUtils.smoothstep(driveProgress, 0.44, 0.8));
   if (current.introProgress < 1) {
     CAUSEWAY.getPointAt(approach, satellite);
     CAUSEWAY.getTangentAt(approach, tangent);
@@ -149,6 +159,49 @@ export function frameTour(
       MathUtils.smoothstep(satellite.z, -39, -30) *
       (1 - MathUtils.smoothstep(satellite.z, -13, -6));
     eye.x = MathUtils.lerp(eye.x, satellite.x, bridge * 0.58);
+    // As the road leaves the city, arc out over the water. Keep the car low
+    // in the frame with the garden deck behind it, then rise over the islands.
+    const enter = MathUtils.smoothstep(satellite.z, -61, -45);
+    const release = MathUtils.smoothstep(satellite.z, -43, -27);
+    const dolly = MathUtils.smoothstep(satellite.z, -80, -61);
+    if (dolly > 0 && release < 1) {
+      const dx = eye.x - satellite.x,
+        dz = eye.z - satellite.z;
+      // Unwrap the bearing only on entry to avoid a second orbit on exit.
+      const from = Math.atan2(dx, dz) + Math.PI * 2;
+      const towards = Math.atan2(
+        satellite.x - SKY_PARK.x - 1.1,
+        satellite.z - SKY_PARK.z,
+      );
+      const arc = MathUtils.lerp(from, towards, enter);
+      const original = Math.hypot(dx, dz);
+      const close = MathUtils.lerp(original, Math.min(original, 8.2), dolly);
+      const range = MathUtils.lerp(
+        close,
+        MathUtils.clamp(11 / aspect, 10.8, 24),
+        MathUtils.smoothstep(enter, 0.34, 1),
+      );
+      eye.x = MathUtils.lerp(
+        satellite.x + Math.sin(arc) * range,
+        eye.x,
+        release,
+      );
+      eye.z = MathUtils.lerp(
+        satellite.z + Math.cos(arc) * range,
+        eye.z,
+        release,
+      );
+      eye.y = MathUtils.lerp(
+        eye.y,
+        0.46 + range * 0.196,
+        enter * (1 - release),
+      );
+      targetLook.y = MathUtils.lerp(
+        targetLook.y,
+        0.46 + range * 0.22,
+        enter * (1 - release),
+      );
+    }
   } else {
     const streets =
       MathUtils.smoothstep(progress, 0.13, 0.245) *

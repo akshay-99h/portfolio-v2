@@ -24,6 +24,13 @@
   outline: 2px solid #9dffeb;
   border-radius: 50%;
 }
+@container (max-width: 38rem) {
+  .cityPin[data-place="sky-park"] span {
+    left: auto;
+    right: calc(50% - 0.7rem);
+    transform: none;
+  }
+}
 @container (max-height: 16rem) {
   .cityPin span {
     font-size: 0.64rem;

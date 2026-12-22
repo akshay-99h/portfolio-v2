@@ -55,6 +55,7 @@ const aliases: Record<string, string[]> = {
   airport: ["airfield", "runway", "air port"],
   cape: ["lighthouse"],
   "city-dock": ["marina", "city dock"],
+  "sky-park": ["skypark", "garden towers", "sky garden", "skyline"],
   "signal-dock": ["dock", "harbor", "harbour", "boat", "ship"],
   "windward-rally": ["rally"],
   "drag-strip": ["race", "drag"],
@@ -293,7 +294,16 @@ export function planGuide(
       " to " +
       place.name +
       ".";
-    route = { path, pace, arrival: `We’re at ${place.name}.` };
+    route = {
+      path,
+      pace,
+      arrival: `We’re at ${place.name}.`,
+      facing:
+        place.destination.kind === "arrival" &&
+        place.destination.position.pitch !== undefined
+          ? place.destination.position.yaw
+          : undefined,
+    };
   } else if (relative) {
     const direction = relative[2];
     const count = Number(relative[1] ?? relative[3] ?? (next.parked ? 4 : 8));

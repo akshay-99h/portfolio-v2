@@ -10,6 +10,7 @@ import {
   WORLD_STOPS,
   WORLD_TOUR,
 } from "../src/lib/data/developer-world.ts";
+import { SKY_PARK } from "../src/lib/data/world-city.ts";
 import {
   WORLD_END_START,
   WORLD_LAUNCH_PORTION,
@@ -103,5 +104,39 @@ test("the tour keeps the car and nearby project screens in view past the taller 
       check(center, `${chapter.id} ${label}`);
     }
     assert.equal(seen.size, WORLD_TOUR.filter((entry) => entry.preview).length);
+  }
+});
+
+test("the bridge shot shows both ends of the garden deck above the car", () => {
+  for (const [width, height] of sizes) {
+    const rig = {
+      eye: new Vector3(),
+      satellite: new Vector3(),
+      targetLook: new Vector3(),
+      tangent: new Vector3(),
+    };
+    frameTour(
+      { introProgress: 0.825, tourProgress: 0, closingProgress: 0 },
+      { width, height },
+      rig,
+    );
+    const camera = new PerspectiveCamera(TOUR_FOV, width / height, 0.1, 320);
+    camera.position.copy(rig.eye);
+    camera.lookAt(rig.targetLook);
+    camera.updateMatrixWorld();
+    const car = rig.satellite.clone().project(camera);
+    assert.ok(car.y < -0.3 && car.y > -0.8);
+    const { x, height: roof, z, yaw, width: span } = SKY_PARK;
+    for (const u of [-span / 2, 0, span / 2]) {
+      const deck = new Vector3(
+        x + u * Math.cos(yaw),
+        roof + 0.7,
+        z - u * Math.sin(yaw),
+      ).project(camera);
+      assert.ok(
+        Math.abs(deck.x) < 1 && deck.y > 0 && deck.y < 0.85 && deck.z < 1,
+        `Deck ${width}x${height}`,
+      );
+    }
   }
 });
