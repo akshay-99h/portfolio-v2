@@ -53,7 +53,7 @@ const EAST = Math.PI / 2;
 const WEST = -EAST;
 const CRUISE = 21;
 const DECK = 20;
-const CEILING = 52;
+export const CEILING = 52;
 const TURN_RADIUS = 14;
 
 export function aircraftHome(kind: Aircraft) {

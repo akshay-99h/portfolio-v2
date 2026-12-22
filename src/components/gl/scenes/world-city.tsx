@@ -3,12 +3,13 @@ import {
   CanvasTexture,
   Color,
   DoubleSide,
+  FrontSide,
   type InstancedMesh,
   Object3D,
   SRGBColorSpace,
   type Texture,
 } from "three";
-import { WORLD_TOWERS } from "@/lib/data/developer-world";
+import { QUAY_BUILDINGS } from "@/lib/data/developer-world";
 import {
   type Building,
   CANALS,
@@ -19,8 +20,14 @@ import {
   STREETS,
   type Street,
 } from "@/lib/data/world-city";
+import {
+  developGardens,
+  type CityPart as Part,
+} from "@/lib/data/world-gardens";
 import type { WorldTheme } from "@/lib/data/world-themes";
-import { skyMapping } from "./world-sky";
+import { crown, palm, planterSlab } from "./city-planting";
+import { SkyPark } from "./sky-park";
+import { type SkyUniforms, skyMapping } from "./world-sky";
 
 // Draw the network in passes. Road surfaces at junctions cover all the curbs below.
 function streetsTexture() {
@@ -153,29 +160,42 @@ function streetsTexture() {
   return map;
 }
 
-const { lights, trees } = CITY_SCENE;
-const buildings: Building[] = [
-  ...CITY_SCENE.buildings,
-  ...WORLD_TOWERS.map(([x, z, width, height, depth], index) => ({
-    x,
-    z,
-    width,
-    height,
-    depth,
-    style: index % 4,
-    yaw: 0,
-    front: 1,
-    radius: Math.hypot(width, depth) / 2,
-  })),
-];
+const { lights } = CITY_SCENE;
+const buildings: Building[] = [...CITY_SCENE.buildings, ...QUAY_BUILDINGS];
 const facadeStyles = Float32Array.from(buildings, (building) => building.style);
 
-type Part = [number, number, number, number, number, number, number, string];
+// Separate the quay and downtown so the city foliage can be culled entirely
+// when the player is on the southern islands.
+const downtown = developGardens(CITY_SCENE.buildings, CITY_SCENE.trees);
+// Frustum culling happens once per batch, so keep the expensive leaf meshes
+// in compact blocks. A street-level camera usually sees one or two blocks.
+const districts = Array.from({ length: 6 }, (_, id) => {
+  const inDistrict = ([x, , z]: Part) =>
+    (x < CITY.x - 40 ? 0 : x > CITY.x + 40 ? 2 : 1) + (z < CITY.z ? 3 : 0) ===
+    id;
+  return {
+    id,
+    foliage: downtown.foliage.filter(inDistrict),
+    decks: downtown.decks.filter(inDistrict),
+    palms: downtown.palms.filter(inDistrict),
+  };
+});
+const quay = developGardens(QUAY_BUILDINGS, []);
 const trim: Part[] = [];
 const bulbs: Part[] = [];
 // Work in each building’s local frame so shop doors face the street on
-// both sides of each block. All the details still take two draw calls.
-for (const { x, z, width, depth, height, yaw, style, front } of buildings) {
+// both sides of each block. All box trim and lighting share two draw calls.
+for (const {
+  x,
+  z,
+  width,
+  depth,
+  height,
+  yaw,
+  style,
+  front,
+  skyPark,
+} of buildings) {
   const cos = Math.cos(yaw),
     sin = Math.sin(yaw);
   const part = (
@@ -201,48 +221,50 @@ for (const { x, z, width, depth, height, yaw, style, front } of buildings) {
   };
   const roof = height + 0.16,
     face = depth / 2;
-  const stone = ["#a7b6b9", "#d2b59c", "#acada7", "#e4dfd5"][style];
-  const fascia = ["#294052", "#88482e", "#34534c", "#704737"][style];
+  const stone = ["#c9d9d5", "#ecd6b2", "#efece0", "#e4dfd5"][style];
+  const fascia = ["#295456", "#a25338", "#2b665e", "#855735"][style];
   const metal = "#465057";
   const side = Math.sin(x * 6) < 0 ? -1 : 1;
   part(0, 0.205, 0, width + 0.46, 0.09, depth + 0.46, "#9e9c97");
-  part(0, roof, 0, width + 0.16, 0.14, depth + 0.16, stone);
-  part(0, roof + 0.08, 0, width - 0.15, 0.034, depth - 0.15, "#7d8280");
-  part(
-    -side * width * 0.21,
-    roof + 0.33,
-    -depth * 0.18,
-    width * 0.3,
-    0.53,
-    depth * 0.35,
-    "#717779",
-  );
-  part(
-    -side * width * 0.21,
-    roof + 0.63,
-    -depth * 0.18,
-    width * 0.31,
-    0.076,
-    depth * 0.37,
-    stone,
-  );
-  if (width > 5.6) {
-    for (const offset of [-0.48, 0.48]) {
-      part(
-        side * width * 0.21,
-        roof + 0.23,
-        offset,
-        1.12,
-        0.3,
-        0.72,
-        "#a6abaa",
-      );
-      part(side * width * 0.21, roof + 0.39, offset, 0.86, 0.04, 0.53, metal);
+  if (!skyPark) {
+    part(0, roof, 0, width + 0.16, 0.14, depth + 0.16, stone);
+    part(0, roof + 0.08, 0, width - 0.15, 0.034, depth - 0.15, "#7d8280");
+    part(
+      -side * width * 0.21,
+      roof + 0.33,
+      -depth * 0.18,
+      width * 0.3,
+      0.53,
+      depth * 0.35,
+      "#717779",
+    );
+    part(
+      -side * width * 0.21,
+      roof + 0.63,
+      -depth * 0.18,
+      width * 0.31,
+      0.076,
+      depth * 0.37,
+      stone,
+    );
+    if (width > 5.6) {
+      for (const offset of [-0.48, 0.48]) {
+        part(
+          side * width * 0.21,
+          roof + 0.23,
+          offset,
+          1.12,
+          0.3,
+          0.72,
+          "#a6abaa",
+        );
+        part(side * width * 0.21, roof + 0.39, offset, 0.86, 0.04, 0.53, metal);
+      }
     }
-  }
-  if (height > 10 && style === 0) {
-    part(0, roof + 0.7, 0, 0.04, 1.3, 0.04, metal);
-    part(0, roof + 1.35, 0, 0.08, 0.1, 0.08, "#f85842", true);
+    if (height > 10 && style === 0) {
+      part(0, roof + 0.7, 0, 0.04, 1.3, 0.04, metal);
+      part(0, roof + 1.35, 0, 0.08, 0.1, 0.08, "#f85842", true);
+    }
   }
   // A pair of full-height smoked glass doors recessed between piers.
   const center = width > 5.6 ? side * width * 0.16 : 0;
@@ -265,30 +287,33 @@ for (const { x, z, width, depth, height, yaw, style, front } of buildings) {
       "#ccd3c9",
     );
   }
+  if (skyPark) continue;
   if (style === 0 || style === 2) {
     for (const lane of [-0.48, -0.24, 0.24, 0.48]) {
       part(
         width * lane,
         (height + LOBBY) / 2 + 0.16,
         face + 0.057,
-        style === 2 ? 0.15 : 0.082,
+        style === 2 ? 0.19 : 0.082,
         height - LOBBY,
-        0.17,
-        stone,
+        0.23,
+        style === 0 ? "#b8986d" : stone,
       );
     }
   } else {
     for (let y = LOBBY + 0.16; y < roof - 0.1; y += STOREY) {
-      if (style === 1) {
+      if (style === 1 && height >= 8) {
         const wing = width * 0.22 * side;
         part(wing, y, face + 0.14, width * 0.43, 0.095, 0.41, stone);
-        part(wing, y + 0.24, face + 0.31, width * 0.43, 0.38, 0.048, metal);
+        part(wing, y + 0.24, face + 0.31, width * 0.43, 0.38, 0.048, "#427f78");
       } else {
         part(0, y + 0.058, 0, width + 0.23, 0.11, depth + 0.23, stone);
       }
     }
   }
 }
+trim.push(...quay.trim, ...downtown.trim);
+bulbs.push(...quay.bulbs, ...downtown.bulbs);
 for (const { x, z, yaw } of lights) {
   trim.push(
     [x, 1.8, z, 0.059, 3.25, 0.059, yaw, "#34444a"],
@@ -298,7 +323,24 @@ for (const { x, z, yaw } of lights) {
   bulbs.push([x, 3.387, z, 0.11, 0.04, 0.96, yaw, "#ffebbc"]);
 }
 
-function Fixtures({ parts, lit }: { parts: Part[]; lit: boolean }) {
+function Fixtures({
+  parts,
+  lit = false,
+  kind = "box",
+  tint = "#ffffff",
+}: {
+  parts: Part[];
+  lit?: boolean;
+  kind?: "box" | "palm" | "crown" | "slab";
+  tint?: string;
+}) {
+  const shape = useMemo(() => {
+    if (kind === "palm") return palm();
+    if (kind === "crown") return crown();
+    if (kind === "slab") return planterSlab();
+  }, [kind]);
+  useEffect(() => () => shape?.dispose(), [shape]);
+  const plant = kind === "palm" || kind === "crown";
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const batch = mesh.current;
@@ -320,11 +362,17 @@ function Fixtures({ parts, lit }: { parts: Part[]; lit: boolean }) {
   return (
     <instancedMesh
       ref={mesh}
-      args={[undefined, undefined, parts.length]}
+      args={[shape, undefined, parts.length]}
       receiveShadow={!lit}
     >
-      <boxGeometry />
-      {lit ? (
+      {!shape && <boxGeometry />}
+      {plant ? (
+        <meshLambertMaterial
+          vertexColors
+          color={tint}
+          side={kind === "palm" ? DoubleSide : FrontSide}
+        />
+      ) : lit ? (
         <meshBasicMaterial toneMapped={false} />
       ) : (
         <meshStandardMaterial roughness={0.68} />
@@ -333,22 +381,36 @@ function Fixtures({ parts, lit }: { parts: Part[]; lit: boolean }) {
   );
 }
 
-function Skyline({
+function GardenPlanting({
   theme,
-  panorama,
+  plots,
 }: {
   theme: WorldTheme;
-  panorama: Texture;
+  plots: Pick<typeof downtown, "decks" | "foliage" | "palms">;
 }) {
+  const tint = theme.snow
+    ? "#d5e7de"
+    : theme.id === "autumn"
+      ? "#ffbe72"
+      : "#ffffff";
+  return (
+    <>
+      <Fixtures parts={plots.decks} kind="slab" />
+      <Fixtures parts={plots.foliage} kind="crown" tint={tint} />
+      <Fixtures parts={plots.palms} kind="palm" tint={tint} />
+    </>
+  );
+}
+
+function Skyline({ theme, sky }: { theme: WorldTheme; sky: SkyUniforms }) {
   const ref = useRef<InstancedMesh>(null);
   const uniforms = useMemo(
     () => ({
-      panorama: { value: panorama },
-      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
+      ...sky,
       night: { value: theme.id === "night" ? 1 : 0 },
       haze: { value: new Color(theme.fog) },
     }),
-    [theme, panorama],
+    [theme, sky],
   );
   useLayoutEffect(() => {
     const mesh = ref.current;
@@ -421,8 +483,8 @@ function Skyline({
           vec2 mask=smoothstep(frame-aa,frame+aa,edge);
           float sun=max(0.,dot(wall,normalize(vec3(-.7,.55,-.64))));
           vec3 stone=style<.5 ? vec3(.125,.165,.19) :
-                     style<1.5 ? vec3(.57,.31,.204) :
-                     style<2.5 ? vec3(.41,.44,.42) : vec3(.8,.76,.655);
+                     style<1.5 ? vec3(.81,.53,.30) :
+                     style<2.5 ? vec3(.80,.83,.75) : vec3(.88,.83,.69);
           stone*=mix(.78,1.03,fract(seed*1.23))*(.48+sun*.72)*(1.-.87*night);
           stone*=.84+.16*smoothstep(.0,.06,1.-pane.y);
           // Reveal the shaded side and ceiling of a room as the camera passes.
@@ -432,8 +494,10 @@ function Skyline({
           float interior=back.x*back.y;
           float blind=smoothstep(.58+room*.55-aa.y,.58+room*.55+aa.y,pane.y);
           float strip=(1.-smoothstep(.014,.014+aa.y,abs(rear.y-.83)))*interior;
-          vec3 tint=mix(vec3(.027,.078,.093),vec3(.013,.026,.044),night);
-          vec3 daylight=tint*(.58+.53*room+.27*pane.y)+sky*(.105+.36*pow(1.-incidence,2.));
+          vec3 hue=style<.5 ? vec3(.035,.193,.215) : (style<2.5 ? vec3(.049,.121,.119) : vec3(.103,.18,.167));
+          vec3 tint=mix(hue,vec3(.013,.026,.044),night);
+          vec3 daylight=tint*(.58+.53*room+.27*pane.y)+sky*((curtain ? .20 : .10)+.38*pow(1.-incidence,2.));
+          daylight*=.73+.27*smoothstep(0.,12.,world.y);
           vec3 warm=mix(vec3(1.,.54,.24),vec3(.72,.89,1.),smoothstep(.44,.98,floorNoise));
           float light=shop ? .82 : smoothstep(.34,.72,suite)*(.36+.64*room);
           vec3 glass=daylight*(.78+.22*interior)+warm*light*(.08+night)*(.105+.35*interior+.68*strip);
@@ -444,6 +508,9 @@ function Skyline({
           if(!curtain) mullion=abs(pane.y-.715);
           glass*=mix(.23,1.,smoothstep(.007,.022+aa.y,mullion));
           vec3 color=mix(stone,glass,mask.x*mask.y);
+          // The ceiling of each projecting balcony shades the glass beneath it.
+          float sunshade=style>1.5 ? .34 : .18;
+          color*=1.-sunshade*smoothstep(.72,1.,pane.y)*(1.-night);
           color*=mix(.61,1.,smoothstep(.16,2.3,world.y));
           float high=smoothstep(12.,26.,cameraPosition.y);
           float fog=smoothstep(20.+high*50.,mix(132.,90.,night)+high*152.,length(world-cameraPosition));
@@ -457,34 +524,15 @@ function Skyline({
 
 export function WorldCity({
   theme,
-  panorama,
-  fir,
+  sky,
   ground,
 }: {
   theme: WorldTheme;
-  panorama: Texture;
-  fir: Texture;
+  sky: SkyUniforms;
   ground: Texture;
 }) {
   const map = useMemo(streetsTexture, []);
   useEffect(() => () => map.dispose(), [map]);
-  const ref = useRef<InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const transform = new Object3D();
-    trees.forEach(({ x, z, size }, i) => {
-      transform.position.set(x, 0.12 + size * 0.5, z);
-      transform.scale.set(size * 0.64, size, 1);
-      for (let side = 0; side < 2; side++) {
-        transform.rotation.y = i * 1.17 + (side * Math.PI) / 2;
-        transform.updateMatrix();
-        mesh.setMatrixAt(i * 2 + side, transform.matrix);
-      }
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, []);
   return (
     <>
       <mesh
@@ -511,24 +559,14 @@ export function WorldCity({
           }}
         />
       </mesh>
-      <Skyline theme={theme} panorama={panorama} />
+      <Skyline theme={theme} sky={sky} />
       <Fixtures parts={trim} lit={false} />
       <Fixtures parts={bulbs} lit={theme.id === "night"} />
-      <instancedMesh
-        ref={ref}
-        args={[undefined, undefined, trees.length * 2]}
-        castShadow
-      >
-        <planeGeometry />
-        <meshLambertMaterial
-          map={fir}
-          color={theme.id === "autumn" ? "#ffaf70" : "#fcfff8"}
-          emissive={theme.snow ? "#26343d" : "#081213"}
-          side={DoubleSide}
-          alphaTest={0.43}
-          alphaToCoverage
-        />
-      </instancedMesh>
+      <SkyPark night={theme.id === "night"} />
+      <GardenPlanting plots={quay} theme={theme} />
+      {districts.map((district) => (
+        <GardenPlanting key={district.id} plots={district} theme={theme} />
+      ))}
     </>
   );
 }

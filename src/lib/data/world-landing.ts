@@ -8,7 +8,14 @@ import {
   WORLD_EXHIBITS,
   WORLD_TOWERS,
 } from "./developer-world.ts";
-import { AIRPORT, CAPE, CITY_SCENE, GARAGE, inCanal } from "./world-city.ts";
+import {
+  AIRPORT,
+  CAPE,
+  CITY_SCENE,
+  GARAGE,
+  inCanal,
+  SKY_PARK,
+} from "./world-city.ts";
 import { CAPE_PINES, GROVES } from "./world-groves.ts";
 import { RAMPS } from "./world-motorsport.ts";
 import type { ParkedCar } from "./world-walking.ts";
@@ -35,6 +42,8 @@ function add(o: Obstacle) {
 function upright(x: number, z: number, width: number, depth = width) {
   add({ x, z, width, depth, yaw: 0 });
 }
+// Drivers can pass beneath the roof span, aircraft cannot descend through it.
+add(SKY_PARK);
 for (const b of CITY_SCENE.buildings) add(b);
 for (const tree of CITY_SCENE.trees) upright(tree.x, tree.z, tree.size * 0.43);
 for (const light of CITY_SCENE.lights) upright(light.x, light.z, 0.32);

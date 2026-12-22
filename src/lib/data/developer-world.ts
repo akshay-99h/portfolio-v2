@@ -224,10 +224,10 @@ export const NIGHT_MARKET = {
 // Keep the observatory landing lawn and the east quay open. These are
 // permanent buildings, with illuminated signs added after sunset.
 export const WORLD_TOWERS = [
-  [-6.25, -15.1, 3.65, 6.9, 3.5],
+  [-6.25, -15.1, 3.65, 9.52, 3.5],
   [-5.65, -19.35, 4.25, 9.52, 3.75],
   [6.45, -15.65, 3.95, 9.52, 3.45],
-  [5.05, -19.75, 5.05, 6.9, 3.68],
+  [5.05, -19.75, 5.05, 8.21, 3.68],
   [29.45, -5.3, 4.78, 8.21, 3.72],
   [24.5, -5.78, 4.25, 9.52, 3.55],
   [37.25, -8.92, 3.8, 8.21, 3.52],
@@ -237,14 +237,19 @@ export const WORLD_TOWERS = [
   [50.28, -12.94, 3.12, 10.83, 2.55],
 ] as const;
 
-const QUAY_BUILDINGS = WORLD_TOWERS.map(([x, z, width, height, depth]) => ({
-  x,
-  z,
-  width,
-  height,
-  depth,
-  yaw: 0,
-}));
+export const QUAY_BUILDINGS = WORLD_TOWERS.map(
+  ([x, z, width, height, depth], index) => ({
+    x,
+    z,
+    width,
+    height,
+    depth,
+    yaw: 0,
+    front: 1,
+    style: index % 4,
+    radius: Math.hypot(width, depth) * 0.5,
+  }),
+);
 
 const DAY_BUILDINGS = [
   GLASSWORKS,

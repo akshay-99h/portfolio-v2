@@ -26,9 +26,10 @@ import {
 
 import { GROVES } from "@/lib/data/world-groves";
 import type { WorldTheme } from "@/lib/data/world-themes";
+import { SkyTraffic } from "./sky-traffic";
 import { WorldCity } from "./world-city";
 import { WorldScenery } from "./world-scenery";
-import { skyMapping } from "./world-sky";
+import { type SkyUniforms, skyMapping, useSkyUniforms } from "./world-sky";
 
 const COAST_DISTANCES = WORLD_ISLANDS.map(
   ({ x, z, width, depth }) =>
@@ -133,23 +134,16 @@ function Island({
   );
 }
 
-function Horizon({
-  theme,
-  panorama,
-}: {
-  theme: WorldTheme;
-  panorama: Texture;
-}) {
+function Horizon({ theme, sky }: { theme: WorldTheme; sky: SkyUniforms }) {
   const uniforms = useMemo(
     () => ({
-      panorama: { value: panorama },
-      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
+      ...sky,
       exposure: {
         value:
           theme.id === "night" ? 1 : theme.id === "christmas" ? 0.46 : 0.78,
       },
     }),
-    [theme, panorama],
+    [theme, sky],
   );
   return (
     <mesh frustumCulled={false} renderOrder={-1}>
@@ -179,18 +173,17 @@ function Horizon({
   );
 }
 
-function Water({ theme, panorama }: { theme: WorldTheme; panorama: Texture }) {
+function Water({ theme, sky }: { theme: WorldTheme; sky: SkyUniforms }) {
   const shader = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
       time: { value: 0 },
-      panorama: { value: panorama },
-      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
+      ...sky,
       deep: { value: new Color(theme.water) },
       shallow: { value: new Color(theme.shallows) },
       sky: { value: new Color(theme.fog) },
     }),
-    [panorama, theme],
+    [sky, theme],
   );
   useFrame(({ clock }) => {
     if (shader.current) shader.current.uniforms.time.value = clock.elapsedTime;
@@ -612,6 +605,7 @@ export function useWorldSky(night: boolean) {
 
 export function Landscape({ theme }: { theme: WorldTheme }) {
   const panorama = useWorldSky(theme.id === "night");
+  const sky = useSkyUniforms(panorama, theme.id === "night");
   const [fir, ground] = useLoader(TextureLoader, [
     "/portfolio-media/alpine-fir.webp",
     "/portfolio-media/meadow.webp",
@@ -627,7 +621,8 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
   }, [panorama, fir, ground]);
   return (
     <>
-      <Horizon theme={theme} panorama={panorama} />
+      <Horizon theme={theme} sky={sky} />
+      <SkyTraffic night={theme.id === "night"} />
       <fog
         attach="fog"
         args={[
@@ -636,7 +631,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           theme.id === "night" ? 90 : 132,
         ]}
       />
-      <Water theme={theme} panorama={panorama} />
+      <Water theme={theme} sky={sky} />
       {WORLD_ISLANDS.map((island, index) => (
         <Island
           key={island.id}
@@ -646,7 +641,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           theme={theme}
         />
       ))}
-      <WorldCity theme={theme} panorama={panorama} fir={fir} ground={ground} />
+      <WorldCity theme={theme} sky={sky} ground={ground} />
       <WorldScenery theme={theme} />
       <CoastalRocks />
       <Grove theme={theme} texture={fir} />

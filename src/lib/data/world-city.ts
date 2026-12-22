@@ -298,6 +298,7 @@ export type Building = {
   radius: number;
   style: number;
   front: number;
+  skyPark?: boolean;
 };
 
 // Project both the lot and each street segment onto the lot axes and the
@@ -462,6 +463,18 @@ function develop() {
       }
     }
   }
+  // The three narrow plots on the south quay share a roof. Choose by
+  // position after plotting the streets so the rest of the city is unchanged.
+  for (const building of buildings) {
+    if (
+      Math.abs(building.x - SKY_PARK.x) < 7 &&
+      Math.abs(building.z - SKY_PARK.z) < 1
+    ) {
+      building.skyPark = true;
+      building.height = SKY_PARK.height;
+      building.style = 0;
+    }
+  }
   const outsideLanding = (p: { x: number; z: number }) =>
     Math.hypot(p.x - CITY_COMMON.x, p.z - CITY_COMMON.z) > 5.1;
   return {
@@ -471,6 +484,14 @@ function develop() {
     cells,
   };
 }
+export const SKY_PARK = {
+  x: -17.45,
+  z: -69.91,
+  yaw: 0.04345,
+  width: 21.6,
+  depth: 3.78,
+  height: LOBBY + 8 * STOREY,
+};
 export const CITY_SCENE = develop();
 export function cityBlocks(x: number, z: number) {
   return CITY_SCENE.cells.get(Math.floor(x / 8) * 128 + Math.floor(z / 8));
