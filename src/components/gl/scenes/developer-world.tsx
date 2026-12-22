@@ -89,7 +89,12 @@ import {
   STARTING_CAR,
   TOUR_FOV,
 } from "@/lib/data/world-tour-camera";
-import { type ParkedCar, stepWalk } from "@/lib/data/world-walking";
+import {
+  type ParkedCar,
+  stepWalk,
+  type WorldCameraView,
+  walkingViewYaw,
+} from "@/lib/data/world-walking";
 import { CityTraffic } from "./city-traffic";
 import { CubeRover } from "./cube-rover";
 import { ProjectExhibit } from "./developer-exhibit";
@@ -103,8 +108,6 @@ import { WorldGarage } from "./world-garage";
 import { DragStrip, JumpRamps } from "./world-motorsport";
 import { WorldRoads } from "./world-roads";
 import { WorldDocks, WorldShip } from "./world-ship";
-
-type WorldCameraView = "isometric" | "first" | "third" | "far";
 
 type WorldPose = WorldDrivePose & {
   cameraView: WorldCameraView;
@@ -1026,7 +1029,7 @@ function WorldModel({
         onPosition({
           x: current.x,
           z: current.z,
-          yaw: current.yaw,
+          yaw: parked && !flight ? walkingViewYaw(current) : current.yaw,
           speed: current.speed,
           dock: nearbyDock(current)?.id ?? null,
           helicopter: current.helicopter,
@@ -1174,6 +1177,7 @@ function WorldModel({
         );
       } else if (view === "isometric") {
         const azimuth = Math.PI / 4 + current.orbit;
+        const heading = parked ? walkingViewYaw(current) : facing;
         const lead = aspect < 0.8 ? 0.95 : 0;
         const courtOffset = aspect < 0.8 ? 3.15 : 2.45;
         targetLook
@@ -1183,7 +1187,7 @@ function WorldModel({
             current.z - 1.35 * arcadeFraming,
           )
           .addScaledVector(
-            tangent.set(Math.sin(facing), 0, Math.cos(facing)),
+            tangent.set(Math.sin(heading), 0, Math.cos(heading)),
             lead,
           );
         eye.set(
@@ -1193,10 +1197,11 @@ function WorldModel({
         );
       } else if (view === "first") {
         const yaw = facing + current.orbit;
+        const heading = parked ? yaw : facing;
         eye.set(
-          current.x + Math.sin(facing) * 0.28,
+          current.x + Math.sin(heading) * 0.28,
           sailing ? 0.38 : parked ? state.floor + EYE_HEIGHT : 1.15 + lift,
-          current.z + Math.cos(facing) * 0.28,
+          current.z + Math.cos(heading) * 0.28,
         );
         targetLook.copy(eye);
         targetLook.x += Math.sin(yaw) * 4;
@@ -1269,16 +1274,18 @@ function WorldModel({
           pace * follow * current.steering * Math.sign(current.speed);
         const chaseYaw =
           facing + Math.PI + current.orbit + anticipation * 0.085;
-        const lead =
-          (parked ? 0.31 : chase ? 0.68 + pace * 0.43 : 0.87) * follow;
+        const heading = parked ? walkingViewYaw(current) : facing;
+        const lead = parked
+          ? 0.31
+          : (chase ? 0.68 + pace * 0.43 : 0.87) * follow;
         targetLook.set(
-          (current.sprint ? 0 : current.x) + Math.sin(facing) * lead,
+          (current.sprint ? 0 : current.x) + Math.sin(heading) * lead,
           sailing
             ? 0.26
             : parked
               ? state.floor + 0.46
               : (chase ? 0.82 : 0.94) + lift * 0.87,
-          current.z + Math.cos(facing) * lead,
+          current.z + Math.cos(heading) * lead,
         );
         eye.set(
           targetLook.x + Math.sin(chaseYaw) * horizontal,

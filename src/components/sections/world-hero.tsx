@@ -1388,7 +1388,10 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         flyManually();
       for (let i = 0; i < 6; i++)
         stepFlight(current, current.flight, input, 0.036, current.analog);
-    } else if (direction === "left" || direction === "right") {
+    } else if (
+      !current.parked &&
+      (direction === "left" || direction === "right")
+    ) {
       current.orbit += direction === "left" ? 0.12 : -0.12;
     } else {
       for (let step = 0; step < 6; step++) {
@@ -2272,7 +2275,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
                 </legend>
                 {DIRECTIONS.map(({ id, label, Icon }) => (
                   <button
-                    aria-label={label}
+                    aria-label={parked ? `Walk ${id}` : label}
                     className={styles.direction}
                     data-direction={id}
                     key={id}

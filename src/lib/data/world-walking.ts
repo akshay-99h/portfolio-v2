@@ -6,6 +6,22 @@ import type {
 
 import { REVERSE_SPEED, RUN_SPEED, WALK_SPEED } from "./world-gait.ts";
 
+export type WorldCameraView = "isometric" | "first" | "third" | "far";
+type Walker = WorldDrivePose & {
+  cameraView?: WorldCameraView;
+  orbit?: number;
+};
+
+// The isometric camera orbits a fixed world axis. The other three views
+// store their orbit relative to the driver's body.
+export function walkingViewYaw({
+  cameraView,
+  yaw,
+  orbit = 0,
+}: Pick<Walker, "cameraView" | "yaw" | "orbit">) {
+  return (cameraView === "isometric" ? Math.PI + Math.PI / 4 : yaw) + orbit;
+}
+
 export type ParkedCar = Pick<WorldDrivePose, "x" | "z" | "yaw">;
 type FreeSpace = (x: number, z: number, afterDark: boolean) => boolean;
 
@@ -81,7 +97,7 @@ export function walkingClearance(
 }
 
 export function stepWalk(
-  current: WorldDrivePose,
+  current: Walker,
   input: ReadonlySet<WorldDirection>,
   dt: number,
   analog: WorldDriveInput | undefined,
@@ -96,9 +112,24 @@ export function stepWalk(
   const steering =
     Number(input.has("left")) - Number(input.has("right")) ||
     (analog?.steering ?? 0);
-  const pace =
-    throttle < 0 ? REVERSE_SPEED : input.has("boost") ? RUN_SPEED : WALK_SPEED;
-  const target = input.has("brake") ? 0 : throttle * pace;
+  const cameraRelative = current.cameraView !== undefined;
+  const reverse = throttle < 0;
+  const pace = reverse
+    ? REVERSE_SPEED
+    : input.has("boost")
+      ? RUN_SPEED
+      : WALK_SPEED;
+  const strength = cameraRelative
+    ? Math.min(1, Math.hypot(throttle, steering))
+    : Math.abs(throttle);
+  const target = input.has("brake")
+    ? 0
+    : (reverse ? -strength : strength) * pace;
+  const view = walkingViewYaw(current);
+  // Positive steering points left. Reverse walks backwards using the same
+  // camera axes, so crossing through zero never flips the view.
+  const heading =
+    view + Math.atan2(reverse ? -steering : steering, Math.abs(throttle));
   const elapsed = Math.min(0.1, dt);
   const steps = Math.ceil(elapsed * 120);
   const h = elapsed / steps;
@@ -107,16 +138,27 @@ export function stepWalk(
   current.steering = steering;
   current.slip = 0;
   for (let i = 0; i < steps; i++) {
-    // Turning on foot is independent of speed, including while reversing.
-    current.yaw += steering * h * 3.25;
+    // Camera-less actors use their own steering frame.
+    if (!cameraRelative) current.yaw += steering * h * 3.25;
     if (!target) {
       current.speed = 0;
       continue;
     }
+    if (cameraRelative) {
+      const turn = heading - current.yaw;
+      const angle = Math.atan2(Math.sin(turn), Math.cos(turn));
+      current.yaw += Math.sign(angle) * Math.min(Math.abs(angle), 14 * h);
+      // Counter-rotate the orbit as the character turns. Holding W after
+      // dragging the camera must follow a straight line, not a spiral.
+      if (current.cameraView !== "isometric")
+        current.orbit = view - current.yaw;
+      if (target * current.speed < 0) current.speed = 0;
+    }
     const delta = target - current.speed;
     current.speed += Math.sign(delta) * Math.min(Math.abs(delta), 8 * h);
-    const x = current.x + Math.sin(current.yaw) * current.speed * h;
-    const z = current.z + Math.cos(current.yaw) * current.speed * h;
+    const direction = cameraRelative ? heading : current.yaw;
+    const x = current.x + Math.sin(direction) * current.speed * h;
+    const z = current.z + Math.cos(direction) * current.speed * h;
     const oldX = current.x,
       oldZ = current.z;
     if (clear(x, current.z)) current.x = x;

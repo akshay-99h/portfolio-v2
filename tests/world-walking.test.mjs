@@ -5,6 +5,7 @@ import {
   closeToCar,
   parkCar,
   stepWalk,
+  walkingViewYaw,
 } from "../src/lib/data/world-walking.ts";
 
 const person = () => ({
@@ -133,4 +134,57 @@ test("the starting position allows exiting, walking beside the car and entering 
     assert.ok(parked.z - player.z > 0.75);
     assert.ok(closeToCar(player, parked));
   }
+});
+
+test("forward follows the horizontal camera bearing in every walking view", () => {
+  for (const cameraView of ["third", "first", "far", "isometric"]) {
+    for (const orbit of [Math.PI / 2, -Math.PI / 2, Math.PI, 0]) {
+      const initial = { ...person(), yaw: 0.29, orbit, cameraView };
+      const heading =
+        (cameraView === "isometric" ? (5 * Math.PI) / 4 : initial.yaw) + orbit;
+      for (const keyboard of [true, false]) {
+        const player = { ...initial };
+        walk(player, keyboard ? ["forward"] : [], {
+          seconds: 2,
+          fps: keyboard ? 60 : 24,
+          analog: keyboard ? undefined : { throttle: 1, steering: 0 },
+        });
+        const { x, z } = player;
+        assert.ok(x * Math.sin(heading) + z * Math.cos(heading) > 1.5);
+        assert.ok(
+          Math.abs(x * Math.cos(heading) - z * Math.sin(heading)) < 1e-6,
+        );
+        assert.ok(Math.abs(walkingViewYaw(player) - heading) < 1e-6);
+        assert.ok(Math.cos(player.yaw - heading) > 0.9999);
+      }
+    }
+  }
+});
+
+test("orbit while walking changes direction without drifting or steering through walls", () => {
+  const player = { ...person(), cameraView: "third", orbit: 0 };
+  walk(player, ["forward"]);
+  const z = player.z;
+  player.orbit += Math.PI / 2;
+  walk(player, ["forward"], { seconds: 0.1 });
+  assert.ok(player.x > 0.07 && Math.abs(player.z - z) < 1e-7);
+  walk(player, ["forward", "boost"], { free: (x) => x < 0.7 });
+  assert.ok(player.x > 0.67 && player.x < 0.7 && Math.abs(player.z - z) < 1e-7);
+  walk(player, ["back"]);
+  assert.ok(player.x < 0.3 && Math.abs(player.z - z) < 1e-7);
+});
+
+test("walking diagonally is normalized and strafing keeps the camera still", () => {
+  const straight = { ...person(), cameraView: "far", orbit: 0 };
+  const left = { ...straight },
+    diagonal = { ...straight };
+  walk(straight, ["forward"]);
+  walk(left, ["left"]);
+  walk(diagonal, ["forward", "right"]);
+  assert.ok(Math.abs(Math.hypot(diagonal.x, diagonal.z) - straight.z) < 1e-7);
+  assert.ok(diagonal.x < 0 && Math.abs(diagonal.x + diagonal.z) < 1e-7);
+  assert.ok(left.x > 0.7 && Math.abs(left.z) < 1e-7);
+  assert.equal(walkingViewYaw(left), 0);
+  walk(left, ["forward"]);
+  assert.ok(Math.abs(left.x - straight.z) < 1e-7 && left.z > 0.75);
 });
