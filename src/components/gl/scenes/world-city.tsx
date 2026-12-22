@@ -8,10 +8,14 @@ import {
   SRGBColorSpace,
   type Texture,
 } from "three";
+import { WORLD_TOWERS } from "@/lib/data/developer-world";
 import {
+  type Building,
   CANALS,
   CITY,
   CITY_SCENE,
+  LOBBY,
+  STOREY,
   STREETS,
   type Street,
 } from "@/lib/data/world-city";
@@ -35,6 +39,28 @@ function streetsTexture() {
     ctx.beginPath();
     for (const [x, z] of points) ctx.lineTo(x, z);
     ctx.stroke();
+  }
+  // Pave each plot down to the curb. Baked contact shading still anchors
+  // the walls on phones where real-time shadow maps are disabled.
+  for (const block of CITY_SCENE.buildings) {
+    ctx.save();
+    ctx.translate(block.x, block.z);
+    ctx.rotate(-block.yaw);
+    const pad = (margin: number, color: string) => {
+      const w = block.width / 2 + margin,
+        d = block.depth / 2 + margin;
+      ctx.fillStyle = color;
+      ctx.fillRect(-w, -d, w * 2, d * 2);
+    };
+    pad(0.84, "#817e74");
+    pad(0.77, block.style === 1 ? "#b8a89a" : "#a3a49d");
+    ctx.fillStyle = "rgba(42,40,39,.2)";
+    for (let x = -block.width / 2; x < block.width / 2 + 0.77; x += 0.84)
+      ctx.fillRect(x, -block.depth / 2 - 0.77, 0.033, block.depth + 1.54);
+    for (let z = -block.depth / 2; z < block.depth / 2 + 0.77; z += 0.84)
+      ctx.fillRect(-block.width / 2 - 0.77, z, block.width + 1.54, 0.033);
+    for (let t = 0.62; t > 0.05; t -= 0.08) pad(t, "rgba(19,26,31,.098)");
+    ctx.restore();
   }
   for (const line of CANALS) {
     stroke(line, "#718780", 1.05);
@@ -75,6 +101,35 @@ function streetsTexture() {
       ctx.restore();
     }
   }
+  // Paint only the approaches to real junctions; keep mid-block lanes clear.
+  for (const { points, width } of STREETS) {
+    if (width < 3.9) continue;
+    for (let i = 0; i < points.length; i++) {
+      const [x, z] = points[i];
+      if (
+        !STREETS.some(
+          (other) =>
+            other.points !== points &&
+            other.points.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.36),
+        )
+      )
+        continue;
+      for (const other of [points[i - 1], points[i + 1]]) {
+        if (!other || Math.hypot(other[0] - x, other[1] - z) < 11) continue;
+        ctx.save();
+        ctx.translate(x, z);
+        ctx.rotate(Math.atan2(other[1] - z, other[0] - x));
+        ctx.fillStyle = "#464c52";
+        ctx.fillRect(4.32, -width / 2 + 0.21, 1.5, width - 0.42);
+        ctx.fillStyle = "#d4d2c9";
+        const n = Math.floor((width - 0.5) / 0.39);
+        for (let j = 0; j < n; j++)
+          ctx.fillRect(4.44, (j - n / 2) * 0.39 + 0.09, 1.08, 0.2);
+        ctx.fillRect(6.01, 0.18, 0.12, width / 2 - 0.42);
+        ctx.restore();
+      }
+    }
+  }
   for (const [x, z] of [
     [0, -113.31],
     [-49.69, -99.88],
@@ -98,44 +153,149 @@ function streetsTexture() {
   return map;
 }
 
-const { buildings, lights, trees } = CITY_SCENE;
+const { lights, trees } = CITY_SCENE;
+const buildings: Building[] = [
+  ...CITY_SCENE.buildings,
+  ...WORLD_TOWERS.map(([x, z, width, height, depth], index) => ({
+    x,
+    z,
+    width,
+    height,
+    depth,
+    style: index % 4,
+    yaw: 0,
+    front: 1,
+    radius: Math.hypot(width, depth) / 2,
+  })),
+];
+const facadeStyles = Float32Array.from(buildings, (building) => building.style);
+
 type Part = [number, number, number, number, number, number, number, string];
 const trim: Part[] = [];
 const bulbs: Part[] = [];
-for (const { x, z, width, depth, height, yaw, style } of buildings) {
-  const roof = height + 0.16;
-  const stone = style === 1 ? "#d4aa88" : "#d4d4d1";
-  trim.push(
-    [x, roof, z, width + 0.15, 0.14, depth + 0.15, yaw, stone],
-    [x, roof + 0.22, z, width * 0.4, 0.38, depth * 0.53, yaw, "#6c787e"],
-    [x, roof + 0.43, z, width * 0.42, 0.06, depth * 0.55, yaw, "#aeb6bc"],
-    [x, 1.04, z, width + 0.23, 0.13, depth + 0.25, yaw, "#475363"],
-    [x, 0.21, z, width + 0.56, 0.15, depth + 0.56, yaw, "#a7a69c"],
+// Work in each building’s local frame so shop doors face the street on
+// both sides of each block. All the details still take two draw calls.
+for (const { x, z, width, depth, height, yaw, style, front } of buildings) {
+  const cos = Math.cos(yaw),
+    sin = Math.sin(yaw);
+  const part = (
+    u: number,
+    y: number,
+    v: number,
+    w: number,
+    h: number,
+    d: number,
+    tint: string,
+    lit = false,
+  ) => {
+    (lit ? bulbs : trim).push([
+      x + u * cos + v * front * sin,
+      y,
+      z - u * sin + v * front * cos,
+      w,
+      h,
+      d,
+      yaw,
+      tint,
+    ]);
+  };
+  const roof = height + 0.16,
+    face = depth / 2;
+  const stone = ["#a7b6b9", "#d2b59c", "#acada7", "#e4dfd5"][style];
+  const fascia = ["#294052", "#88482e", "#34534c", "#704737"][style];
+  const metal = "#465057";
+  const side = Math.sin(x * 6) < 0 ? -1 : 1;
+  part(0, 0.205, 0, width + 0.46, 0.09, depth + 0.46, "#9e9c97");
+  part(0, roof, 0, width + 0.16, 0.14, depth + 0.16, stone);
+  part(0, roof + 0.08, 0, width - 0.15, 0.034, depth - 0.15, "#7d8280");
+  part(
+    -side * width * 0.21,
+    roof + 0.33,
+    -depth * 0.18,
+    width * 0.3,
+    0.53,
+    depth * 0.35,
+    "#717779",
   );
-  if (height > 5) {
-    trim.push([x, roof + 0.86, z, 0.04, 1.5, 0.04, yaw, "#465660"]);
-    bulbs.push([x, roof + 1.61, z, 0.084, 0.1, 0.084, 0, "#ff7155"]);
+  part(
+    -side * width * 0.21,
+    roof + 0.63,
+    -depth * 0.18,
+    width * 0.31,
+    0.076,
+    depth * 0.37,
+    stone,
+  );
+  if (width > 5.6) {
+    for (const offset of [-0.48, 0.48]) {
+      part(
+        side * width * 0.21,
+        roof + 0.23,
+        offset,
+        1.12,
+        0.3,
+        0.72,
+        "#a6abaa",
+      );
+      part(side * width * 0.21, roof + 0.39, offset, 0.86, 0.04, 0.53, metal);
+    }
   }
-  bulbs.push([
-    x,
-    0.965,
-    z,
-    width + 0.08,
-    0.044,
-    depth + 0.08,
-    yaw,
-    ["#5ef8de", "#ffd786", "#ff6157", "#e9f9ff"][style],
-  ]);
-  if (style === 3)
-    for (let y = 2.3; y < height; y += 1.42)
-      trim.push([x, y, z, width + 0.22, 0.092, depth + 0.22, yaw, stone]);
+  if (height > 10 && style === 0) {
+    part(0, roof + 0.7, 0, 0.04, 1.3, 0.04, metal);
+    part(0, roof + 1.35, 0, 0.08, 0.1, 0.08, "#f85842", true);
+  }
+  // A pair of full-height smoked glass doors recessed between piers.
+  const center = width > 5.6 ? side * width * 0.16 : 0;
+  const canopy = Math.min(width * 0.64, 3.7);
+  part(center, 0.78, face + 0.03, 1.24, 1.09, 0.076, "#21343e");
+  part(center, 0.82, face + 0.073, 1.08, 0.91, 0.032, "#486370");
+  part(center, 0.78, face + 0.105, 0.036, 1.05, 0.036, metal);
+  part(center, 1.47, face + 0.21, canopy, 0.17, 0.56, fascia);
+  part(center, 1.377, face + 0.35, canopy - 0.14, 0.023, 0.08, "#ffe2a9", true);
+  part(0, LOBBY + 0.16, 0, width + 0.13, 0.13, depth + 0.13, stone);
+  for (const sign of [-1, 1]) {
+    part(center + sign * 0.68, 0.83, face + 0.04, 0.11, 1.2, 0.17, stone);
+    part(
+      center + sign * 0.065,
+      0.71,
+      face + 0.113,
+      0.023,
+      0.23,
+      0.04,
+      "#ccd3c9",
+    );
+  }
+  if (style === 0 || style === 2) {
+    for (const lane of [-0.48, -0.24, 0.24, 0.48]) {
+      part(
+        width * lane,
+        (height + LOBBY) / 2 + 0.16,
+        face + 0.057,
+        style === 2 ? 0.15 : 0.082,
+        height - LOBBY,
+        0.17,
+        stone,
+      );
+    }
+  } else {
+    for (let y = LOBBY + 0.16; y < roof - 0.1; y += STOREY) {
+      if (style === 1) {
+        const wing = width * 0.22 * side;
+        part(wing, y, face + 0.14, width * 0.43, 0.095, 0.41, stone);
+        part(wing, y + 0.24, face + 0.31, width * 0.43, 0.38, 0.048, metal);
+      } else {
+        part(0, y + 0.058, 0, width + 0.23, 0.11, depth + 0.23, stone);
+      }
+    }
+  }
 }
 for (const { x, z, yaw } of lights) {
   trim.push(
-    [x, 1.37, z, 0.059, 2.44, 0.059, yaw, "#34444a"],
-    [x, 2.6, z, 0.11, 0.09, 1.03, yaw, "#38404b"],
+    [x, 1.8, z, 0.059, 3.25, 0.059, yaw, "#34444a"],
+    [x, 0.4, z, 0.14, 0.54, 0.14, yaw, "#505757"],
+    [x, 3.44, z, 0.13, 0.09, 1.03, yaw, "#38404b"],
   );
-  bulbs.push([x, 2.547, z, 0.1, 0.04, 0.96, yaw, "#ffebbc"]);
+  bulbs.push([x, 3.387, z, 0.11, 0.04, 0.96, yaw, "#ffebbc"]);
 }
 
 function Fixtures({ parts, lit }: { parts: Part[]; lit: boolean }) {
@@ -184,7 +344,7 @@ function Skyline({
   const uniforms = useMemo(
     () => ({
       panorama: { value: panorama },
-      skylineScale: { value: 2.6 },
+      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
       night: { value: theme.id === "night" ? 1 : 0 },
       haze: { value: new Color(theme.fog) },
     }),
@@ -210,20 +370,27 @@ function Skyline({
       args={[undefined, undefined, buildings.length]}
       castShadow
     >
-      <boxGeometry />
+      <boxGeometry>
+        <instancedBufferAttribute
+          attach="attributes-facadeStyle"
+          args={[facadeStyles, 1]}
+        />
+      </boxGeometry>
       <shaderMaterial
         uniforms={uniforms}
         vertexShader={`
+      attribute float facadeStyle;
       varying vec3 wall,world;
       varying vec2 grid;
-      varying float seed;
+      varying float seed,style;
       void main(){
         vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);
         world=p.xyz;
         wall=normalize(mat3(instanceMatrix)*normal);
         seed=instanceMatrix[3].x;
+        style=facadeStyle;
         float span=length(abs(normal.x)>.5?instanceMatrix[2].xyz:instanceMatrix[0].xyz);
-        grid=uv*floor(vec2(span/.29,instanceMatrix[1].y/.48));
+        grid=vec2(uv.x*max(3.,floor(span/(style<.5?.82:1.02))),uv.y*instanceMatrix[1].y);
         gl_Position=projectionMatrix*viewMatrix*p;
       }`}
         fragmentShader={`
@@ -232,34 +399,52 @@ function Skyline({
         uniform vec3 haze;
         varying vec3 wall,world;
         varying vec2 grid;
-        varying float seed;
+        varying float seed,style;
         float hash(vec2 p){return fract(sin(dot(p,vec2(11.71,27.37)))*3953.25);}
         void main(){
           vec3 view=normalize(world-cameraPosition);
-          vec3 ray=reflect(view,wall);
-          vec3 sky=skyColor(ray);
-          vec2 cell=floor(grid);
-          vec2 uv=fract(grid);
-          vec2 border=min(uv,1.-uv);
-          vec2 aa=max(.5*fwidth(grid),vec2(.001));
-          float style=fract(seed*1.23);
-          float bay=hash(vec2(floor(cell.x/3.),cell.y)+seed);
+          float incidence=clamp(abs(dot(view,wall)),0.,1.);
+          vec3 sky=skyColor(reflect(view,wall));
+          float lobby=${LOBBY};
+          float storey=${STOREY};
+          vec2 bay=vec2(grid.x,min(grid.y,lobby)/lobby+max(0.,grid.y-lobby)/storey);
+          vec2 cell=floor(bay), pane=fract(bay);
+          vec2 edge=min(pane,1.-pane);
+          vec2 aa=max(fwidth(bay)*.55,vec2(.001));
+          float floorNoise=hash(vec2(seed,cell.y));
+          float suite=hash(vec2(floor(cell.x/2.),cell.y)+seed);
           float room=hash(cell+seed);
-          float wide=step(.44,style);
-          vec2 frame=mix(vec2(.125,.18),vec2(.036,.073),wide);
-          if(world.y<.95)frame=vec2(.037,.066);
-          vec2 mask=smoothstep(frame-aa,frame+aa,border);
+          bool shop=cell.y<.5;
+          bool curtain=style<.5 || shop;
+          vec2 frame=curtain ? vec2(.029,.085) :
+            (style<1.5 ? vec2(.137,.182) : vec2(.057,.136));
+          vec2 mask=smoothstep(frame-aa,frame+aa,edge);
           float sun=max(0.,dot(wall,normalize(vec3(-.7,.55,-.64))));
-          vec3 stone=mix(vec3(.76,.61,.47),vec3(.7,.75,.75),style);
-          stone*=mix(1.,.42,wide)*(.51+sun*.6)*(1.-.92*night);
-          vec3 glass=mix(vec3(.044,.12,.16),vec3(.015,.035,.071),night)
-                    +sky*(.12+.27*pow(1.-abs(dot(view,wall)),2.));
-          glass*=.48+.32*uv.y+.26*room;
-          vec3 warm=bay>.73?vec3(1.,.66,.31):vec3(.37,.79,1.);
-          float lamp=smoothstep(.53,.7,bay)*(.16+.84*room*room);
-          glass+=warm*lamp*(.07+night)*(.49+.51*uv.y);
+          vec3 stone=style<.5 ? vec3(.125,.165,.19) :
+                     style<1.5 ? vec3(.57,.31,.204) :
+                     style<2.5 ? vec3(.41,.44,.42) : vec3(.8,.76,.655);
+          stone*=mix(.78,1.03,fract(seed*1.23))*(.48+sun*.72)*(1.-.87*night);
+          stone*=.84+.16*smoothstep(.0,.06,1.-pane.y);
+          // Reveal the shaded side and ceiling of a room as the camera passes.
+          vec2 slope=vec2(dot(view,vec3(wall.z,0.,-wall.x)),view.y)/max(.19,incidence);
+          vec2 rear=pane+slope*.27;
+          vec2 back=smoothstep(-aa,aa,min(rear,1.-rear));
+          float interior=back.x*back.y;
+          float blind=smoothstep(.58+room*.55-aa.y,.58+room*.55+aa.y,pane.y);
+          float strip=(1.-smoothstep(.014,.014+aa.y,abs(rear.y-.83)))*interior;
+          vec3 tint=mix(vec3(.027,.078,.093),vec3(.013,.026,.044),night);
+          vec3 daylight=tint*(.58+.53*room+.27*pane.y)+sky*(.105+.36*pow(1.-incidence,2.));
+          vec3 warm=mix(vec3(1.,.54,.24),vec3(.72,.89,1.),smoothstep(.44,.98,floorNoise));
+          float light=shop ? .82 : smoothstep(.34,.72,suite)*(.36+.64*room);
+          vec3 glass=daylight*(.78+.22*interior)+warm*light*(.08+night)*(.105+.35*interior+.68*strip);
+          glass=mix(glass,vec3(.35,.37,.36)*(.6-.45*night)+warm*light*.16*night,blind*.84);
+          vec2 seal=smoothstep(frame+.017-aa,frame+.017+aa,edge);
+          glass*=.28+.72*seal.x*seal.y;
+          float mullion=min(abs(pane.y-.715),abs(pane.x-.5));
+          if(!curtain) mullion=abs(pane.y-.715);
+          glass*=mix(.23,1.,smoothstep(.007,.022+aa.y,mullion));
           vec3 color=mix(stone,glass,mask.x*mask.y);
-          color*=mix(.63,1.,smoothstep(.16,2.5,world.y));
+          color*=mix(.61,1.,smoothstep(.16,2.3,world.y));
           float high=smoothstep(12.,26.,cameraPosition.y);
           float fog=smoothstep(20.+high*50.,mix(132.,90.,night)+high*152.,length(world-cameraPosition));
           gl_FragColor=vec4(mix(color,haze,fog),1.);
@@ -321,7 +506,7 @@ export function WorldCity({
             );
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
-              "#include <map_fragment>\n diffuseColor.rgb*=.82+.48*texture2D(bumpMap,vBumpMapUv).r;",
+              "#include <map_fragment>\n diffuseColor.rgb*=.71+.43*texture2D(bumpMap,vBumpMapUv).r+.17*texture2D(bumpMap, vBumpMapUv*.18).r;",
             );
           }}
         />

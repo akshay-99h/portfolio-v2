@@ -3,18 +3,23 @@ import test from "node:test";
 import { AIRPORT_OBSTACLES } from "../src/lib/data/airport.ts";
 import {
   canWalk,
+  clearBoomFraction,
   nearbyDock,
   stepWorldDrive,
   WORLD_DOCKS,
   WORLD_START,
+  WORLD_TOWERS,
 } from "../src/lib/data/developer-world.ts";
 import {
   AIRPORT,
   CAPE,
   CITY_DOCK,
   CITY_SCENE,
+  CITY_TOWER_LIMIT,
   GARAGE,
   GARAGE_ARRIVAL,
+  LOBBY,
+  STOREY,
   STREETS,
 } from "../src/lib/data/world-city.ts";
 import { stepCar } from "../src/lib/data/world-handling.ts";
@@ -127,4 +132,51 @@ test("runway and taxiways are clear while the aircraft, tower and hangar are sol
     clearPath([x + 14 * side, z], [x + 14 * side, z - 8], 1.4);
   for (const obstacle of AIRPORT_OBSTACLES)
     solid({ ...obstacle, x: obstacle.x + x, z: obstacle.z + z });
+});
+
+test("street blocks have full floors and human-sized entrances in every season", () => {
+  const lots = CITY_SCENE.buildings;
+  assert.ok(lots.reduce((sum, lot) => sum + lot.width * lot.depth, 0) > 4500);
+  for (const { width, depth, height } of lots) {
+    assert.ok(width >= 3.6 && depth >= 3);
+    assert.ok(height >= LOBBY + 2 * STOREY && height <= CITY_TOWER_LIMIT);
+    const floors = (height - LOBBY) / STOREY;
+    assert.ok(Math.abs(floors - Math.round(floors)) < 1e-6);
+  }
+  for (const [x, z, width, height, depth] of WORLD_TOWERS) {
+    assert.ok(height >= LOBBY + 3 * STOREY && height <= CITY_TOWER_LIMIT);
+    solid({ x, z, width, depth, yaw: 0 });
+  }
+});
+test("a chase camera cannot cross a wall when orbiting or zooming out", () => {
+  for (const { x, z, yaw, depth, height } of CITY_SCENE.buildings) {
+    const dx = Math.sin(yaw),
+      dz = Math.cos(yaw);
+    for (const side of [-1, 1]) {
+      const head = {
+        x: x + dx * side * (depth / 2 + 0.35),
+        z: z + dz * side * (depth / 2 + 0.35),
+        y: 0.8,
+      };
+      const rear = {
+        x: x - dx * side * (depth / 2 + 0.55),
+        z: z - dz * side * (depth / 2 + 0.55),
+        y: 2,
+      };
+      const t = clearBoomFraction(head, rear);
+      assert.ok(t > 0 && t < 1);
+      assert.ok(Math.abs(t * (depth + 0.9) - 0.15) < 1e-5);
+      assert.equal(
+        clearBoomFraction(
+          { ...head, y: height + 20 },
+          { ...rear, y: height + 20 },
+        ),
+        1,
+      );
+    }
+  }
+  const [x, z, , , depth] = WORLD_TOWERS[0];
+  const start = { x, y: 1, z: z + depth / 2 + 1 };
+  assert.equal(clearBoomFraction(start, { ...start, z: start.z + 1 }), 1);
+  assert.ok(clearBoomFraction(start, { ...start, z }) < 1);
 });

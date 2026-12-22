@@ -8,6 +8,7 @@ import {
   CAPE,
   CITY,
   CITY_DOCK,
+  CITY_SCENE,
   cityBlocks,
   GARAGE,
   inCanal,
@@ -22,8 +23,8 @@ export const WORLD_STOPS = [
       "Agree on who the software is for, what the first version needs to do, and how we’ll know it works.",
     proof: "Tool Selector",
     href: "/projects#tool-selector",
-    position: [-3.65, 0.16, 1.05],
-    map: [42, 60],
+    position: [-4.43, 0.16, -3.86],
+    map: [42, 34],
   },
   {
     id: "build",
@@ -55,7 +56,7 @@ export const WORLD_STOPS = [
       "Get a working release and a clear handoff covering setup, ownership, and what to maintain.",
     proof: "Akxost OS",
     href: "/projects#akxost-os",
-    position: [3.5, 0.16, 1.55],
+    position: [3.5, 0.16, 2.05],
     map: [65, 64],
   },
   {
@@ -77,7 +78,7 @@ export const WORLD_STOPS = [
       "Interview Dojo breaks technical practice into short rounds with scoring and review.",
     proof: "Interview Dojo",
     href: "/projects#interview-dojo",
-    position: [-9.55, 0.16, 1.05],
+    position: [-9.55, 0.16, 1.78],
     map: [17, 50],
   },
   {
@@ -99,7 +100,7 @@ export const WORLD_STOPS = [
       "Cross the circuit tiles or repeat the signal sequence on the ground pads.",
     proof: "Chrono Explorers",
     href: "/projects#chrono-explorers",
-    position: [9.7, 0.16, 0.97],
+    position: [9.7, 0.16, -2.68],
     map: [85, 68],
   },
   {
@@ -128,12 +129,24 @@ export const WORLD_BUILDING_WIDTHS = {
   arcade: 1.74,
   contact: 1.9,
 } as const satisfies Record<WorldStopId, number>;
+export const WORLD_BUILDING_HEIGHTS = {
+  scope: 1.55,
+  build: 1.93,
+  verify: 2.35,
+  deliver: 2.12,
+  library: 1.78,
+  practice: 1.59,
+  studio: 2.52,
+  arcade: 1.74,
+  contact: 2.2,
+} as const satisfies Record<WorldStopId, number>;
+
 export const STATION_WALL_DEPTH = 1.33;
 export const STATION_WALL_OFFSET = -0.15;
 
 export const WORLD_ISLANDS = [
   { id: "campus", x: 0, z: -1.15, width: 11.9, depth: 10.7 },
-  { id: "books", x: -9.6, z: -2.15, width: 5.75, depth: 10.4 },
+  { id: "books", x: -9.6, z: -2.15, width: 5.75, depth: 12 },
   { id: "experiments", x: 9.65, z: -1.05, width: 5.75, depth: 13.1 },
   { id: "signal", x: -1.85, z: 7.95, width: 10.3, depth: 5.6 },
   { id: "basin", x: -22, z: -0.25, width: 17.2, depth: 13.4 },
@@ -208,21 +221,30 @@ export const NIGHT_MARKET = {
   yaw: 0,
 };
 
+// Keep the observatory landing lawn and the east quay open. These are
+// permanent buildings, with illuminated signs added after sunset.
 export const WORLD_TOWERS = [
-  [-6.5, -15.8, 1.85, 4.2, 1.65],
-  [-5.3, -18.7, 2.1, 5.3, 1.9],
-  [6.7, -17.1, 2.35, 5.8, 2.0],
-  [4.8, -19.1, 1.85, 4.8, 2.05],
-  [30, -6.2, 3.6, 5.5, 2.55],
-  [26.3, -6.4, 2.4, 6.9, 2.1],
-  [37.2, -8.4, 3.25, 6.1, 2.3],
-  [40.2, -10.1, 2.75, 8, 2.95],
-  [51.9, -8.6, 3.4, 7.4, 3.1],
-  [54, -4.4, 2.85, 5.8, 2.65],
-  [48.6, -12, 2.25, 9.7, 2.3],
-  [4.1, -2.95, 0.62, 3.1, 0.65],
-  [-4.8, -2.8, 0.65, 2.7, 0.72],
+  [-6.25, -15.1, 3.65, 6.9, 3.5],
+  [-5.65, -19.35, 4.25, 9.52, 3.75],
+  [6.45, -15.65, 3.95, 9.52, 3.45],
+  [5.05, -19.75, 5.05, 6.9, 3.68],
+  [29.45, -5.3, 4.78, 8.21, 3.72],
+  [24.5, -5.78, 4.25, 9.52, 3.55],
+  [37.25, -8.92, 3.8, 8.21, 3.52],
+  [40.84, -10.46, 2.8, 10.83, 3.14],
+  [52.35, -9.34, 4.6, 9.52, 4.16],
+  [53.55, -4.55, 3.78, 6.9, 3.59],
+  [50.28, -12.94, 3.12, 10.83, 2.55],
 ] as const;
+
+const QUAY_BUILDINGS = WORLD_TOWERS.map(([x, z, width, height, depth]) => ({
+  x,
+  z,
+  width,
+  height,
+  depth,
+  yaw: 0,
+}));
 
 const DAY_BUILDINGS = [
   GLASSWORKS,
@@ -247,18 +269,9 @@ const DAY_BUILDINGS = [
     depth: id === "contact" ? 1.65 : STATION_WALL_DEPTH,
     yaw: 0,
   })),
+  ...QUAY_BUILDINGS,
 ];
-const NIGHT_BUILDINGS = [
-  ...DAY_BUILDINGS,
-  NIGHT_MARKET,
-  ...WORLD_TOWERS.map(([x, z, width, , depth]) => ({
-    x,
-    z,
-    width,
-    depth,
-    yaw: 0,
-  })),
-];
+const NIGHT_BUILDINGS = [...DAY_BUILDINGS, NIGHT_MARKET];
 const ROVER_CLEARANCE = 0.3;
 export const HELIPAD = {
   x: AIRPORT.x + HELICOPTER.x,
@@ -287,6 +300,52 @@ export function insideBuilding(
     Math.abs(deltaX * sin + deltaZ * cos) - building.depth / 2,
   );
   return alongWidth ** 2 + alongDepth ** 2 < clearance ** 2;
+}
+
+type SightPoint = { x: number; y: number; z: number };
+
+// Shorten the camera arm at the first facade, even if the camera would end
+// up on the other side of a narrow block. Test the local axes of rotated lots.
+export function clearBoomFraction(player: SightPoint, eye: SightPoint) {
+  const dx = eye.x - player.x,
+    dz = eye.z - player.z,
+    dy = eye.y - player.y;
+  const reach = Math.hypot(dx, dz);
+  let fraction = 1;
+  const buildings = player.z < -46 ? CITY_SCENE.buildings : QUAY_BUILDINGS;
+  for (const b of buildings) {
+    const x = player.x - b.x,
+      z = player.z - b.z;
+    const limit = Math.max(b.width, b.depth) * 0.72 + 0.24 + reach * fraction;
+    if (Math.abs(x) > limit || Math.abs(z) > limit) continue;
+    const c = Math.cos(b.yaw),
+      s = Math.sin(b.yaw);
+    const u = c * x - s * z,
+      v = s * x + c * z;
+    const w = b.width / 2 + 0.2,
+      d = b.depth / 2 + 0.2;
+    // Parallel rays are outside the slab or remain in it for the whole segment.
+    const du = c * dx - s * dz,
+      dv = s * dx + c * dz;
+    if (
+      (Math.abs(du) < 1e-8 && Math.abs(u) > w) ||
+      (Math.abs(dv) < 1e-8 && Math.abs(v) > d)
+    )
+      continue;
+    const tx0 = (-w - u) / (du || 1e-12),
+      tx1 = (w - u) / (du || 1e-12);
+    const tz0 = (-d - v) / (dv || 1e-12),
+      tz1 = (d - v) / (dv || 1e-12);
+    const enter = Math.max(0, Math.min(tx0, tx1), Math.min(tz0, tz1));
+    const leave = Math.min(fraction, Math.max(tx0, tx1), Math.max(tz0, tz1));
+    if (
+      enter > leave ||
+      Math.min(player.y + dy * enter, player.y + dy * leave) > b.height + 0.4
+    )
+      continue;
+    fraction = enter;
+  }
+  return fraction;
 }
 
 export const WINDWARD_COURSE = {

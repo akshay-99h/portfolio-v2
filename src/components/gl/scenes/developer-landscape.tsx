@@ -647,7 +647,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
         />
       ))}
       <WorldCity theme={theme} panorama={panorama} fir={fir} ground={ground} />
-      <WorldScenery theme={theme} panorama={panorama} />
+      <WorldScenery theme={theme} />
       <CoastalRocks />
       <Grove theme={theme} texture={fir} />
       <CrystalGroves />

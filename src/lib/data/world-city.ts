@@ -282,7 +282,13 @@ export function inCanal(x: number, z: number) {
   );
 }
 
-type Building = {
+// The driver stands 0.78 units tall. One storey is about three metres,
+// with a taller lobby for shops. Aircraft clear the nine upper floors.
+export const CITY_COMMON = { x: 34.5, z: -118.5 };
+export const LOBBY = 1.66;
+export const STOREY = 1.31;
+export const CITY_TOWER_LIMIT = LOBBY + 9 * STOREY;
+export type Building = {
   x: number;
   z: number;
   width: number;
@@ -291,7 +297,56 @@ type Building = {
   yaw: number;
   radius: number;
   style: number;
+  front: number;
 };
+
+// Project both the lot and each street segment onto the lot axes and the
+// street normal. Circular setbacks used to waste most rectangular plots.
+function crossesLot(
+  b: Building,
+  dx: number,
+  dz: number,
+  line: Segment,
+  margin: number,
+) {
+  if (!near(b.x, b.z, line, b.radius + margin)) return false;
+  const half = line.length / 2;
+  const a = line.x + line.dx * half - b.x,
+    c = line.z + line.dz * half - b.z;
+  const along = Math.abs(dx * line.dx + dz * line.dz);
+  const across = Math.abs(dx * line.dz - dz * line.dx);
+  const rim = line.radius + margin;
+  return (
+    Math.abs(a * dx + c * dz) < b.width / 2 + half * along + rim &&
+    Math.abs(c * dx - a * dz) < b.depth / 2 + half * across + rim &&
+    Math.abs((line.x - b.x) * line.dz - (line.z - b.z) * line.dx) <
+      rim + (b.width * across + b.depth * along) / 2
+  );
+}
+
+function overlap(a: Building, b: Building) {
+  const x = b.x - a.x,
+    z = b.z - a.z;
+  if (x * x + z * z > (a.radius + b.radius + 0.8) ** 2) return false;
+  const along = Math.abs(Math.cos(a.yaw - b.yaw)),
+    across = Math.abs(Math.sin(a.yaw - b.yaw));
+  for (const [lot, other] of [
+    [a, b],
+    [b, a],
+  ]) {
+    const cosine = Math.cos(lot.yaw),
+      sine = Math.sin(lot.yaw);
+    if (
+      Math.abs(x * cosine - z * sine) >
+        (lot.width + along * other.width + across * other.depth) / 2 + 0.68 ||
+      Math.abs(x * sine + z * cosine) >
+        (lot.depth + along * other.depth + across * other.width) / 2 + 0.68
+    )
+      return false;
+  }
+  return true;
+}
+
 function develop() {
   const buildings: Building[] = [];
   const trees: { x: number; z: number; size: number }[] = [];
@@ -324,58 +379,97 @@ function develop() {
           lights.push({ x, z, yaw: yaw + (side > 0 ? 0 : Math.PI) });
         else trees.push({ x, z, size: 1.35 + random() * 1.7 });
       }
-      for (let t = 2; t < line.length; t += 3.4 + random() * 2.8) {
-        const width = 1.85 + random() * 2.3,
-          depth = 1.9 + random() * 1.65,
-          radius = Math.hypot(width, depth) / 2;
-        const offset = side * (line.radius + radius + 1.05 + random() * 1.1);
-        const x = line.x + t * dx - dz * offset,
-          z = line.z + t * dz + dx * offset;
-        if (
-          !inBounds(x, z) ||
-          roads.some((other) => near(x, z, other, radius + 0.5)) ||
-          water.some((w) => near(x, z, w, radius + 0.4)) ||
-          buildings.some(
-            (b) =>
-              (b.x - x) ** 2 + (b.z - z) ** 2 < (radius + b.radius + 0.36) ** 2,
+    }
+  }
+  // Lay out broad street-facing blocks first. Fill the narrower gaps with
+  // shop houses, leaving a continuous footpath between doors and traffic.
+  for (const [infill, setback] of [
+    [false, 0],
+    [false, 8.1],
+    [true, 0],
+    [true, 6.9],
+  ] as const) {
+    for (const line of roads) {
+      const { dx, dz } = line;
+      const yaw = Math.atan2(-dz, dx);
+      for (const side of [-1, 1]) {
+        for (let t = 1.8; t < line.length; t += infill ? 1.95 : 2.95) {
+          const width = infill ? 3.65 + random() * 1.55 : 5.9 + random() * 3.85;
+          const depth = infill ? 3.05 + random() * 1.15 : 4.6 + random() * 2.6;
+          const radius = Math.hypot(width, depth) / 2;
+          const offset =
+            side *
+            (line.radius +
+              setback +
+              depth / 2 +
+              (infill ? 0.98 : 1.13 + random() * 0.42));
+          const x = line.x + t * dx - dz * offset,
+            z = line.z + t * dz + dx * offset;
+          if (
+            !inBounds(x, z) ||
+            Math.abs((x - CITY.x) / (120 - radius)) ** 6 +
+              Math.abs((z - CITY.z) / (61 - radius)) ** 6 >=
+              1 ||
+            (Math.abs(x - GARAGE.x) < 5.4 + radius &&
+              Math.abs(z - GARAGE.z - 2) < 6.5 + radius) ||
+            (Math.abs(x) < 3 + radius && z > -113) ||
+            (Math.abs(x - CITY_DOCK.land[0]) < 2.5 + radius && z > -75) ||
+            Math.hypot(x - CITY_COMMON.x, z - CITY_COMMON.z) < radius + 4.6 ||
+            Math.hypot(x - 70, z + 135.5) < radius + 2
           )
-        )
-          continue;
-        const center = Math.abs(z + 115) < 20 && Math.abs(x) < 42;
-        const high = center || (x < -43 && z < -131) || (x > 68 && z < -120);
-        const height = 1.45 + random() ** 1.6 * (high ? 11 : 4.2);
-        const building = {
-          x,
-          z,
-          width,
-          depth,
-          height,
-          yaw,
-          radius,
-          style: Math.floor(random() * 4),
-        };
-        buildings.push(building);
-        // Each lookup examines only the footprints touching the player's eight-unit cell.
-        const pad = radius + 0.6;
-        for (
-          let i = Math.floor((x - pad) / 8);
-          i <= Math.floor((x + pad) / 8);
-          i++
-        )
+            continue;
+          const core = Math.abs(z + 115) < 22 && Math.abs(x) < 43;
+          const high = core || (x < -43 && z < -131) || (x > 68 && z < -120);
+          const floors = high
+            ? (infill ? 5 : 7) + Math.floor(random() * 4)
+            : (infill ? 3 : 4) + Math.floor(random() * 4);
+          const building: Building = {
+            x,
+            z,
+            width,
+            depth,
+            height: LOBBY + (floors - 1) * STOREY,
+            yaw,
+            radius,
+            style: Math.floor(random() * 4),
+            front: -side,
+          };
+          if (
+            roads.some((road) => crossesLot(building, dx, dz, road, 0.85)) ||
+            water.some((canal) => crossesLot(building, dx, dz, canal, 0.54)) ||
+            buildings.some((other) => overlap(building, other))
+          )
+            continue;
+          buildings.push(building);
+          // Each lookup examines only the footprints touching the player's eight-unit cell.
+          const pad = radius + 0.6;
           for (
-            let j = Math.floor((z - pad) / 8);
-            j <= Math.floor((z + pad) / 8);
-            j++
-          ) {
-            const key = i * 128 + j;
-            const cell = cells.get(key) ?? [];
-            cell.push(building);
-            cells.set(key, cell);
-          }
+            let i = Math.floor((x - pad) / 8);
+            i <= Math.floor((x + pad) / 8);
+            i++
+          )
+            for (
+              let j = Math.floor((z - pad) / 8);
+              j <= Math.floor((z + pad) / 8);
+              j++
+            ) {
+              const key = i * 128 + j;
+              const cell = cells.get(key) ?? [];
+              cell.push(building);
+              cells.set(key, cell);
+            }
+        }
       }
     }
   }
-  return { buildings, trees, lights, cells };
+  const outsideLanding = (p: { x: number; z: number }) =>
+    Math.hypot(p.x - CITY_COMMON.x, p.z - CITY_COMMON.z) > 5.1;
+  return {
+    buildings,
+    trees: trees.filter(outsideLanding),
+    lights: lights.filter(outsideLanding),
+    cells,
+  };
 }
 export const CITY_SCENE = develop();
 export function cityBlocks(x: number, z: number) {

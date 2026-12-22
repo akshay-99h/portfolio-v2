@@ -4,7 +4,6 @@ import { RoundedBox } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, Suspense, useEffect, useMemo, useRef } from "react";
 import {
-  CatmullRomCurve3,
   type DirectionalLight,
   type Group,
   MathUtils,
@@ -17,7 +16,7 @@ import {
 
 import { SceneCanvas } from "@/components/gl/scene-canvas";
 import {
-  CITY_APPROACH,
+  clearBoomFraction,
   DAY_FINDS,
   groundFor,
   HELIPAD,
@@ -27,13 +26,12 @@ import {
   STATION_WALL_OFFSET,
   stepWorldDrive,
   WINDWARD_COURSE,
+  WORLD_BUILDING_HEIGHTS,
   WORLD_BUILDING_WIDTHS,
   WORLD_EXHIBITS,
   WORLD_FINDS,
   WORLD_START,
   WORLD_STOPS,
-  WORLD_TOUR,
-  WORLD_TOUR_PATH,
   type WorldDirection,
   type WorldDockId,
   type WorldDriveInput,
@@ -86,6 +84,11 @@ import {
 } from "@/lib/data/world-motorsport";
 import { BOARDING_END, boarding } from "@/lib/data/world-opening";
 import type { WorldTheme } from "@/lib/data/world-themes";
+import {
+  frameTour,
+  STARTING_CAR,
+  TOUR_FOV,
+} from "@/lib/data/world-tour-camera";
 import { type ParkedCar, stepWalk } from "@/lib/data/world-walking";
 import { CityTraffic } from "./city-traffic";
 import { CubeRover } from "./cube-rover";
@@ -159,16 +162,6 @@ type DeveloperWorldProps = {
 };
 
 const TRACK_COLOR = "#9af5d3";
-const JOURNEY = new CatmullRomCurve3(
-  WORLD_TOUR_PATH.map(([x, z]) => new Vector3(x, 0.49, z)),
-);
-JOURNEY.arcLengthDivisions = 800;
-const CAUSEWAY = new CatmullRomCurve3(
-  CITY_APPROACH.map(([x, z]) => new Vector3(x, 0.505, z)),
-);
-const STARTING_CAR = CAUSEWAY.getPointAt(0);
-CAUSEWAY.arcLengthDivisions = 800;
-
 // Top surfaces of the flat scenery outside the road meshes.
 function walkingSurface(x: number, z: number) {
   if (isArcadeCourt(x, z)) return groundTileAt(x, z) ? 0.208 : 0.185;
@@ -455,49 +448,41 @@ const BUILDINGS = {
     wall: "#c5bca7",
     roof: "#405e5b",
     glass: "#9ebbb3",
-    height: 0.79,
   },
   build: {
     wall: "#aa846b",
     roof: "#4b5040",
     glass: "#93aaa9",
-    height: 1.11,
   },
   verify: {
     wall: "#c9c7aa",
     roof: "#485d51",
     glass: "#8aaba1",
-    height: 1.36,
   },
   deliver: {
     wall: "#c2b29a",
     roof: "#47666a",
     glass: "#92b2b1",
-    height: 1.54,
   },
   library: {
     wall: "#b49b7f",
     roof: "#805b49",
     glass: "#a9b8a8",
-    height: 1.04,
   },
   practice: {
     wall: "#bcb097",
     roof: "#435e52",
     glass: "#9bb3a1",
-    height: 0.85,
   },
   studio: {
     wall: "#d3c6a8",
     roof: "#495847",
     glass: "#9ab4b6",
-    height: 1.53,
   },
   arcade: {
     wall: "#a5aaa4",
     roof: "#4e5555",
     glass: "#baa49b",
-    height: 1.13,
   },
 } as const;
 
@@ -647,7 +632,7 @@ function Landmark({ kind, theme }: { kind: WorldStopId; theme: WorldTheme }) {
   }
 
   const design = BUILDINGS[kind];
-  const { height } = design;
+  const height = WORLD_BUILDING_HEIGHTS[kind];
   const width = WORLD_BUILDING_WIDTHS[kind];
   const wall = theme.id === "night" ? "#36475d" : design.wall;
   const roof = theme.snow
@@ -722,19 +707,19 @@ function Landmark({ kind, theme }: { kind: WorldStopId; theme: WorldTheme }) {
             >
               <Block
                 at={[0, 0, 0]}
-                size={[0.38, 0.37, 0.052]}
+                size={[width * 0.27, 0.61, 0.052]}
                 color="#184755"
               />
               <Block
                 at={[0, 0, 0.032]}
-                size={[0.29, 0.29, 0.041]}
+                size={[width * 0.218, 0.52, 0.041]}
                 color={glass}
               />
             </group>
           ))}
           <Block
-            at={[0, 0.4, 0.54]}
-            size={[0.33, 0.58, 0.065]}
+            at={[0, 0.64, 0.54]}
+            size={[0.47, 1.01, 0.065]}
             color="#29484b"
           />
         </group>
@@ -970,7 +955,7 @@ function WorldModel({
               ? (aspect < 0.8 ? 68 : 57) +
                 Math.min(7, Math.abs(current.speed) * 0.22)
               : (aspect < 0.8 ? 62 : 50) + Math.abs(current.speed) * 0.83
-            : 42;
+            : TOUR_FOV;
       if (camera.fov !== fov || camera.aspect !== aspect) {
         camera.fov = fov;
         camera.aspect = aspect;
@@ -1243,10 +1228,14 @@ function WorldModel({
             current.z - current.helicopter.z,
           ) < 5
         );
+        const chase = !parked && !sailing && !airfield && !far;
+        const pace = chase
+          ? MathUtils.smoothstep(Math.abs(current.speed), 1, 14)
+          : 0;
         const drivingDistance =
           Math.max(
-            sailing ? 6.25 : parked ? 2.58 : 4.78,
-            (parked ? 1.4 : 2.75) / aspect,
+            sailing ? 6.25 : parked ? 2.58 : chase ? 3.96 + pace * 0.63 : 4.78,
+            (parked ? 1.4 : chase ? 2.35 + pace * 0.28 : 2.75) / aspect,
           ) *
           (far ? 1.68 : 1) *
           (airfield ? (parked ? 1.65 : 1.95) : besideHelicopter ? 1.45 : 1);
@@ -1274,13 +1263,21 @@ function WorldModel({
                   : 0),
         );
         const horizontal = Math.cos(pitch) * distance;
-        const chaseYaw = facing + Math.PI + current.orbit;
-        // Frame both lanes at the lights. Orbit around the car on a swipe.
+        // Give the driver a sightline into a turn without fighting manual orbit.
+        const follow = Math.max(0, Math.cos(current.orbit));
+        const anticipation =
+          pace * follow * current.steering * Math.sign(current.speed);
+        const chaseYaw =
+          facing + Math.PI + current.orbit + anticipation * 0.085;
         const lead =
-          (parked ? 0.31 : 0.87) * Math.max(0, Math.cos(current.orbit));
+          (parked ? 0.31 : chase ? 0.68 + pace * 0.43 : 0.87) * follow;
         targetLook.set(
           (current.sprint ? 0 : current.x) + Math.sin(facing) * lead,
-          sailing ? 0.26 : parked ? state.floor + 0.46 : 0.94 + lift * 0.87,
+          sailing
+            ? 0.26
+            : parked
+              ? state.floor + 0.46
+              : (chase ? 0.82 : 0.94) + lift * 0.87,
           current.z + Math.cos(facing) * lead,
         );
         eye.set(
@@ -1290,144 +1287,10 @@ function WorldModel({
         );
       }
     } else {
-      const progress = current.tourProgress;
-      JOURNEY.getPointAt(progress, satellite);
-      JOURNEY.getTangentAt(progress, tangent);
-      const approach = MathUtils.smoothstep(
-        current.introProgress,
-        BOARDING_END,
-        1,
-      );
-      if (current.introProgress < 1) {
-        CAUSEWAY.getPointAt(approach, satellite);
-        CAUSEWAY.getTangentAt(approach, tangent);
-      }
-
-      facing = Math.atan2(tangent.x, tangent.z);
+      facing = frameTour(current, size, state);
       current.x = satellite.x;
       current.z = satellite.z;
       current.yaw = facing;
-
-      const wide = Math.min(1, Math.max(0, (aspect - 0.9) / 0.55));
-      const opening = Math.max(0, 1 - progress * 12);
-      const turn = Math.sin(progress * Math.PI * 1.7);
-      const basin = Math.exp(-(((progress - 0.37) / 0.115) ** 2));
-      const coastApproach = Math.min(1, Math.max(0, (progress - 0.79) / 0.19));
-      const elevation = coastApproach ** 2 * (3 - 2 * coastApproach);
-      const lift =
-        4.15 + opening * 3.85 + wide * 0.8 + elevation * 2.5 + basin * 1.9;
-      const behind =
-        5.05 +
-        opening * 3.1 +
-        Math.max(0, 0.85 - aspect) * 4.5 +
-        basin * 2.2 -
-        elevation * 2.9;
-      const right = 3.15 + turn * 1.5 + elevation * 4.7 + opening * 1.1;
-      const compact = size.width <= 720 || aspect <= 0.8;
-      const chapter = WORLD_TOUR.findLast(({ at }) => progress >= at);
-      const display = chapter && "preview" in chapter ? chapter.preview : null;
-      const distance = display
-        ? Math.hypot(
-            display.position[0] - satellite.x,
-            display.position[2] - satellite.z,
-          )
-        : 0;
-      // Keep the screen framed on approach, then release the camera as the rover drives on.
-      const framing = display
-        ? 1 - MathUtils.smoothstep(distance, 5.8, 10.5)
-        : 0;
-      const blend =
-        framing *
-        MathUtils.clamp(1.03 - distance * 0.045, 0.78, 1) *
-        (compact ? 1 : 0.9);
-      const pullBack = framing * Math.max(0, distance - 2.7) * 0.42;
-      const focusX =
-        ((display?.position[0] ?? satellite.x) - satellite.x) * blend;
-      const focusZ =
-        ((display?.position[2] ?? satellite.z) - satellite.z) * blend;
-      const frameX = 0.38 + wide * (2.5 + opening * 0.75);
-      targetLook.set(
-        satellite.x +
-          focusX -
-          frameX * MathUtils.lerp(1, compact ? 0.04 : 0.46, framing),
-        MathUtils.lerp(
-          0.66 + (1 - wide) * (0.54 * opening),
-          compact ? 0.84 : 1.02,
-          framing,
-        ),
-        satellite.z + focusZ - MathUtils.lerp(0.72, 0.15, framing),
-      );
-      eye.set(
-        satellite.x + right + focusX * 0.83,
-        lift + framing * 0.16 + pullBack * 0.49,
-        satellite.z + behind + focusZ * 0.83 + pullBack,
-      );
-      if (current.introProgress < 1) {
-        const walk = MathUtils.smoothstep(
-          current.introProgress,
-          0,
-          BOARDING_END * 0.67,
-        );
-        const portrait = aspect <= 1.12 || size.width <= 720;
-        const depart = MathUtils.smoothstep(approach, 0, 0.16);
-        const cross = MathUtils.smoothstep(approach, 0.68, 1);
-        const orbit =
-          MathUtils.lerp(portrait ? -1.08 : -0.61, -0.77, walk) -
-          depart * 2.26 +
-          cross * 2.98;
-        // Keep the whole approach in frame on tablets as well as phones.
-        // The near shoulder and the opposite bumper set the horizontal bounds.
-        const zoom =
-          MathUtils.lerp(
-            Math.max(portrait ? 5.8 : 5.12, (portrait ? 5.12 : 7.75) / aspect),
-            Math.max(3.08, 3.85 / aspect),
-            walk,
-          ) +
-          depart * 4;
-        const pan =
-          (1 - walk) * (portrait ? 0.7 : 1.21) +
-          (portrait ? 0.17 : 0.36) * (1 - depart);
-        const lookX = satellite.x - pan * Math.cos(0.72);
-        const lookZ = satellite.z - pan * Math.sin(0.72);
-        const drive = 1 - cross;
-        targetLook.lerp(
-          tangent.set(
-            lookX,
-            0.57 +
-              (portrait ? Math.min(0.95, 0.48 / aspect) : 0) * (1 - walk) +
-              0.35 * depart,
-            lookZ,
-          ),
-          drive,
-        );
-        eye.lerp(
-          tangent.set(
-            lookX + Math.sin(orbit) * zoom,
-            1.52 + 0.36 * (1 - walk) + 4.1 * depart,
-            lookZ + Math.cos(orbit) * zoom,
-          ),
-          drive,
-        );
-      }
-      const climb = MathUtils.smoothstep(current.closingProgress, 0, 1);
-      if (climb) {
-        const distance = Math.max(4.78, 2.75 / aspect);
-        const height = 0.94 + Math.sin(WORLD_START.pitch) * distance;
-        eye.lerp(
-          tangent.set(
-            satellite.x + 0.87 - distance * Math.cos(WORLD_START.pitch),
-            height,
-            satellite.z,
-          ),
-          climb,
-        );
-        eye.y += Math.sin(climb * Math.PI) * 5;
-        targetLook.lerp(
-          tangent.set(satellite.x + 0.87, 0.94, satellite.z),
-          climb,
-        );
-        facing = MathUtils.lerp(facing, Math.PI / 2, climb);
-      }
     }
 
     // Follow the player with the high-resolution part of the shadow map.
@@ -1444,8 +1307,25 @@ function WorldModel({
       scene.fog.near = (theme.id === "night" ? 19 : 29) + 50 * altitude;
       scene.fog.far = (theme.id === "night" ? 90 : 132) + 152 * altitude;
     }
+    const groundChase =
+      !flight && !sailing && (view === "third" || view === "far");
+    if (groundChase) {
+      tangent.set(current.x, targetLook.y, current.z);
+      const clearance = clearBoomFraction(tangent, eye);
+      if (clearance < 1) {
+        // Lift the view over the bumper if reversing right against a wall.
+        eye.lerp(tangent, 1 - clearance);
+        eye.y += (parked ? 1.35 : 2.45) * (1 - clearance);
+        targetLook.lerp(tangent, 1 - clearance);
+      }
+    }
     look.lerp(targetLook, easing);
     camera.position.lerp(eye, easing);
+    if (groundChase) {
+      // A turn can swing the smoothed camera through a building corner.
+      const remaining = clearBoomFraction(tangent, camera.position);
+      if (remaining < 1 - 1e-5) camera.position.copy(eye);
+    }
     camera.lookAt(look);
     camera.updateMatrixWorld();
     state.initialized = true;
