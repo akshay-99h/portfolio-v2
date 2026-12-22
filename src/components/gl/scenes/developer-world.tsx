@@ -53,6 +53,11 @@ import {
   type Flight,
   stepFlight,
 } from "@/lib/data/world-flight";
+import {
+  finishGuide,
+  type GuidedPlayer,
+  stepGuide,
+} from "@/lib/data/world-guide";
 import { stepCar } from "@/lib/data/world-handling";
 import {
   type Sprint,
@@ -97,6 +102,7 @@ type WorldPose = WorldDrivePose & {
   helicopter?: ParkedCar;
   flight: Pilot | null;
   walkRoute: WalkRoute | null;
+  guideRoute: GuidedPlayer["guideRoute"];
 };
 
 type WorldTelemetry = {
@@ -936,8 +942,14 @@ function WorldModel({
           current.yaw = Math.PI;
         } else {
           const input = new Set(current.keys.values());
-          if (input.size || current.analog.throttle || current.analog.steering)
+          if (
+            input.size ||
+            current.analog.throttle ||
+            current.analog.steering
+          ) {
             current.walkRoute = null;
+            finishGuide(current);
+          }
           if (flight) {
             stepFlight(current, flight, input, dt, current.analog);
           } else if (sailing)
@@ -948,7 +960,11 @@ function WorldModel({
               current.analog,
               theme.id === "night",
             );
-          else if (parked && current.walkRoute) followWalkRoute(current, dt);
+          else if (current.guideRoute) {
+            stepGuide(current, dt, theme.id === "night");
+            if (!current.guideRoute || current.parked !== parked)
+              state.nextTelemetry = 0;
+          } else if (parked && current.walkRoute) followWalkRoute(current, dt);
           else if (parked)
             stepWalk(
               current,
@@ -1452,6 +1468,7 @@ function WorldModel({
       (roaming &&
         !current.paused &&
         ((flight && flight.phase !== "parked") ||
+          current.guideRoute ||
           current.walkRoute ||
           current.sprint?.finish === null ||
           stunt.duration > 0 ||

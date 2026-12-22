@@ -106,6 +106,7 @@ import {
   startFlight,
   stepFlight,
 } from "@/lib/data/world-flight";
+import { finishGuide, planGuide } from "@/lib/data/world-guide";
 import { queueJump, stepCar } from "@/lib/data/world-handling";
 import {
   freshStunt,
@@ -115,6 +116,7 @@ import {
 } from "@/lib/data/world-motorsport";
 import {
   BOARDING_END,
+  boarding,
   WORLD_END_START,
   WORLD_LAUNCH_PORTION,
   worldWindow,
@@ -129,6 +131,7 @@ import { DragHud } from "./drive-challenge";
 import motors from "./drive-challenge.module.css";
 import { ApronControls, FlightControls } from "./flight-controls";
 import { GaragePicker } from "./garage-picker";
+import { WorldCompanion } from "./world-companion";
 import { WorldEnd } from "./world-end";
 import { WorldArcade, WorldGame } from "./world-games";
 import styles from "./world-hero.module.css";
@@ -289,6 +292,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const [unavailable, setUnavailable] = useState(false);
   const [chapterIndex, setChapterIndex] = useState(-1);
   const [finishVisible, setFinishVisible] = useState(false);
+  const [approachingCar, setApproachingCar] = useState(true);
   const pose = useRef<WorldPose>({
     ...WORLD_START,
     stunt: freshStunt(),
@@ -297,6 +301,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     parked: null,
     flight: null,
     walkRoute: null,
+    guideRoute: null,
     mode: "tour",
     tourProgress: 0,
     introProgress: 0,
@@ -341,6 +346,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   }, []);
 
   const stopMotion = useCallback(() => {
+    finishGuide(pose.current);
     pose.current.keys.clear();
 
     // Pausing to look at the atlas should not stall an airplane mid-turn.
@@ -544,6 +550,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   const recordPosition = useCallback(
     (next: WorldTelemetry) => {
       const current = pose.current;
+      setParked(current.parked);
       if (
         !current.paused &&
         !current.parked &&
@@ -553,6 +560,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         Math.abs(next.x - GARAGE.x) < 1.45 &&
         Math.abs(next.z - GARAGE.z) < 1.65
       ) {
+        finishGuide(current, "We’re at the garage.");
         stopMotion();
         cancelRace();
         Object.assign(current, { ...GARAGE, yaw: 0, orbit: 0, paused: true });
@@ -740,6 +748,9 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       screen.style.setProperty("--end-cloud-rise", `${(1 - closing) * 13}%`);
       screen.style.setProperty("--end-mist", `${(1 - closing) * 15}%`);
       setFinishVisible(closing >= 0.55);
+      setApproachingCar(
+        opening < BOARDING_END && boarding(opening / BOARDING_END).seated < 0.2,
+      );
       if (progress >= 0.9998 && previous < 0.9998) onTourComplete();
       previous = progress;
       screen.style.setProperty("--journey", String(progress));
@@ -1161,6 +1172,54 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     refresh.current?.();
   }
 
+  function askDriver(input: string, finish: (message: string) => void) {
+    const current = pose.current;
+    if (
+      current.paused ||
+      current.sprint ||
+      run.current ||
+      current.stunt.duration ||
+      current.vehicle !== "rover"
+    )
+      return { message: "Let’s get back on the ground first." };
+
+    // In the opening, continue from the animated driver's feet and leave
+    // the car where the tour parked it. After boarding, start in the car.
+    const start = { ...current };
+    if (!roaming && current.introProgress < BOARDING_END) {
+      const frame = boarding(current.introProgress / BOARDING_END);
+      if (frame.seated < 0.2) {
+        start.parked = { x: current.x, z: current.z, yaw: current.yaw };
+        start.x += frame.x;
+        start.z += frame.z;
+      }
+    }
+    const plan = planGuide(start, input, theme.id === "night");
+    if (plan.kind === "reply") return { message: plan.message };
+    if (plan.kind === "stop") {
+      if (!roaming) return { message: "The tour only moves when you scroll." };
+      current.guideRoute = null;
+      stopMotion();
+      syncPilot();
+      return { message: plan.message, moving: false };
+    }
+    if (!roaming) startExploring();
+    current.guideRoute = null;
+    stopMotion();
+    Object.assign(current, plan.pose);
+    current.stunt = {
+      ...freshStunt(),
+      boost: current.stunt.boost,
+      points: current.stunt.points,
+    };
+    current.guideRoute = plan.route ? { ...plan.route, finish } : null;
+    setParked(current.parked);
+    setZoomOpen(false);
+    if (roaming) playCue("checkpoint");
+    syncPilot();
+    return { message: plan.message, moving: !!plan.route };
+  }
+
   function approachAircraft(kind: Aircraft) {
     const current = pose.current;
     if (current.paused || !current.parked || current.flight) return;
@@ -1275,6 +1334,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
   function jump() {
     const current = pose.current;
     if (current.parked || current.paused || current.vehicle !== "rover") return;
+    finishGuide(current);
     queueJump(current.stunt);
     refresh.current?.();
   }
@@ -1283,6 +1343,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     setFramedExhibit(null);
     const input = new Set([direction]);
     const current = pose.current;
+    finishGuide(current);
     current.walkRoute = null;
     if (current.flight) {
       if (
@@ -1418,6 +1479,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     const direction = WORLD_KEYS[key];
     if (direction) {
       event.preventDefault();
+      finishGuide(pose.current);
       setFramedExhibit(null);
 
       pose.current.keys.set(key, direction);
@@ -1689,6 +1751,14 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
           tabIndex={roaming && !browsing ? 0 : undefined}
           onKeyDown={onKeyDown}
           onBlur={(event) => {
+            if (
+              event.relatedTarget instanceof Element &&
+              event.relatedTarget.closest("[data-world-companion]")
+            ) {
+              pose.current.keys.clear();
+              releaseJoystick();
+              return;
+            }
             if (!event.currentTarget.contains(event.relatedTarget))
               stopMotion();
           }}
@@ -2202,6 +2272,26 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
             </>
           )}
         </section>
+
+        <WorldCompanion
+          visible={
+            live &&
+            !starting &&
+            !ending &&
+            !selected &&
+            !browsing &&
+            !garageOpen &&
+            !themesOpen &&
+            !framedExhibit &&
+            !sprinting &&
+            checkpoint === null &&
+            vehicle === "rover"
+          }
+          onFoot={!!parked || (touring && approachingCar)}
+          roaming={roaming}
+          onCommand={askDriver}
+          returnToGame={() => map.current?.focus({ preventScroll: true })}
+        />
 
         {touring && !browsing && (
           <WorldEnd

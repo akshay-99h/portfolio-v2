@@ -4,8 +4,8 @@ import {
   WORLD_DOCKS,
   WORLD_STOPS,
   type WorldStopId,
-} from "./developer-world";
-import { ARCADE_ARRIVAL } from "./world-arcade";
+} from "./developer-world.ts";
+import { ARCADE_ARRIVAL } from "./world-arcade.ts";
 import {
   AIRPORT,
   AIRPORT_ARRIVAL,
@@ -13,7 +13,7 @@ import {
   CITY_DOCK,
   GARAGE,
   GARAGE_ARRIVAL,
-} from "./world-city";
+} from "./world-city.ts";
 
 type Arrival = { x: number; z: number; yaw: number };
 
