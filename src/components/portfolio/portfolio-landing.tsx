@@ -10,14 +10,8 @@ export function PortfolioLanding() {
   return (
     <main id="portfolio-main">
       <section className={styles.hero} aria-labelledby="portfolio-title">
-        <div className={styles.landscape}>
-          <Image
-            src="/portfolio-media/alpine-drive.webp"
-            alt=""
-            fill
-            preload
-            unoptimized
-          />
+        <div className={styles.heroArt}>
+          <Image src={content.heroImage} alt="" fill preload unoptimized />
         </div>
         <div className={styles.shell}>
           <h1 id="portfolio-title">

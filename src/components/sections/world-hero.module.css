@@ -51,7 +51,7 @@
   place-items: center;
   background:
     linear-gradient(#040910ee, #04091088),
-    url("/portfolio-media/alpine-drive.webp") 68% center / cover;
+    url("/portfolio-media/software-workbench.webp") 50% center / cover;
   color: #fff;
 }
 
@@ -61,8 +61,8 @@
 
 .poster {
   background:
-    linear-gradient(#04091066, #04091022),
-    #091722 url("/portfolio-media/alpine-drive.webp") 68% center / cover;
+    linear-gradient(90deg, #040910ce, #04091040),
+    #091722 url("/portfolio-media/software-workbench.webp") 50% center / cover;
 }
 
 .scene {
