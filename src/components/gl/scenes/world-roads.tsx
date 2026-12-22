@@ -160,6 +160,18 @@ function asphalt() {
   if (!ctx) return null;
   ctx.fillStyle = "#44474d";
   ctx.fillRect(0, 0, 512, 512);
+  // Two polished wheel paths per lane with a band of grit beside the gutter.
+  for (const x of [84, 188, 324, 428]) {
+    const track = ctx.createLinearGradient(x - 35, 0, x + 35, 0);
+    track.addColorStop(0, "rgba(18,20,23,0)");
+    track.addColorStop(0.5, "rgba(18,20,23,.26)");
+    track.addColorStop(1, "rgba(18,20,23,0)");
+    ctx.fillStyle = track;
+    ctx.fillRect(x - 35, 0, 70, 512);
+  }
+  ctx.fillStyle = "#34373c";
+  ctx.fillRect(17, 0, 7, 512);
+  ctx.fillRect(488, 0, 7, 512);
   for (const edge of [0, 496]) {
     ctx.fillStyle = "#b4ada1";
     ctx.fillRect(edge, 0, 16, 512);
@@ -170,9 +182,28 @@ function asphalt() {
   for (const x of [28, 478]) ctx.fillRect(x, 0, 6, 512);
   ctx.fillStyle = "#f7bc5a";
   for (const y of [0, 256]) ctx.fillRect(253, y, 6, 142);
+  ctx.fillStyle = "#272b2d";
+  ctx.fillRect(22, 188, 31, 65);
+  ctx.fillStyle = "#656765";
+  for (let y = 192; y < 250; y += 6) ctx.fillRect(25, y, 25, 3);
+  ctx.strokeStyle = "rgba(25,29,30,.56)";
+  ctx.lineWidth = 1.75;
+  ctx.beginPath();
+  for (const [x, y] of [
+    [494, 388],
+    [455, 376],
+    [410, 382],
+    [381, 369],
+    [375, 349],
+    [347, 343],
+    [310, 361],
+    [292, 354],
+  ])
+    ctx.lineTo(x, y);
+  ctx.stroke();
   const pixels = ctx.getImageData(0, 0, 512, 512);
   for (let x = 0; x < 512; x++) {
-    const wear = Math.sin(((x - 68) * Math.PI) / 118) * 5 + Math.random() * 4;
+    const wear = Math.sin(((x - 68) * Math.PI) / 118) * 2 + Math.random() * 3;
     for (let y = 0; y < 512; y++) {
       const index = (y * 512 + x) * 4;
       const grit = wear + (Math.random() + Math.random() - 1) * 36;
