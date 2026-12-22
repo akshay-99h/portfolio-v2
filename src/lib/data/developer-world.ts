@@ -22,7 +22,7 @@ export const WORLD_STOPS = [
     description:
       "Agree on who the software is for, what the first version needs to do, and how we’ll know it works.",
     proof: "Tool Selector",
-    href: "/projects#tool-selector",
+    href: "/projects/tool-selector",
     position: [-4.43, 0.16, -3.86],
     map: [42, 34],
   },
@@ -44,7 +44,7 @@ export const WORLD_STOPS = [
     description:
       "Test the important flows, edge cases, and data handling before putting the software in users’ hands.",
     proof: "CohortLab",
-    href: "/projects#cohortlab",
+    href: "/projects/cohortlab",
     position: [2.55, 0.16, -2.05],
     map: [63, 46],
   },
@@ -55,7 +55,7 @@ export const WORLD_STOPS = [
     description:
       "Get a working release and a clear handoff covering setup, ownership, and what to maintain.",
     proof: "Akxost OS",
-    href: "/projects#akxost-os",
+    href: "/projects/akxost-os",
     position: [3.5, 0.16, 2.05],
     map: [65, 64],
   },
@@ -77,7 +77,7 @@ export const WORLD_STOPS = [
     description:
       "Interview Dojo breaks technical practice into short rounds with scoring and review.",
     proof: "Interview Dojo",
-    href: "/projects#interview-dojo",
+    href: "/projects/interview-dojo",
     position: [-9.55, 0.16, 1.78],
     map: [17, 50],
   },
@@ -88,7 +88,7 @@ export const WORLD_STOPS = [
     description:
       "Patchbay puts image workflow steps on a canvas so you can inspect and adjust the process.",
     proof: "Patchbay",
-    href: "/projects#patchbay",
+    href: "/projects/patchbay",
     position: [21.35, 0.16, -2.1],
     map: [83, 51],
   },
@@ -99,7 +99,7 @@ export const WORLD_STOPS = [
     description:
       "Cross the circuit tiles or repeat the signal sequence on the ground pads.",
     proof: "Chrono Explorers",
-    href: "/projects#chrono-explorers",
+    href: "/projects/chrono-explorers",
     position: [9.7, 0.16, -2.68],
     map: [85, 68],
   },
@@ -683,7 +683,7 @@ export const WORLD_FINDS = [
     description:
       "Start with one person, one job, and what they need to get done. That gives a prototype something concrete to prove.",
     proof: "Tool Selector",
-    href: "/projects#tool-selector",
+    href: "/projects/tool-selector",
     position: [-1.65, 0.16, 0.65],
   },
   {
@@ -703,7 +703,7 @@ export const WORLD_FINDS = [
     description:
       "A small, repeatable input helps you check edge cases. CohortLab includes sample data you can load without using a private dataset.",
     proof: "CohortLab",
-    href: "/projects#cohortlab",
+    href: "/projects/cohortlab",
     position: [4.1, 0.16, -0.9],
   },
   {
@@ -723,7 +723,7 @@ export const WORLD_FINDS = [
     description:
       "Setup, a quick smoke test, and the steps to recover belong in the same handoff as the code.",
     proof: "Akxost OS",
-    href: "/projects#akxost-os",
+    href: "/projects/akxost-os",
     position: [1.66, 0.16, 6.65],
   },
   {
@@ -733,7 +733,7 @@ export const WORLD_FINDS = [
     description:
       "Interview Dojo keeps a record of short practice rounds so you can see what to work on next.",
     proof: "Interview Dojo",
-    href: "/projects#interview-dojo",
+    href: "/projects/interview-dojo",
     position: [-23.1, 0.16, 1.7],
   },
   {
@@ -753,7 +753,7 @@ export const WORLD_FINDS = [
     description:
       "Chrono Explorers breaks maths practice into short challenges with a clear next puzzle.",
     proof: "Chrono Explorers",
-    href: "/projects#chrono-explorers",
+    href: "/projects/chrono-explorers",
     position: [-1.35, 0.16, 20.5],
   },
   {
@@ -763,7 +763,7 @@ export const WORLD_FINDS = [
     description:
       "Patchbay lets you inspect the individual steps of an image workflow alongside its output.",
     proof: "Patchbay",
-    href: "/projects#patchbay",
+    href: "/projects/patchbay",
     position: [27.4, 0.16, 1.7],
   },
   {
@@ -813,7 +813,7 @@ export const WORLD_FINDS = [
     description:
       "The Glassworks is a sheltered place to see the lights come on around the east bank.",
     proof: "Patchbay",
-    href: "/projects#patchbay",
+    href: "/projects/patchbay",
     position: [46.5, 0.16, -8],
   },
   {

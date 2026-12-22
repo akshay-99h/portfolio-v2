@@ -6,12 +6,14 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { DirectoryLink } from "@/components/projects/directory-link";
+import work from "@/components/projects/work.module.css";
 import styles from "@/components/sections/studio-pages.module.css";
 import {
   getProjectCase,
   PROJECT_CASES,
   projectMetadata,
 } from "@/lib/data/project-cases";
+import { liveWorkSite } from "@/lib/data/work-live-sites";
 
 type CaseStudyPageProps = { params: Promise<{ slug: string }> };
 
@@ -32,6 +34,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const study = getProjectCase(slug);
   if (!study) notFound();
 
+  const liveSite = liveWorkSite(study.projectSlug);
   const demoHref = `/projects/${study.slug}/demo`;
 
   return (
@@ -41,13 +44,13 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         <DirectoryLink
           filteredLabel={
             <>
-              <ArrowLeft size={17} aria-hidden="true" /> Work results
+              <ArrowLeft size={17} aria-hidden="true" /> Demo results
             </>
           }
-          href="/projects"
+          href="/demos"
           className={styles.projectLink}
         >
-          <ArrowLeft size={17} aria-hidden="true" /> All work
+          <ArrowLeft size={17} aria-hidden="true" /> All demos
         </DirectoryLink>
         <header className={styles.caseHeader}>
           <div>
@@ -57,10 +60,17 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
               <p className={styles.projectStack}>{study.stack}</p>
             )}
           </div>
-          <DirectoryLink className={styles.projectLink} href={demoHref}>
-            Try the demo
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </DirectoryLink>
+          <div className={work.actions}>
+            <DirectoryLink className={work.preview} href={demoHref}>
+              Try the demo
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </DirectoryLink>
+            {liveSite && (
+              <a href={liveSite} className={styles.projectLink}>
+                Visit site <ArrowUpRight aria-hidden="true" size={16} />
+              </a>
+            )}
+          </div>
         </header>
 
         {study.screenshot && (
@@ -138,9 +148,9 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           </section>
         </div>
         <div className={styles.caseNext}>
-          <DirectoryLink href="/projects" className={styles.projectLink}>
-            Explore more work
-          </DirectoryLink>
+          <Link href="/projects" className={styles.projectLink}>
+            Featured work
+          </Link>
           <Link href="/contact" className={styles.projectLink}>
             Start a conversation <ArrowUpRight size={17} aria-hidden="true" />
           </Link>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   filterSuffix,
+  legacyDirectoryTarget,
   matchProjects,
   readFilters,
   searchLimit,
@@ -22,4 +23,25 @@ test("search terms can span title, stack, category and hyphenated slugs", () => 
   assert.ok(matchProjects("  api  desk ")(["api-contract-desk", "data"]));
   assert.ok(matchProjects("Café rota")(["Cafe", "weekly rota"]));
   assert.ok(!matchProjects("API Swift")(["API", "Next.js"]));
+});
+
+test("old work bookmarks preserve searches and anchors without redirecting featured links", () => {
+  assert.equal(
+    legacyDirectoryTarget(
+      "?category=games&q=frost&return=ignored",
+      "#frost-runner",
+      true,
+    ),
+    "/demos?category=games&q=frost#frost-runner",
+  );
+  assert.equal(legacyDirectoryTarget("", "#open-circuit", true), null);
+  assert.equal(
+    legacyDirectoryTarget("", "#cohortlab", false),
+    "/demos#cohortlab",
+  );
+  assert.equal(
+    legacyDirectoryTarget("?q=erp", "#/unsafe", false),
+    "/demos?q=erp",
+  );
+  assert.equal(legacyDirectoryTarget("?utm_source=news", "", false), null);
 });

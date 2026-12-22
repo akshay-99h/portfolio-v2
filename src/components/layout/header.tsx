@@ -95,11 +95,11 @@ function Header({
           <Link
             href="/projects"
             className={styles.work}
-            aria-current={pathname.startsWith("/projects") ? "page" : undefined}
+            aria-current={pathname === "/projects" ? "page" : undefined}
             data-no-transition="true"
             onClick={() => setIsOpen(false)}
           >
-            Work
+            {immersive ? "Work" : "Featured"}
           </Link>
           <Link
             href="/contact"

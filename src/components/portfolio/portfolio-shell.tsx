@@ -20,7 +20,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Main" className={styles.nav}>
             <Link href="/#capabilities">Services</Link>
-            <Link href="/projects">Work</Link>
+            <Link href="/projects">Featured</Link>
             <Link href="/demos">Demos</Link>
           </nav>
           <Link href={contact} className={styles.headerContact}>
@@ -35,7 +35,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
             AKXOST <span>New Delhi, India</span>
           </p>
           <nav aria-label="Footer">
-            <Link href="/projects">Work</Link>
+            <Link href="/projects">Featured</Link>
             <Link href="/blog">Writing</Link>
             <Link href={contact}>Contact</Link>
           </nav>

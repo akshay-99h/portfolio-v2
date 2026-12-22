@@ -307,6 +307,9 @@
 }
 
 @media (max-width: 34rem) {
+  .nav {
+    gap: 0.7rem;
+  }
   .headerInner {
     gap: 0.85rem;
   }

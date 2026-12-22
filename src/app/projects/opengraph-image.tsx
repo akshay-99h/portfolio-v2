@@ -7,8 +7,8 @@ export const contentType = OG_CONTENT_TYPE;
 export default function OpengraphImage() {
   return renderOgImage({
     sheet: "Sheet 03 / Work",
-    eyebrow: "Work index",
-    headline: "Shipped, in production, in use.",
-    note: "Mobile products, public platforms, operational web systems, and browser games.",
+    eyebrow: "Featured work",
+    headline: "Selected projects by Akshay Prabhat Mishra.",
+    note: "Read the case studies and try the interactive demos.",
   });
 }

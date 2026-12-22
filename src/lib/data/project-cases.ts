@@ -1,9 +1,12 @@
-import { CASE_STUDIES } from "./case-studies";
-import { isGameDemo } from "./game-demos";
-import { projectCaseSlug } from "./project-case-path";
-import { hasWalkthrough, PROJECT_WALKTHROUGHS } from "./project-walkthroughs";
-import { PROJECTS } from "./projects";
-import { WORK_PREVIEWS } from "./work-catalog";
+import { CASE_STUDIES } from "./case-studies.ts";
+import { isGameDemo } from "./game-demos.ts";
+import { projectCaseSlug } from "./project-case-path.ts";
+import {
+  hasWalkthrough,
+  PROJECT_WALKTHROUGHS,
+} from "./project-walkthroughs.ts";
+import { PROJECTS } from "./projects.ts";
+import { WORK_PREVIEWS } from "./work-catalog.ts";
 
 const projects = new Map(PROJECTS.map((project) => [project.slug, project]));
 const previews = new Map<string, (typeof WORK_PREVIEWS)[number]>(
@@ -51,13 +54,6 @@ export const PROJECT_CASES = [
     walkthrough,
   };
 });
-
-export const DEMO_TITLES = Object.fromEntries(
-  PROJECT_CASES.map(({ projectSlug, walkthrough, summary }) => [
-    projectSlug,
-    isGameDemo(projectSlug) ? summary : walkthrough.title,
-  ]),
-);
 
 export function getProjectCase(slug: string) {
   return PROJECT_CASES.find((study) => study.slug === slug);

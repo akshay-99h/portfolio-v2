@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useSyncExternalStore } from "react";
 import {
   type DirectoryFilters,
   filterSuffix,
+  legacyDirectoryTarget,
   readFilters,
 } from "@/lib/data/directory-filters";
 
@@ -58,4 +59,22 @@ export function DirectoryLink({
       {suffix && filteredLabel ? filteredLabel : children}
     </Link>
   );
+}
+
+export function LegacyWorkLinks() {
+  useEffect(() => {
+    const redirect = () => {
+      const { search, hash } = window.location;
+      const target = legacyDirectoryTarget(
+        search,
+        hash,
+        !!document.getElementById(hash.slice(1)),
+      );
+      if (target) window.location.replace(target);
+    };
+    redirect();
+    window.addEventListener("hashchange", redirect);
+    return () => window.removeEventListener("hashchange", redirect);
+  }, []);
+  return null;
 }

@@ -61,61 +61,19 @@
   margin-top: clamp(1.6rem, 4.6vw, 4rem);
 }
 
-.featureLabel {
-  color: var(--signal);
-  font-size: 0.83rem;
-  font-weight: 680;
-}
-
 .category {
-  margin-top: clamp(2.5rem, 6vw, 6rem);
+  margin-top: clamp(1.5rem, 3.8vw, 3.2rem);
 }
 
 .category > h2 {
   padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--border);
-  font-size: clamp(1.45rem, 3.5vw, 2.7rem);
+  font-size: clamp(1.32rem, 2.4vw, 1.85rem);
   font-weight: 680;
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
 
-.index {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem 1.4rem;
-  padding-top: 0.85rem;
-}
-
-.index li {
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--border);
-}
-
-.index h3 {
-  font-size: 1.16rem;
-  font-weight: 670;
-}
-
-.index p {
-  max-width: 50ch;
-  margin-block: 0.25rem 0.45rem;
-  color: var(--muted-foreground);
-  font-size: 0.94rem;
-}
-
-@media (max-width: 36rem) {
-  .index {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.demoGroup {
-  margin-top: clamp(1.5rem, 3.8vw, 3.2rem);
-}
-.demoGroup > h2 {
-  font-size: clamp(1.32rem, 2.4vw, 1.85rem);
-}
 .demos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -130,7 +88,7 @@
   align-items: center;
   min-width: 0;
   gap: clamp(0.75rem, 1.6vw, 1.15rem);
-  padding-block: 1.05rem;
+  padding: 1rem 0.3rem 1rem 0;
 }
 .demos img {
   flex: none;
@@ -185,12 +143,12 @@
 .filterSummary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  margin-top: 0.85rem;
   flex-wrap: wrap;
   gap: 0.7rem;
 }
-.filterSummary output {
-  margin-top: 1rem;
+.filterSummary button {
+  cursor: pointer;
 }
 .condensedFilter {
   display: none;
@@ -214,6 +172,39 @@
     margin-top: 1rem;
   }
   .filterSummary output {
-    margin: 0;
+    margin-inline-start: auto;
   }
+}
+
+.category h2,
+.demos li {
+  scroll-margin-top: calc(var(--site-nav-height, 4.5rem) + 1rem);
+}
+.demos li:target {
+  background: var(--accent);
+}
+.demos a:focus-visible,
+.condensedFilter:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demos svg,
+  .demos img {
+    transition: transform 170ms ease;
+  }
+  .demos a:is(:hover, :focus-visible) svg {
+    transform: translateX(0.25rem);
+  }
+  .demos a:is(:hover, :focus-visible) img {
+    transform: scale(1.04);
+  }
+}
+.browse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(1rem, 3vw, 2rem);
+  border-top: 1px solid var(--border);
 }

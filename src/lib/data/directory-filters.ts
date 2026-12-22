@@ -42,3 +42,15 @@ export function matchProjects(query: string) {
     return words.every((word) => haystack.includes(word));
   };
 }
+
+// Before the split, visitors could bookmark individual rows and filtered
+// searches on /projects. Leave the featured articles' own anchors alone.
+export function legacyDirectoryTarget(
+  search: string,
+  hash: string,
+  onPage: boolean,
+) {
+  const suffix = filterSuffix(readFilters(search));
+  const anchor = /^#[a-z0-9]+(?:-[a-z0-9]+)*$/.test(hash) ? hash : "";
+  return suffix || (anchor && !onPage) ? `/demos${suffix}${anchor}` : null;
+}

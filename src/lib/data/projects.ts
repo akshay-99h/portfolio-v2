@@ -744,10 +744,7 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-/**
- * The home-page "Selected work" index — the strongest cross-section of
- * the studio: flagship product work plus live, verifiable deployments.
- */
+// Presentation order for Featured work. The complete catalogue lives at /demos.
 const FEATURED_SLUGS = [
   "open-circuit",
   "akxost-os",

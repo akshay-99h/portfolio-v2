@@ -102,9 +102,9 @@ export default async function DemoPage({ params }: DemoPageProps) {
         </div>
 
         <div className={styles.caseNext}>
-          <DirectoryLink href="/projects" className={styles.projectLink}>
-            See all work
-          </DirectoryLink>
+          <Link href="/projects" className={styles.projectLink}>
+            Featured work
+          </Link>
           <Link href="/contact" className={styles.projectLink}>
             Start a conversation <ArrowUpRight size={17} aria-hidden="true" />
           </Link>

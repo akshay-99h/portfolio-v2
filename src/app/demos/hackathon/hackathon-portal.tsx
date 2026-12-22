@@ -702,8 +702,8 @@ export function HackathonPortal() {
   return (
     <div className={styles.site}>
       <header className={styles.header}>
-        <Link href="/projects" className={styles.back} target="_top">
-          <ArrowLeft size={16} /> Work
+        <Link href="/demos" className={styles.back} target="_top">
+          <ArrowLeft size={16} /> Demos
         </Link>
         <a className={styles.wordmark} href="#circuit">
           <Zap fill="currentColor" size={19} /> OPEN CIRCUIT
@@ -955,8 +955,8 @@ export function HackathonPortal() {
         <span>
           <Zap size={16} fill="currentColor" /> Open Circuit
         </span>
-        <Link href="/projects" target="_top">
-          Back to AKXOST Work <ArrowUpRight size={16} />
+        <Link href="/demos" target="_top">
+          Back to demos <ArrowUpRight size={16} />
         </Link>
       </footer>
     </div>

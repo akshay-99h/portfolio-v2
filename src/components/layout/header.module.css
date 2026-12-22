@@ -329,6 +329,14 @@
   }
 }
 
+@media (max-width: 22rem) {
+  .header:not([data-immersive="true"]) .work,
+  .header:not([data-immersive="true"]) .contact {
+    padding-inline: 0.35rem;
+    font-size: 0.79rem;
+  }
+}
+
 @keyframes panel-in {
   from {
     opacity: 0;

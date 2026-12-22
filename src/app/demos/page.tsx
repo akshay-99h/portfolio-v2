@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { ProjectsSection } from "@/components/sections/projects";
+import { DemoDirectory } from "@/components/projects/demo-directory";
 import styles from "@/components/sections/studio-pages.module.css";
-import { DEMO_TITLES } from "@/lib/data/project-cases";
+import { DEMO_GROUPS } from "@/lib/data/work-directory";
 
 export const metadata: Metadata = {
   title: "Interactive demos",
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/demos" },
 };
 
-export default function DemoDirectory() {
+export default function DemosPage() {
   return (
     <div className={styles.page}>
       <Header />
-      <ProjectsSection directory="demos" titles={DEMO_TITLES} />
+      <DemoDirectory groups={DEMO_GROUPS} />
       <Footer />
     </div>
   );
