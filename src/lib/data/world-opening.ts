@@ -46,3 +46,27 @@ export const WORLD_MODULES = [-1, 0, 1].flatMap((x) =>
 export function worldWindow(value: number, start: number, end: number) {
   return Math.min(1, Math.max(0, (value - start) / (end - start)));
 }
+
+// Use the actual window height. A mobile browser can reveal more than the
+// small viewport height as its address bar slides away during a scroll.
+export function storyProgress(
+  sectionTop: number,
+  height: number,
+  viewport: number,
+) {
+  const distance = height - viewport;
+  if (distance <= 0) return 0;
+  if (distance + sectionTop <= 1) return 1; // rounding at fractional pixel ratios
+  return worldWindow(-sectionTop, 0, distance);
+}
+
+// Recalculate from a fraction after rotation or resize. Leave a little runway
+// above the handoff so returning to the tour never immediately re-enters play.
+export function storyReturnOffset(
+  progress: number,
+  height: number,
+  viewport: number,
+) {
+  const distance = Math.max(0, height - viewport);
+  return Math.max(0, Math.min(progress * distance, distance - 92));
+}

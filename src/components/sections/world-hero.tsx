@@ -30,6 +30,7 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
@@ -117,6 +118,8 @@ import {
 import {
   BOARDING_END,
   boarding,
+  storyProgress,
+  storyReturnOffset,
   WORLD_END_START,
   WORLD_LAUNCH_PORTION,
   worldWindow,
@@ -127,6 +130,7 @@ import {
   parkCar,
   stepWalk,
 } from "@/lib/data/world-walking";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { DragHud } from "./drive-challenge";
 import motors from "./drive-challenge.module.css";
 import { ApronControls, FlightControls } from "./flight-controls";
@@ -328,7 +332,8 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
 
   const joystickPointer = useRef<number | null>(null);
   const chosenCamera = useRef(false);
-  const storyScroll = useRef(0);
+  const tourBookmark = useRef<number | null>(null);
+  const lastTourWheel = useRef(0);
 
   const releaseJoystick = useCallback(() => {
     const surface = joystick.current;
@@ -468,6 +473,16 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     function zoomOnWheel(event: WheelEvent) {
       if (event.ctrlKey || event.target instanceof HTMLInputElement) return;
       event.preventDefault();
+      // The trailing wheel events from an inertial scroll are still part of
+      // the tour gesture. Only a fresh gesture should zoom the game camera.
+      if (
+        lastTourWheel.current &&
+        performance.now() - lastTourWheel.current < 140
+      ) {
+        lastTourWheel.current = performance.now();
+        return;
+      }
+      lastTourWheel.current = 0;
       const pixels =
         event.deltaY *
         (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 90 : 1);
@@ -700,25 +715,43 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         : "Drive onto a start tile or tap it.";
 
   const onTourComplete = useEffectEvent(() => {
-    if (!browsing && !themesOpen && !active && !roaming) takeWheel();
+    if (browsing || themesOpen || active || roaming) return;
+    lastTourWheel.current = performance.now();
+    takeWheel();
   });
 
+  // Commit the viewport change before the first gameplay frame. Stopping
+  // Lenis also cancels any tween that still targets the old, long document.
+  useLayoutEffect(() => {
+    if (!roaming) return;
+    lockScroll();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return unlockScroll;
+  }, [roaming]);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: onTourComplete reads the latest navigation state.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = hero.current;
     const screen = stage.current;
     if (!touring || !section || !screen) return;
 
+    if (tourBookmark.current !== null) {
+      const top = storyReturnOffset(
+        tourBookmark.current,
+        section.offsetHeight,
+        window.innerHeight,
+      );
+      tourBookmark.current = null;
+      window.scrollTo({ top, behavior: "instant" });
+    }
     let frame = 0;
     let previous = 1;
     const update = () => {
       frame = 0;
-      const length = section.offsetHeight - screen.offsetHeight;
-      if (length <= 0) return;
-      const top = Number.parseFloat(getComputedStyle(screen).top) || 0;
-      const progress = Math.max(
-        0,
-        Math.min(1, (top - section.getBoundingClientRect().top) / length),
+      const progress = storyProgress(
+        section.getBoundingClientRect().top,
+        section.offsetHeight,
+        window.innerHeight,
       );
       const opening = worldWindow(progress, 0, WORLD_LAUNCH_PORTION);
       const tour = worldWindow(progress, WORLD_LAUNCH_PORTION, WORLD_END_START);
@@ -751,7 +784,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       setApproachingCar(
         opening < BOARDING_END && boarding(opening / BOARDING_END).seated < 0.2,
       );
-      if (progress >= 0.9998 && previous < 0.9998) onTourComplete();
+      if (progress === 1 && previous < 1) onTourComplete();
       previous = progress;
       screen.style.setProperty("--journey", String(progress));
       setChapterIndex(CHAPTERS.findLastIndex(({ at }) => tour >= at));
@@ -802,7 +835,15 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     setParked(null);
     if (!roaming) {
       playCue("enter");
-      storyScroll.current = window.scrollY;
+      const section = hero.current;
+      tourBookmark.current = section
+        ? storyProgress(
+            section.getBoundingClientRect().top,
+            section.offsetHeight,
+            window.innerHeight,
+          )
+        : 0;
+      if (location.hash === "#world-first-stop") clearWorldHash();
       pose.current.mode = "roam";
       pose.current.vehicle = "rover";
       pose.current.orbit = 0;
@@ -867,7 +908,6 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     });
     refresh.current?.();
     requestAnimationFrame(() => {
-      hero.current?.scrollIntoView({ block: "start", behavior: "instant" });
       if (id && id !== "arcade")
         storyHeading.current?.focus({ preventScroll: true });
       else map.current?.focus({ preventScroll: true });
@@ -882,12 +922,6 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
       pose.current.cameraView = "third";
       setCameraView("third");
     }
-    const section = hero.current;
-    if (section)
-      storyScroll.current = Math.min(
-        storyScroll.current,
-        Math.max(0, section.offsetHeight - window.innerHeight - 92),
-      );
   }
 
   const enterDrive = useEffectEvent(() => {
@@ -1088,7 +1122,6 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
     setRoaming(false);
     refresh.current?.();
     requestAnimationFrame(() => {
-      window.scrollTo({ top: storyScroll.current, behavior: "instant" });
       (endExplore.current ?? document.getElementById("landing-title"))?.focus({
         preventScroll: true,
       });
@@ -2406,11 +2439,13 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         </div>
       </div>
       <span id="arcade" className={styles.arcadeAnchor} aria-hidden="true" />
-      <span
-        id="world-first-stop"
-        className={styles.jumpAnchor}
-        aria-hidden="true"
-      />
+      {touring && (
+        <span
+          id="world-first-stop"
+          className={styles.jumpAnchor}
+          aria-hidden="true"
+        />
+      )}
     </section>
   );
 }

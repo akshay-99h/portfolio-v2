@@ -17,6 +17,8 @@ import {
 import {
   BOARDING_END,
   boarding,
+  storyProgress,
+  storyReturnOffset,
   WORLD_END_START,
   WORLD_LAUNCH_PORTION,
 } from "../src/lib/data/world-opening.ts";
@@ -73,4 +75,41 @@ test("garage storage accepts the available models and paints and rejects invalid
     { body: "coupe", paint: "invalid" },
   ])
     assert.equal(validVehicle(invalid), false);
+});
+
+test("the last scroll pixel hands off even when mobile browser chrome collapses", () => {
+  for (const [height, viewport] of [
+    [5580, 900],
+    [4340, 844],
+    [4000, 375],
+  ]) {
+    const end = height - viewport;
+    assert.equal(storyProgress(-end, height, viewport), 1);
+    assert.equal(storyProgress(-end + 0.65, height, viewport), 1);
+    assert.equal(storyProgress(-end - 32, height, viewport), 1);
+    assert.ok(storyProgress(-end + 6, height, viewport) < 1);
+    assert.equal(storyProgress(0, height, viewport), 0);
+  }
+  assert.equal(storyProgress(0, 844, 844), 0);
+});
+
+test("return from play restores the same chapter after resize without a second handoff", () => {
+  for (const [height, viewport] of [
+    [4000, 390],
+    [5000, 844],
+    [7710, 1510],
+  ]) {
+    for (const position of [0, 0.23, 0.58, 0.84, 0.96]) {
+      const top = storyReturnOffset(position, height, viewport);
+      assert.ok(
+        Math.abs(storyProgress(-top, height, viewport) - position) < 1e-6,
+      );
+    }
+    const end = storyProgress(
+      -storyReturnOffset(1, height, viewport),
+      height,
+      viewport,
+    );
+    assert.ok(end > WORLD_END_START + (1 - WORLD_END_START) * 0.55 && end < 1);
+  }
 });

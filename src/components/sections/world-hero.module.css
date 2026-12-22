@@ -30,6 +30,19 @@
   min-height: 0;
 }
 
+.hero[data-roaming="true"] {
+  height: 100dvh;
+  overflow-anchor: none;
+}
+.hero[data-roaming="true"] .stage {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  overflow: clip;
+}
+
 .map,
 .scene,
 .poster {
@@ -1420,18 +1433,6 @@
   }
   .touchInstructions {
     display: inline;
-  }
-
-  .hero[data-roaming="true"] .stage {
-    position: fixed;
-    z-index: 10;
-    inset: 0;
-    min-height: 100dvh;
-  }
-
-  .hero[data-roaming="true"] {
-    min-height: 100dvh;
-    overflow-anchor: none;
   }
 
   .hero[data-roaming="true"] .stage::after {
