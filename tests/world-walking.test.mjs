@@ -44,7 +44,7 @@ test("parking uses the driver's door and leaves a stable vehicle pose", () => {
   assert.equal(player.steering, 0);
   assert.equal(player.slip, 0);
   assert.equal(closeToCar(player, parked), true);
-  walk(player, ["forward"], { parked });
+  walk(player, ["forward"], { parked, seconds: 3 });
   assert.equal(closeToCar(player, parked), false);
   assert.deepEqual(parked, { x: 4, z: 2, yaw: Math.PI / 2 });
 });
@@ -80,10 +80,11 @@ test("walk, reverse, sprint, stop and turn in place work on keyboard and joystic
   walk(player, ["forward"], { fps: 120 });
   walk(mobile, [], { fps: 24, analog: { throttle: 1, steering: 0 } });
   assert.deepEqual(player, mobile);
-  assert.ok(player.z > 2 && player.z < 2.4);
+  assert.ok(player.z > 0.75 && player.z < 0.82);
   const sprint = person();
   walk(sprint, ["forward", "boost"]);
-  assert.ok(sprint.z > 4);
+  assert.ok(sprint.z > 1.8 && sprint.z < 2.16);
+  assert.ok(sprint.z > 2 * player.z);
   const stop = sprint.z;
   walk(sprint, ["forward", "boost", "brake"]);
   assert.equal(sprint.z, stop);
@@ -95,7 +96,7 @@ test("walk, reverse, sprint, stop and turn in place work on keyboard and joystic
   assert.deepEqual(player, mobile);
   assert.ok(player.yaw > 1.5);
   walk(player, ["forward"]);
-  assert.ok(player.x > 2);
+  assert.ok(player.x > 0.75);
   walk(player, ["right"], { seconds: 0.5 });
   assert.ok(Math.abs(player.yaw) < 1e-8);
 });
@@ -115,7 +116,7 @@ test("sprinting cannot pass through a parked car, including when rotated", () =>
 test("sprinting respects thin barriers and moves along an unobstructed axis", () => {
   const player = { ...person(), yaw: Math.PI / 4 };
   const wall = (_, z, night) => !night || z < 1 || z > 1.08;
-  walk(player, ["forward", "boost"], { free: wall, fps: 10 });
+  walk(player, ["forward", "boost"], { free: wall, fps: 10, seconds: 2 });
   assert.ok(player.z < 1 && player.z > 0.95);
   assert.ok(player.x > 2);
 });
@@ -127,7 +128,7 @@ test("the starting position allows exiting, walking beside the car and entering 
     assert.ok(parked);
     assert.ok(canWalk(player.x, player.z, afterDark));
     const input = new Set(["forward"]);
-    for (let i = 0; i < 26; i++)
+    for (let i = 0; i < 64; i++)
       stepWalk(player, input, 1 / 60, undefined, afterDark, canWalk, parked);
     assert.ok(parked.z - player.z > 0.75);
     assert.ok(closeToCar(player, parked));

@@ -14,9 +14,15 @@ import {
   Uint16BufferAttribute,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {
+  type DriverMotion,
+  PELVIS,
+  SHIN,
+  stridePose,
+  THIGH,
+} from "@/lib/data/world-gait";
 import { type Point, VehicleMesh } from "./vehicle-mesh";
 
-type Motion = { walk: number; seated: number; pace: number };
 type Ring = [
   y: number,
   halfWidth: number,
@@ -25,11 +31,7 @@ type Ring = [
   x?: number,
 ];
 const SIDES = [-1, 1];
-const PELVIS = 0.609,
-  THIGH = 0.283,
-  SHIN = 0.268,
-  ANKLE = 0.066,
-  ELBOW = 0.201;
+const ELBOW = 0.201;
 const SKIN = "#b66b46",
   HAIR = "#1d1515",
   BEARD = "#3b2520",
@@ -528,69 +530,57 @@ function driverRig() {
 type Rig = ReturnType<typeof driverRig>;
 function animate(
   { root, torso, neck, limbs }: Rig,
-  { walk, seated, pace }: Motion,
+  motion: DriverMotion,
   time: number,
 ) {
-  const sit = MathUtils.clamp(seated, 0, 1);
-  const step = MathUtils.clamp(pace, 0, 1) * (1 - sit);
-  const swing = Math.sin(walk) * step;
-  const dip = Math.sin(sit * Math.PI);
-  const breathing = Math.sin(time * 2.67) * (1 - step) * (1 - sit);
-  const hipY = MathUtils.lerp(PELVIS, 0.292, sit) - 0.019 * swing * swing;
-  root.position.set(0.014 * Math.cos(walk) * step, hipY, 0);
-  root.rotation.y = -0.083 * swing;
+  const { walk, pace, run, seated: sit, reach } = motion;
+  const { hip, swing, dip, left, right } = stridePose(motion);
+  const breathing = Math.sin(time * 2.67) * (1 - pace) * (1 - sit);
+  // Keep the hip pivots over the feet. Let the jacket and arms carry the
+  // counter-rotation while the head stays level and looks along the path.
+  root.position.set(0, hip, 0);
   torso.rotation.set(
-    0.045 * step + 0.004 * breathing + 0.44 * dip - 0.135 * sit,
-    0.218 * swing,
-    0.024 * step * Math.cos(walk),
+    (0.045 + 0.16 * run) * pace +
+      0.005 * breathing +
+      0.73 * reach +
+      0.57 * dip +
+      0.78 * sit,
+    -0.16 * swing,
+    0.03 * pace * Math.cos(walk) - 0.16 * dip,
   );
   neck.rotation.set(
-    -0.033 * step + 0.16 * sit - 0.19 * dip,
-    -0.103 * swing + 0.045 * breathing,
+    -(0.04 + 0.11 * run) * pace - 0.4 * reach - 0.22 * dip - 0.28 * sit,
+    0.12 * swing + 0.036 * breathing,
     0,
   );
   for (const { s, thigh, knee, ankle, shoulder, elbow } of limbs) {
-    // Over half a cycle the foot remains planted while the pelvis travels.
-    // A raised swing phase follows with toe-off and a gentle heel strike.
-    const phase = s * (2 / Math.PI) * Math.asin(Math.sin(walk));
-    const lift = Math.max(0, s * Math.cos(walk)) * step;
-    const stride = 0.16 * phase * step;
-    const reach = MathUtils.lerp(0, 0.406, sit);
-    const footZ = stride + reach + 0.048 * dip * s;
-    const footY = ANKLE + 0.088 * lift + 0.084 * dip * (s > 0 ? 1 : 0.55);
-    const down = hipY - footY;
-    const bend = Math.acos(
-      MathUtils.clamp(
-        (down * down + footZ * footZ - THIGH * THIGH - SHIN * SHIN) /
-          (2 * THIGH * SHIN),
-        -1,
-        1,
-      ),
-    );
-    const pitch =
-      -Math.atan2(footZ, down) -
-      Math.atan2(SHIN * Math.sin(bend), THIGH + SHIN * Math.cos(bend));
-    thigh.rotation.set(pitch, 0, s * (0.069 * sit + 0.12 * dip));
-    knee.rotation.x = bend;
-    ankle.rotation.set(
-      -pitch - bend - 0.27 * lift * s * Math.sin(walk) - 0.075 * sit,
-      s * 0.077,
-      0,
-    );
+    const leg = s < 0 ? left : right;
+    thigh.rotation.set(leg.thigh, 0, s * (0.035 * sit + 0.09 * dip));
+    knee.rotation.x = leg.knee;
+    ankle.rotation.set(leg.ankle, s * 0.054, 0);
+    const handle = s < 0 ? reach : 0;
     shoulder.rotation.set(
-      0.137 + 0.475 * s * swing - 0.696 * sit - 0.43 * dip,
+      0.14 -
+        (0.42 + 0.22 * run) * s * swing -
+        1.25 * handle -
+        0.16 * sit +
+        0.14 * dip,
       0.037 * s,
-      s * (0.121 + 0.035 * step + 0.184 * dip),
+      s * (0.12 + 0.035 * pace + 0.08 * dip),
     );
     elbow.rotation.set(
-      -0.26 - 0.27 * step - 0.76 * sit - 0.29 * dip,
+      -0.26 -
+        (0.23 + 0.72 * run) * pace -
+        0.43 * handle -
+        0.83 * sit -
+        0.26 * dip,
       -s * 0.21,
       s * (-0.092 - 0.117 * sit),
     );
   }
 }
 
-export function WorldDriver({ motion }: { motion: RefObject<Motion> }) {
+export function WorldDriver({ motion }: { motion: RefObject<DriverMotion> }) {
   const rig = useMemo(driverRig, []);
   useEffect(() => rig.dispose, [rig]);
   useFrame(({ clock }) => {

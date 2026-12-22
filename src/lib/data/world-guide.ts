@@ -7,6 +7,13 @@ import {
   WORLD_DIRECTORY,
   type WorldDirectoryPlace,
 } from "./world-directory.ts";
+import {
+  REVERSE_SPEED,
+  RUN_SPEED,
+  RUN_STEP,
+  STEP_LENGTH,
+  WALK_SPEED,
+} from "./world-gait.ts";
 import { clearLine, distance, islandPath, type Point } from "./world-path.ts";
 import {
   closeToCar,
@@ -165,7 +172,7 @@ export function planGuide(
     /^(?:turn|face|rotate|look) (left|right|around|north|south|east|west)$/,
   );
   const travel = text.match(
-    /^(?:(walk|run|drive|move|go|head|take me|bring me|return|travel|back)(?: me)? )?(?:back )?(?:(?:over |back )?(?:to|towards?|at) )?(?:(?:the|my|our) )?(.+)$/,
+    /^(?:(walk|run|drive|move|go|head|take me|bring me|return|travel|back)(?: me)? )?(?:back (?!\d|by |for ))?(?:(?:over |back )?(?:to|towards?|at) )?(?:(?:the|my|our) )?(.+)$/,
   );
   const mode = travel?.[1];
   const target = travel?.[2] ?? "";
@@ -203,7 +210,7 @@ export function planGuide(
   } else if (next.parked && (enter || back || mode === "drive")) {
     const car = next.parked;
     if (
-      !closeToCar(next, car) ||
+      distance(next, car) > 1.5 ||
       !clearLine(next, car, (x, z) => ground(x, z, night))
     ) {
       approach = pathBack(next, car, night);
@@ -216,7 +223,7 @@ export function planGuide(
       return approach
         ? travelPlan("Walking back to the car.", {
             path: approach,
-            pace: 4,
+            pace: WALK_SPEED,
             arrival: "I’m beside the car. Say “get in” to drive.",
           })
         : reply("The car is right here. Say “get in” to drive.");
@@ -227,7 +234,7 @@ export function planGuide(
   }
 
   const clear = walkingClearance(next.parked, night, ground);
-  const pace = next.parked ? (mode === "run" ? 4.8 : 2.8) : 10;
+  const pace = next.parked ? (mode === "run" ? RUN_SPEED : WALK_SPEED) : 10;
   const angles: Record<string, number> = {
     left: next.yaw + Math.PI / 2,
     right: next.yaw - Math.PI / 2,
@@ -249,10 +256,13 @@ export function planGuide(
   if (wander) {
     // Choose a short, reachable stroll from here, including on small islands.
     const path: Point[] = [];
+    const lengths = next.parked
+      ? [6 * STEP_LENGTH, 4 * STEP_LENGTH, 2 * STEP_LENGTH]
+      : [5, 3, 1.5];
     let from: Point = next;
     for (const offset of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
       const yaw = next.yaw + offset;
-      for (const length of [5, 3, 1.5]) {
+      for (const length of lengths) {
         const end = {
           x: from.x + Math.sin(yaw) * length,
           z: from.z + Math.cos(yaw) * length,
@@ -286,12 +296,20 @@ export function planGuide(
     route = { path, pace, arrival: `We’re at ${place.name}.` };
   } else if (relative) {
     const direction = relative[2];
-    const amount = Number(relative[1] ?? relative[3] ?? (next.parked ? 4 : 8));
-    if (!amount || amount > 50 || (relative[1] && relative[3]))
+    const count = Number(relative[1] ?? relative[3] ?? (next.parked ? 4 : 8));
+    if (!count || count > 50 || (relative[1] && relative[3]))
       return reply("Pick a distance from 1 to 50 steps.");
     const facing = angles[direction] ?? next.yaw;
     const reverse = direction.startsWith("back");
     const sign = reverse ? -1 : 1;
+    // A conversational step is one footfall. Bare distances retain the
+    // existing map units used for navigation and driving.
+    const onFootSteps =
+      next.parked &&
+      (/\bsteps?\b/.test(target) || (!relative[1] && !relative[3]));
+    const amount =
+      count *
+      (onFootSteps ? (mode === "run" && !reverse ? RUN_STEP : STEP_LENGTH) : 1);
     const end = {
       x: next.x + sign * Math.sin(facing) * amount,
       z: next.z + sign * Math.cos(facing) * amount,
@@ -303,13 +321,18 @@ export function planGuide(
       " " +
       direction +
       ".";
-    route = { path: [end], pace, reverse, arrival: "Done. What’s next?" };
+    route = {
+      path: [end],
+      pace: next.parked && reverse ? REVERSE_SPEED : pace,
+      reverse,
+      arrival: "Done. What’s next?",
+    };
   } else return reply(help);
   if (approach) {
     Object.assign(next, player);
     return travelPlan(
       enter ? "Walking back to get in." : `Back to the car first. ${message}`,
-      { path: approach, pace: 4, arrival: "", driveAfter: route },
+      { path: approach, pace: WALK_SPEED, arrival: "", driveAfter: route },
     );
   }
   return travelPlan(message, route);

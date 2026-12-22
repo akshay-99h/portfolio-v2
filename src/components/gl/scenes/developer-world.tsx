@@ -11,6 +11,7 @@ import {
   Object3D,
   OrthographicCamera,
   PerspectiveCamera,
+  Raycaster,
   Vector3,
 } from "three";
 
@@ -19,6 +20,7 @@ import {
   CITY_APPROACH,
   DAY_FINDS,
   groundFor,
+  HELIPAD,
   nearbyDock,
   nearbyWorldStop,
   STATION_WALL_DEPTH,
@@ -40,19 +42,36 @@ import {
   type WorldStopId,
 } from "@/lib/data/developer-world";
 import type { VehicleSpec } from "@/lib/data/garage";
-import type { GroundArcadeState, GroundTile } from "@/lib/data/world-arcade";
+import {
+  type GroundArcadeState,
+  type GroundTile,
+  groundTileAt,
+  isArcadeCourt,
+} from "@/lib/data/world-arcade";
 import {
   followWalkRoute,
   onAirfield,
   type Pilot,
   type WalkRoute,
 } from "@/lib/data/world-boarding";
-import { AIRPORT, AIRPORT_ARRIVAL, CAPE, GARAGE } from "@/lib/data/world-city";
+import {
+  AIRPORT,
+  AIRPORT_ARRIVAL,
+  CAPE,
+  CITY,
+  GARAGE,
+} from "@/lib/data/world-city";
 import {
   type Aircraft,
   type Flight,
   stepFlight,
 } from "@/lib/data/world-flight";
+import {
+  advanceGait,
+  DRIVER_SCALE,
+  EYE_HEIGHT,
+  freshGait,
+} from "@/lib/data/world-gait";
 import {
   finishGuide,
   type GuidedPlayer,
@@ -149,6 +168,24 @@ const CAUSEWAY = new CatmullRomCurve3(
 );
 const STARTING_CAR = CAUSEWAY.getPointAt(0);
 CAUSEWAY.arcLengthDivisions = 800;
+
+// Top surfaces of the flat scenery outside the road meshes.
+function walkingSurface(x: number, z: number) {
+  if (isArcadeCourt(x, z)) return groundTileAt(x, z) ? 0.208 : 0.185;
+  const dx = Math.abs(x - GARAGE.x);
+  if (dx < 3.32 && Math.abs(z - GARAGE.z) < 2.99) return 0.19;
+  if (dx < 3.47 && Math.abs(z - GARAGE.z - 5.2) < 2.22) return 0.184;
+  if (
+    Math.abs(x - CITY.x) < CITY.width / 2 &&
+    Math.abs(z - CITY.z) < CITY.depth / 2
+  )
+    return 0.18;
+  if (onAirfield({ x, z })) {
+    if (Math.hypot(x - HELIPAD.x, z - HELIPAD.z) < 3.76) return 0.196;
+    return Math.abs(z - AIRPORT.z + 8) < 3 ? 0.183 : 0.175;
+  }
+  return 0.16;
+}
 
 function Block({
   at,
@@ -796,7 +833,12 @@ function WorldModel({
   const trick = useRef<Group>(null);
   const outline = useRef(false);
   const driver = useRef<Group>(null);
-  const motion = useRef({ walk: 0, pace: 0, seated: 0 });
+  const motion = useRef(freshGait());
+  const roads = useRef<Group>(null);
+  const floorProbe = useMemo(
+    () => new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 0.36),
+    [],
+  );
   const door = useRef(0);
   const exhaust = useRef<Group>(null);
   const wheels = useRef<Group>(null);
@@ -828,6 +870,8 @@ function WorldModel({
       nearby: null as WorldPlaceId | null,
       wheelSpin: 0,
       nextTelemetry: 0,
+      pedestrian: false,
+      floor: 0.184,
     }),
     [],
   );
@@ -846,7 +890,7 @@ function WorldModel({
   useFrame(({ camera: currentCamera, set, size, clock, scene }, delta) => {
     const current = pose.current;
     const roaming = current.mode === "roam";
-    const parked = roaming ? current.parked : null;
+    let parked = roaming ? current.parked : null;
     const flight = roaming ? current.flight : null;
     const airfield = roaming && !flight && onAirfield(current);
     const view = roaming
@@ -900,11 +944,15 @@ function WorldModel({
               15,
             )
           : 0;
+      const onFoot = parked ? 1 - arcadeFraming : 0;
       const span = flight
         ? Math.max(11, 6.8 / aspect) * zoomScale
         : Math.max(
-            4.6,
-            (2.85 + Math.max(1.05 * downtown, 2.35 * arcadeFraming)) / aspect,
+            4.6 - 1.1 * onFoot,
+            (2.85 -
+              0.55 * onFoot +
+              Math.max(1.05 * downtown, 2.35 * arcadeFraming)) /
+              aspect,
           ) * zoomScale;
       if (isometric.top !== span || isometric.right !== span * aspect) {
         isometric.left = -span * aspect;
@@ -964,6 +1012,7 @@ function WorldModel({
             stepGuide(current, dt, theme.id === "night");
             if (!current.guideRoute || current.parked !== parked)
               state.nextTelemetry = 0;
+            parked = current.parked;
           } else if (parked && current.walkRoute) followWalkRoute(current, dt);
           else if (parked)
             stepWalk(
@@ -1004,6 +1053,40 @@ function WorldModel({
         });
       }
     }
+
+    // Measure actual progress after physics and path following. A blocked
+    // step, boarding, or changing the camera must never spin the legs.
+    if (driver.current && parked && !flight) {
+      const body = driver.current;
+      const dx = current.x - body.position.x;
+      const dz = current.z - body.position.z;
+      const distance = Math.hypot(dx, dz);
+      if (!state.pedestrian || distance > 0.65) {
+        motion.current = freshGait();
+      } else if (!current.paused) {
+        const forward = dx * Math.sin(current.yaw) + dz * Math.cos(current.yaw);
+        const rotation = current.yaw - body.rotation.y;
+        advanceGait(
+          motion.current,
+          forward < 0 ? -distance : distance,
+          Math.atan2(Math.sin(rotation), Math.cos(rotation)),
+          dt,
+        );
+      }
+      if (!state.pedestrian || distance > 0) {
+        const { x, z } = current;
+        // Sample the actual road ribbons so elevated bridges and the arcade
+        // approach carry the shoes with them. Grass is lower than the asphalt.
+        floorProbe.ray.origin.set(x, 0.4, z);
+        const road =
+          roads.current &&
+          floorProbe.intersectObjects(roads.current.children, false)[0];
+        state.floor = Math.max(road?.point.y ?? 0, walkingSurface(x, z));
+      }
+      body.position.set(current.x, state.floor + 0.001, current.z);
+      body.rotation.y = current.yaw;
+    }
+    state.pedestrian = !!parked && !flight;
 
     const nearby =
       roaming && !sailing && !flight
@@ -1127,7 +1210,7 @@ function WorldModel({
         const yaw = facing + current.orbit;
         eye.set(
           current.x + Math.sin(facing) * 0.28,
-          sailing ? 0.38 : parked ? 1.31 : 1.15 + lift,
+          sailing ? 0.38 : parked ? state.floor + EYE_HEIGHT : 1.15 + lift,
           current.z + Math.cos(facing) * 0.28,
         );
         targetLook.copy(eye);
@@ -1162,8 +1245,8 @@ function WorldModel({
         );
         const drivingDistance =
           Math.max(
-            sailing ? 6.25 : parked ? 3.15 : 4.78,
-            (parked ? 1.94 : 2.75) / aspect,
+            sailing ? 6.25 : parked ? 2.58 : 4.78,
+            (parked ? 1.4 : 2.75) / aspect,
           ) *
           (far ? 1.68 : 1) *
           (airfield ? (parked ? 1.65 : 1.95) : besideHelicopter ? 1.45 : 1);
@@ -1193,10 +1276,11 @@ function WorldModel({
         const horizontal = Math.cos(pitch) * distance;
         const chaseYaw = facing + Math.PI + current.orbit;
         // Frame both lanes at the lights. Orbit around the car on a swipe.
-        const lead = 0.87 * Math.max(0, Math.cos(current.orbit));
+        const lead =
+          (parked ? 0.31 : 0.87) * Math.max(0, Math.cos(current.orbit));
         targetLook.set(
           (current.sprint ? 0 : current.x) + Math.sin(facing) * lead,
-          sailing ? 0.26 : 0.94 + lift * 0.87,
+          sailing ? 0.26 : parked ? state.floor + 0.46 : 0.94 + lift * 0.87,
           current.z + Math.cos(facing) * lead,
         );
         eye.set(
@@ -1288,13 +1372,13 @@ function WorldModel({
         const depart = MathUtils.smoothstep(approach, 0, 0.16);
         const cross = MathUtils.smoothstep(approach, 0.68, 1);
         const orbit =
-          MathUtils.lerp(portrait ? -1.24 : -0.79, -0.72, walk) -
+          MathUtils.lerp(portrait ? -1.08 : -0.61, -0.77, walk) -
           depart * 2.26 +
           cross * 2.98;
         const zoom =
           MathUtils.lerp(
             Math.max(portrait ? 5.8 : 4.86, (portrait ? 4.58 : 6.86) / aspect),
-            Math.max(3.16, 3.78 / aspect),
+            Math.max(3.08, 3.55 / aspect),
             walk,
           ) +
           depart * 4;
@@ -1307,9 +1391,9 @@ function WorldModel({
         targetLook.lerp(
           tangent.set(
             lookX,
-            0.72 +
+            0.57 +
               (portrait ? Math.min(0.95, 0.48 / aspect) : 0) * (1 - walk) +
-              0.2 * depart,
+              0.35 * depart,
             lookZ,
           ),
           drive,
@@ -1413,20 +1497,16 @@ function WorldModel({
         door.current = frame.door;
         body.position.set(
           STARTING_CAR.x + frame.x,
-          0.185 - frame.seated * 0.078,
+          0.185,
           STARTING_CAR.z + frame.z,
         );
         body.rotation.y = frame.yaw;
         motion.current.walk = frame.walk;
         motion.current.seated = frame.seated;
         motion.current.pace = frame.pace;
-        body.visible = frame.seated < 0.98;
-      } else if (parked && !flight) {
-        body.position.set(current.x, 0.184, current.z);
-        body.rotation.y = current.yaw;
-        motion.current.seated = 0;
-        motion.current.walk += current.speed * dt * 9.8;
-        motion.current.pace = Math.min(1, Math.abs(current.speed) * 0.55);
+        motion.current.reach = frame.reach;
+        motion.current.run = 0;
+        body.visible = frame.seated < 1 || frame.door > 0.08;
       }
     }
     if (exhaust.current) {
@@ -1468,6 +1548,7 @@ function WorldModel({
       (roaming &&
         !current.paused &&
         ((flight && flight.phase !== "parked") ||
+          (parked && motion.current.pace > 0.001) ||
           current.guideRoute ||
           current.walkRoute ||
           current.sprint?.finish === null ||
@@ -1489,7 +1570,9 @@ function WorldModel({
     <>
       <Landscape theme={theme} />
       <GroundArcade state={arcade} pose={pose} onChoose={onArcadeTile} />
-      <WorldRoads night={theme.id === "night"} />
+      <group ref={roads}>
+        <WorldRoads night={theme.id === "night"} />
+      </group>
       {sprintActive ? (
         <DragStrip pose={pose} night={theme.id === "night"} />
       ) : freeDrive ? (
@@ -1518,7 +1601,7 @@ function WorldModel({
       <group position={[CAPE.x, 0, CAPE.z]}>
         <WorldCape night={theme.id === "night"} />
       </group>
-      <group ref={driver}>
+      <group ref={driver} scale={DRIVER_SCALE} visible={false}>
         <WorldDriver motion={motion} />
       </group>
       {theme.id === "night" && (

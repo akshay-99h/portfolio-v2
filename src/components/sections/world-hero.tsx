@@ -1192,6 +1192,7 @@ export function WorldHero({ drive = false }: { drive?: boolean }) {
         start.parked = { x: current.x, z: current.z, yaw: current.yaw };
         start.x += frame.x;
         start.z += frame.z;
+        start.yaw = frame.yaw;
       }
     }
     const plan = planGuide(start, input, theme.id === "night");

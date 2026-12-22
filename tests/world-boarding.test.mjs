@@ -20,6 +20,7 @@ import {
   startFlight,
   stepFlight,
 } from "../src/lib/data/world-flight.ts";
+import { WALK_SPEED } from "../src/lib/data/world-gait.ts";
 import {
   parkCar,
   stepWalk,
@@ -45,10 +46,10 @@ function guide(player, kind, night) {
   player.walkRoute = routeToAircraft(player, kind, night);
   assert.ok(player.walkRoute);
   const clear = walkingClearance(player.parked, night, canWalk);
-  for (let frame = 0; frame < 360 && player.walkRoute; frame++) {
+  for (let frame = 0; frame < 30 * 30 && player.walkRoute; frame++) {
     const { x, z } = player;
     followWalkRoute(player, 1 / 30);
-    assert.ok(Math.hypot(x - player.x, z - player.z) < 0.12);
+    assert.ok(Math.hypot(x - player.x, z - player.z) <= WALK_SPEED / 30 + 1e-6);
     assert.ok(clear(player.x, player.z));
   }
   assert.equal(player.walkRoute, null);
@@ -90,11 +91,11 @@ for (const kind of ["jet", "helicopter"]) {
     const p = arrive();
     p.parked = parkCar(p, true, canWalk);
     // Walk clear of the bumper, then turn towards the cabin.
-    for (let i = 0; i < 22; i++)
+    for (let i = 0; i < (30 * 1.7) / WALK_SPEED; i++)
       stepWalk(p, forward, 1 / 30, idle, true, canWalk, p.parked);
     const stand = aircraftHome(kind);
     p.yaw = Math.atan2(stand.x - p.x, stand.z - p.z);
-    for (let i = 0; i < 120 && !nearbyAircraft(p); i++)
+    for (let i = 0; i < (30 * 9.4) / WALK_SPEED && !nearbyAircraft(p); i++)
       stepWalk(p, forward, 1 / 30, idle, true, canWalk, p.parked);
     assert.equal(nearbyAircraft(p), kind);
     assert.ok(boardAircraft(p, kind));

@@ -4,6 +4,8 @@ import type {
   WorldDrivePose,
 } from "./developer-world";
 
+import { REVERSE_SPEED, RUN_SPEED, WALK_SPEED } from "./world-gait.ts";
+
 export type ParkedCar = Pick<WorldDrivePose, "x" | "z" | "yaw">;
 type FreeSpace = (x: number, z: number, afterDark: boolean) => boolean;
 
@@ -94,7 +96,8 @@ export function stepWalk(
   const steering =
     Number(input.has("left")) - Number(input.has("right")) ||
     (analog?.steering ?? 0);
-  const pace = throttle < 0 ? 1.55 : input.has("boost") ? 4.8 : 2.35;
+  const pace =
+    throttle < 0 ? REVERSE_SPEED : input.has("boost") ? RUN_SPEED : WALK_SPEED;
   const target = input.has("brake") ? 0 : throttle * pace;
   const elapsed = Math.min(0.1, dt);
   const steps = Math.ceil(elapsed * 120);
@@ -111,7 +114,7 @@ export function stepWalk(
       continue;
     }
     const delta = target - current.speed;
-    current.speed += Math.sign(delta) * Math.min(Math.abs(delta), 24 * h);
+    current.speed += Math.sign(delta) * Math.min(Math.abs(delta), 8 * h);
     const x = current.x + Math.sin(current.yaw) * current.speed * h;
     const z = current.z + Math.cos(current.yaw) * current.speed * h;
     const oldX = current.x,

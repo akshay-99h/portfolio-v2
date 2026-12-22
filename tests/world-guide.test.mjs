@@ -6,11 +6,13 @@ import {
   WORLD_START,
 } from "../src/lib/data/developer-world.ts";
 import { WORLD_DIRECTORY } from "../src/lib/data/world-directory.ts";
+import { RUN_STEP, STEP_LENGTH } from "../src/lib/data/world-gait.ts";
 import {
   finishGuide,
   planGuide,
   stepGuide,
 } from "../src/lib/data/world-guide.ts";
+import { boarding } from "../src/lib/data/world-opening.ts";
 import { distance } from "../src/lib/data/world-path.ts";
 import { walkingClearance } from "../src/lib/data/world-walking.ts";
 
@@ -76,7 +78,7 @@ test("Walk, turn and return to the parked car before driving", () => {
   apply(p, "Could you walk forward 5 steps please?");
   follow(p, false);
   assert.ok(p.parked);
-  assert.ok(Math.abs(p.z - z - 5) < 0.001);
+  assert.ok(Math.abs(p.z - z - 5 * STEP_LENGTH) < 0.001);
   apply(p, "turn right");
   follow(p, false);
   assert.ok(Math.abs(p.yaw + Math.PI / 2) < 0.001);
@@ -134,7 +136,8 @@ test("A newly blocked path stops the driver before impact", () => {
 });
 
 test("From the opening scene Kai walks over, boards and drives to the airport", () => {
-  const p = player({ x: x - 2.54, z: z - 0.87, yaw: 0 });
+  const frame = boarding(0);
+  const p = player({ x: x + frame.x, z: z + frame.z, yaw: frame.yaw });
   p.parked = { x, z, yaw: 0 };
   const messages = apply(p, "Hey Kai, could you drive me to the airport?");
   assert.ok(p.guideRoute.driveAfter);
@@ -154,5 +157,16 @@ test("A stroll follows multiple clear segments and spoken distances are understo
   follow(p, false);
   apply(p, "walk three steps forward");
   follow(p, false);
-  assert.ok(Math.abs(distance(start, p) - 3) < 0.001);
+  assert.ok(Math.abs(distance(start, p) - 3 * STEP_LENGTH) < 0.001);
+});
+
+test("guide counts running and backward steps at the correct stride length", () => {
+  const p = player();
+  apply(p, "run forward 4 steps");
+  follow(p, false);
+  assert.ok(Math.abs(p.z - z - 4 * RUN_STEP) < 0.001);
+  const from = p.z;
+  apply(p, "walk back 2 steps");
+  follow(p, false);
+  assert.ok(Math.abs(p.z - from + 2 * STEP_LENGTH) < 0.001);
 });

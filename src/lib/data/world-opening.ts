@@ -1,3 +1,5 @@
+import { STEP_LENGTH } from "./world-gait.ts";
+
 export const WORLD_LAUNCH_PORTION = 0.34;
 export const WORLD_END_START = 0.9;
 export const BOARDING_END = 0.53;
@@ -7,16 +9,26 @@ export function boarding(progress: number) {
     const t = worldWindow(progress, start, end);
     return t * t * (3 - 2 * t);
   };
-  const approach = ease(0, 0.48);
-  const seated = ease(0.49, 0.82);
+  // Six steps on the forecourt. Follow the same path and foot phase in
+  // either scroll direction, then plant both feet before reaching in.
+  const approach = ease(0, 0.405);
+  const distance = 6 * STEP_LENGTH * approach;
+  const heading = Math.acos(1 / 3);
+  const reach = ease(0.344, 0.405) * (1 - ease(0.413, 0.478));
+  const seated = ease(0.53, 0.855);
+  const across = ease(0.58, 0.85);
   return {
-    door: ease(0.345, 0.54) * (1 - ease(0.765, 0.98)),
-    walk: approach * 6 * Math.PI,
-    pace: Math.sin(Math.PI * approach),
+    door: ease(0.405, 0.565) * (1 - ease(0.81, 0.988)),
+    walk: (Math.PI * distance) / STEP_LENGTH,
+    pace: ease(0, 0.085) * (1 - ease(0.325, 0.405)),
+    reach,
     seated,
-    x: -2.54 + 1.49 * approach + 0.876 * seated,
-    z: -0.87 + 0.73 * approach + 0.06 * seated,
-    yaw: 1.15 + 0.42 * approach - 1.57 * ease(0.47, 0.75),
+    x: -2.54 + Math.sin(heading) * distance + 0.53 * across,
+    z: -0.87 + Math.cos(heading) * distance + 0.1 * across,
+    yaw:
+      heading +
+      (Math.PI / 2 - heading) * ease(0.335, 0.405) -
+      (Math.PI / 2) * ease(0.5, 0.725),
   };
 }
 

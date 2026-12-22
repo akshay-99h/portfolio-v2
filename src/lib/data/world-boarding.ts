@@ -11,6 +11,7 @@ import {
   createFlight,
   type Flight,
 } from "./world-flight.ts";
+import { WALK_SPEED } from "./world-gait.ts";
 import { helicopterExit } from "./world-landing.ts";
 import { type ParkedCar, walkingClearance } from "./world-walking.ts";
 
@@ -172,8 +173,8 @@ export function followWalkRoute(player: Traveler, dt: number) {
   const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
   player.yaw += Math.sign(turn) * Math.min(Math.abs(turn), 5 * dt);
   const distance = Math.hypot(dx, dz);
-  const step = Math.min(distance, 3.5 * dt);
-  player.speed = Math.abs(turn) > 0.45 ? 0 : 3.5;
+  const step = Math.min(distance, WALK_SPEED * dt);
+  player.speed = Math.abs(turn) > 0.45 ? 0 : WALK_SPEED;
   if (!player.speed) return;
   if (distance <= step) {
     player.x = target.x;

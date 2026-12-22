@@ -26,6 +26,7 @@ import {
   startFlight,
   stepFlight,
 } from "../src/lib/data/world-flight.ts";
+import { REVERSE_SPEED, WALK_SPEED } from "../src/lib/data/world-gait.ts";
 import { helicopterSite } from "../src/lib/data/world-landing.ts";
 import { stepWalk } from "../src/lib/data/world-walking.ts";
 
@@ -55,7 +56,9 @@ function until(p, phase, keys = [], seconds = 24) {
     advance(p, 1 / 30, keys);
   assert.equal(p.flight.phase, phase);
 }
-function walk(p, direction, duration) {
+function walk(p, direction, distance) {
+  const duration =
+    distance / (direction === "back" ? REVERSE_SPEED : WALK_SPEED);
   const clear = groundFor(p);
   for (let i = 0; i < duration * 60; i++)
     stepWalk(p, new Set([direction]), 1 / 60, idle, true, clear, p.parked);
@@ -94,10 +97,10 @@ test("fly from the airport, descend on the city shore, explore, reboard and retu
   assert.equal(groundFor(p)(HELIPAD.x, HELIPAD.z, true), true);
   assert.equal(nearbyAircraft({ ...p, ...HELIPAD }), null);
   const exit = p.x;
-  walk(p, "forward", 1.4);
+  walk(p, "forward", 3.25);
   assert.ok(p.x < exit - 2.5);
   assert.equal(boardAircraft(p, "helicopter"), false);
-  walk(p, "back", 1.95);
+  walk(p, "back", 3);
   assert.ok(boardAircraft(p, "helicopter"));
   assert.equal(p.x, spot.x);
   assert.equal(p.z, spot.z);
@@ -271,9 +274,9 @@ test("a fully manual helicopter round trip reaches Cloud Reef and the airport", 
     assert.ok(Math.hypot(p.x - x, p.z - z) < 0.25);
     assert.ok(leaveAircraft(p));
     if (x === 49) {
-      walk(p, "forward", 1.6);
+      walk(p, "forward", 3.7);
       assert.equal(nearbyAircraft(p), null);
-      walk(p, "back", 2.3);
+      walk(p, "back", 3.5);
       assert.ok(boardAircraft(p, "helicopter"));
     }
   }
