@@ -7,9 +7,17 @@ const projectRoot = path.resolve(__dirname);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Webpack's own hashing sometimes crashes partway through a build.
+  // Checking folders by time and content together can leave webpack without a
+  // content hash, which crashes the build at random. Content alone is enough.
   webpack(config) {
-    config.output.hashFunction = "sha256";
+    const byContent = { hash: true };
+    config.snapshot = {
+      ...config.snapshot,
+      module: byContent,
+      resolve: byContent,
+      buildDependencies: byContent,
+      resolveBuildDependencies: byContent,
+    };
     return config;
   },
   async redirects() {
