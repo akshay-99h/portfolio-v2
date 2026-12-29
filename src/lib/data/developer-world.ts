@@ -109,7 +109,7 @@ export const WORLD_STOPS = [
     title: "Tell me what you want to build.",
     description:
       "A short note about the problem, the people using it, and where you are today is enough to start.",
-    proof: "Contact Akshay",
+    proof: "Contact us",
     href: "/contact",
     position: [0, 0.16, 7.2],
     map: [43, 83],

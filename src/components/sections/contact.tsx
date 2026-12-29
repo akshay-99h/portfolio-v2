@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import * as React from "react";
 
+import { BRIEF_KEY } from "@/components/studio/content";
 import { CONTACT_LIMITS, isContactEmail } from "@/lib/contact";
 import { BASICS } from "@/lib/data/resume";
 import styles from "./studio-pages.module.css";
@@ -19,18 +20,18 @@ function ContactSection() {
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [error, setError] = React.useState<string | null>(null);
-  const [clipboard, setClipboard] = React.useState<
-    "idle" | "copied" | "failed"
-  >("idle");
 
-  async function copyEmail() {
+  // Carry over what the visitor wrote on the landing page.
+  React.useEffect(() => {
     try {
-      await navigator.clipboard.writeText(BASICS.contact.email);
-      setClipboard("copied");
+      const brief = sessionStorage.getItem(BRIEF_KEY);
+      if (!brief) return;
+      sessionStorage.removeItem(BRIEF_KEY);
+      setFormState((prev) => ({ ...prev, message: brief }));
     } catch {
-      setClipboard("failed");
+      // The form works without browser storage.
     }
-  }
+  }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,7 +87,7 @@ function ContactSection() {
       <div className={styles.contactIntro}>
         <h1 className={styles.heading}>Let’s talk.</h1>
         <p className={styles.lede}>
-          Tell me what you’re building and where you’d like help.
+          Tell us what you’re building and where you’d like help.
         </p>
       </div>
 
@@ -153,7 +154,7 @@ function ContactSection() {
         ) : null}
         {status === "success" ? (
           <output className="block text-sm text-signal">
-            Message sent. I’ll reply within two working days.
+            Message sent. We’ll reply within two working days.
           </output>
         ) : null}
 
@@ -180,44 +181,13 @@ function ContactSection() {
       </form>
 
       <aside className={styles.direct} aria-labelledby="direct-contact-title">
-        <h2 id="direct-contact-title">Reach me directly</h2>
-        <div className="flex flex-wrap items-center gap-x-3">
-          <a
-            className={styles.directLink}
-            href={`mailto:${BASICS.contact.email}`}
-          >
-            {BASICS.contact.email}
-          </a>
-          <button
-            className={styles.copyEmail}
-            type="button"
-            onClick={copyEmail}
-          >
-            {clipboard === "copied" ? (
-              <Check size={14} aria-hidden="true" />
-            ) : (
-              <Copy size={14} aria-hidden="true" />
-            )}
-            {clipboard === "copied" ? "Copied" : "Copy email"}
-          </button>
-        </div>
-        <output
-          className={clipboard === "failed" ? "block text-sm" : "sr-only"}
+        <h2 id="direct-contact-title">Email us</h2>
+        <a
+          className={styles.directLink}
+          href={`mailto:${BASICS.contact.email}`}
         >
-          {clipboard === "copied"
-            ? "Email address copied."
-            : clipboard === "failed"
-              ? "Select the email address above to copy it."
-              : ""}
-        </output>
-        <div className="flex flex-wrap gap-x-5">
-          <a className={styles.directLink} href={BASICS.contact.github}>
-            GitHub <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <a className={styles.directLink} href={BASICS.contact.linkedin}>
-            LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-        </div>
+          {BASICS.contact.email}
+        </a>
         <p className="text-sm text-muted-foreground">{BASICS.location}</p>
       </aside>
     </main>

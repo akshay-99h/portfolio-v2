@@ -73,7 +73,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     url: absoluteUrl(`/blog/${post.slug}`),
     mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
     author: {
-      "@type": "Person",
+      "@type": "Organization",
       name: BASICS.name,
       url: absoluteUrl("/about"),
     },

@@ -8,14 +8,14 @@ import type {
 } from "@/types/resume";
 
 export const BASICS: Basics = {
-  name: "Akshay Prabhat Mishra",
-  title: "Independent Full-Stack Developer",
+  name: "AKXOST",
+  title: "Product studio",
   location: "New Delhi, India",
-  experienceLevel: "Full-Stack Developer",
+  experienceLevel: "Product studio",
   summary:
-    "I build web apps, mobile products, backend systems, and internal tools. Akxost is where I collect the products I have shipped, the systems I have maintained, and the way I approach building software that holds up in production.",
+    "We design, build, secure and launch products for founders. One team stays with the product from the first plan until customers are using it.",
   contact: {
-    email: "akshayprabhatmishra@gmail.com",
+    email: "hello@akxost.com",
     github: "https://github.com/akshay-99h",
     linkedin: "https://linkedin.com/in/akshay-99h",
     twitter: "https://twitter.com/akshay_99h",
@@ -50,7 +50,7 @@ export const TECH_STACK: TechStack = {
 
 export const EXPERIENCE: Experience = {
   summary:
-    "I have built and shipped software for lifestyle brands, community platforms, internal operations, and product experiments. Most of my work stays close to the build itself: shaping scope, writing the application code, shipping releases, and fixing what only shows up after launch.",
+    "We have built and shipped software for lifestyle brands, community platforms, internal operations, and product experiments. Most of our work stays close to the build itself: shaping scope, writing the application code, shipping releases, and fixing what only shows up after launch.",
   highlights: [
     "Built greenfield products and rebuilt fragile codebases",
     "Shipped production APIs, app backends, dashboards, and internal workflows",
@@ -84,11 +84,11 @@ export const INTERESTS: Interests = {
 };
 
 export const PORTFOLIO_META: PortfolioMeta = {
-  availability: "Open to collaborations, side projects, and interesting builds",
+  availability: "Taking on new products with founders",
   preferredWork: [
-    "Collaborative web and mobile products",
-    "Backend-heavy tools, automations, and internal systems",
-    "Games, experiments, and technically interesting side projects",
+    "New web and mobile products",
+    "Internal tools that replace manual work",
+    "Launches that need design, engineering and go-to-market together",
   ],
   lastUpdated: "2026-02-17",
 };

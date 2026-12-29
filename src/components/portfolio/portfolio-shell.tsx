@@ -2,11 +2,9 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CubeMark } from "@/components/layout/brand-wordmark";
-import { portfolioContent } from "./content";
 import styles from "./portfolio.module.css";
 
 export function PortfolioShell({ children }: { children: ReactNode }) {
-  const { contact } = portfolioContent;
   return (
     <div className={styles.site}>
       <a className={styles.skip} href="#portfolio-main">
@@ -19,11 +17,11 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
             <span>AKXOST</span>
           </Link>
           <nav aria-label="Main" className={styles.nav}>
-            <Link href="/#capabilities">Services</Link>
-            <Link href="/projects">Featured</Link>
-            <Link href="/demos">Demos</Link>
+            <Link href="/#solutions">Solutions</Link>
+            <Link href="/#work">Work</Link>
+            <Link href="/#team">Team</Link>
           </nav>
-          <Link href={contact} className={styles.headerContact}>
+          <Link href="/contact" className={styles.headerContact}>
             Contact <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </div>
@@ -37,7 +35,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
           <nav aria-label="Footer">
             <Link href="/projects">Featured</Link>
             <Link href="/blog">Writing</Link>
-            <Link href={contact}>Contact</Link>
+            <Link href="/contact">Contact</Link>
           </nav>
         </div>
       </footer>

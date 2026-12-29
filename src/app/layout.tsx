@@ -40,20 +40,18 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
-  authors: [{ name: BASICS.name, url: `${SITE_URL}/about` }],
-  creator: BASICS.name,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
   publisher: SITE_NAME,
   category: "technology",
   keywords: [
-    "full-stack developer portfolio",
-    "full-stack developer",
-    "Next.js developer",
-    "React developer",
-    "mobile app developer",
-    "backend systems",
-    "software engineer portfolio",
-    "web developer New Delhi",
-    "software developer India",
+    "product studio",
+    "product design and development",
+    "MVP development for founders",
+    "app design and launch",
+    "go-to-market for startups",
+    "startup security",
+    "product studio India",
     "Akxost",
   ],
   openGraph: {
@@ -66,8 +64,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@akshay_99h",
-    creator: "@akshay_99h",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -84,27 +80,19 @@ export const metadata: Metadata = {
   },
 };
 
-/** Person + WebSite graph for a personal portfolio. */
-const PERSON_JSON_LD = {
+/** The studio and this website. */
+const STUDIO_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: BASICS.name,
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#studio`,
+      name: "AKXOST",
       url: SITE_URL,
       description: SITE_DESCRIPTION,
+      address: BASICS.location,
       email: BASICS.contact.email,
-      jobTitle: BASICS.title,
-      homeLocation: {
-        "@type": "Place",
-        name: BASICS.location,
-      },
-      sameAs: [
-        BASICS.contact.github,
-        BASICS.contact.linkedin,
-        BASICS.contact.twitter,
-      ],
+      logo: `${SITE_URL}/email-logo.png`,
     },
     {
       "@type": "WebSite",
@@ -112,8 +100,8 @@ const PERSON_JSON_LD = {
       url: SITE_URL,
       name: SITE_NAME,
       description: SITE_DESCRIPTION,
-      about: { "@id": `${SITE_URL}/#person` },
-      publisher: { "@id": `${SITE_URL}/#person` },
+      about: { "@id": `${SITE_URL}/#studio` },
+      publisher: { "@id": `${SITE_URL}/#studio` },
     },
   ],
 };
@@ -141,7 +129,7 @@ export default function RootLayout({
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from local data
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(PERSON_JSON_LD),
+            __html: JSON.stringify(STUDIO_JSON_LD),
           }}
         />
         <ThemeProvider>

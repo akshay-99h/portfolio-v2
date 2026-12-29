@@ -13,7 +13,7 @@ import { FEATURED_WORK } from "@/lib/data/work-directory";
 import { liveWorkSite } from "@/lib/data/work-live-sites";
 
 const DESCRIPTION =
-  "Featured software by Akshay Prabhat Mishra. See the design decisions behind each project and try the interactive demos.";
+  "Featured products by AKXOST. See the design decisions behind each project and try the interactive demos.";
 
 export const metadata: Metadata = {
   title: "Featured work",
