@@ -4,7 +4,8 @@ import { BrandWordmark } from "@/components/layout/brand-wordmark";
 
 const FOOTER_LINKS = [
   { href: "/about", label: "About" },
-  { href: "/projects", label: "Work" },
+  { href: "/demos", label: "Demos" },
+  { href: "/projects", label: "Featured work" },
   { href: "/tech", label: "Tech" },
   { href: "/blog", label: "Writing" },
   { href: "/playground", label: "Playground" },

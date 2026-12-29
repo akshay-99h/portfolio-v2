@@ -7,14 +7,14 @@ import type { Project } from "@/types/project";
  */
 export const PROJECTS: Project[] = [
   {
-    slug: "akxost-studio",
-    name: "AKXOST Studio",
+    slug: "akxost",
+    name: "AKXOST",
     group: "community",
     platform: "Interactive portfolio",
     summary:
-      "A software portfolio with a scroll-driven world tour and a drivable rover.",
+      "A software portfolio with a guided city drive and islands to explore on foot, by road, by boat or by air.",
     details:
-      "Follow the cube as it becomes a rover, explore with keyboard or touch, and find real project previews across the world.",
+      "Scroll to follow the driver into the car. Take the wheel, find the airport and fly to another island with keyboard or touch controls.",
     stack: ["Next.js", "Three.js", "React Three Fiber"],
     year: "2026",
     preview: {
@@ -68,6 +68,27 @@ export const PROJECTS: Project[] = [
       muted: "#3c485a",
       font: "sans",
       headline: "Xpresseato Admin",
+    },
+  },
+  {
+    slug: "shipcouriers",
+    name: "ShipCouriers",
+    group: "product",
+    platform: "Courier booking website",
+    summary:
+      "Compare delivery quotes for a parcel, select a service and check booking details before payment.",
+    details:
+      "A courier booking flow connecting package details, service selection and collection information.",
+    stack: ["React", "JavaScript", "REST APIs"],
+    year: "2024",
+    preview: {
+      frame: "browser",
+      bg: "#f4f7fc",
+      fg: "#152536",
+      accent: "#0372cb",
+      muted: "#dfe5ed",
+      font: "sans",
+      headline: "Compare courier quotes for your parcel.",
     },
   },
   {
@@ -723,10 +744,7 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-/**
- * The home-page "Selected work" index — the strongest cross-section of
- * the studio: flagship product work plus live, verifiable deployments.
- */
+// Presentation order for Featured work. The complete catalogue lives at /demos.
 const FEATURED_SLUGS = [
   "open-circuit",
   "akxost-os",

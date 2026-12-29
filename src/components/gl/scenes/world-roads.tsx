@@ -8,13 +8,13 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
-import { WINDWARD_COURSE } from "@/lib/data/developer-world";
+import { WINDWARD_COURSE, WORLD_TOUR_PATH } from "@/lib/data/developer-world";
 
 type Route = readonly (readonly [number, number])[];
 
 const routes: { points: Route; width: number; height: number }[] = [
   {
-    width: 1.98,
+    width: 3.24,
     height: 0.184,
     points: [
       [-45, -0.25],
@@ -23,11 +23,23 @@ const routes: { points: Route; width: number; height: number }[] = [
       [-22, -0.25],
       [-13, -0.25],
       [-6.36, -0.25],
-      [-4.65, -0.25],
-      [-3.1, -2.05],
-      [0, -2.7],
-      [3.15, -2.05],
-      [4.8, -0.25],
+    ],
+  },
+  {
+    // Follow the tour through the narrower campus streets between workshops.
+    width: 2.12,
+    height: 0.192,
+    points: WORLD_TOUR_PATH.slice(1, 12),
+  },
+  {
+    width: 1.94,
+    height: 0.194,
+    points: WORLD_TOUR_PATH.slice(27, 36),
+  },
+  {
+    width: 3.24,
+    height: 0.184,
+    points: [
       [6.4, -0.25],
       [13.45, -0.25],
       [23.7, -0.25],
@@ -37,7 +49,7 @@ const routes: { points: Route; width: number; height: number }[] = [
     ],
   },
   {
-    width: 1.72,
+    width: 2.97,
     height: 0.186,
     points: [
       [0, 3],
@@ -51,7 +63,7 @@ const routes: { points: Route; width: number; height: number }[] = [
     ],
   },
   {
-    width: 1.92,
+    width: 3.05,
     height: 0.226,
     points: [
       [11.05, -0.25],
@@ -61,7 +73,7 @@ const routes: { points: Route; width: number; height: number }[] = [
     ],
   },
   {
-    width: 2.89,
+    width: 4.42,
     height: 0.19,
     points: [
       [0, -2.7],
@@ -72,6 +84,34 @@ const routes: { points: Route; width: number; height: number }[] = [
       [-8, -35],
       [-4, -32.1],
       [0, -32.1],
+    ],
+  },
+  {
+    width: 4.72,
+    height: 0.196,
+    points: [
+      [0, -32.1],
+      [0, -44],
+      [0, -58],
+      [0, -62],
+    ],
+  },
+  {
+    width: 4.72,
+    height: 0.19,
+    points: [
+      [157, -103],
+      [169, -103],
+      [182, -103],
+    ],
+  },
+  {
+    width: 4.68,
+    height: 0.19,
+    points: [
+      [-122, -128],
+      [-104, -128],
+      [-92, -128],
     ],
   },
 ];
@@ -120,6 +160,18 @@ function asphalt() {
   if (!ctx) return null;
   ctx.fillStyle = "#44474d";
   ctx.fillRect(0, 0, 512, 512);
+  // Two polished wheel paths per lane with a band of grit beside the gutter.
+  for (const x of [84, 188, 324, 428]) {
+    const track = ctx.createLinearGradient(x - 35, 0, x + 35, 0);
+    track.addColorStop(0, "rgba(18,20,23,0)");
+    track.addColorStop(0.5, "rgba(18,20,23,.26)");
+    track.addColorStop(1, "rgba(18,20,23,0)");
+    ctx.fillStyle = track;
+    ctx.fillRect(x - 35, 0, 70, 512);
+  }
+  ctx.fillStyle = "#34373c";
+  ctx.fillRect(17, 0, 7, 512);
+  ctx.fillRect(488, 0, 7, 512);
   for (const edge of [0, 496]) {
     ctx.fillStyle = "#b4ada1";
     ctx.fillRect(edge, 0, 16, 512);
@@ -130,9 +182,28 @@ function asphalt() {
   for (const x of [28, 478]) ctx.fillRect(x, 0, 6, 512);
   ctx.fillStyle = "#f7bc5a";
   for (const y of [0, 256]) ctx.fillRect(253, y, 6, 142);
+  ctx.fillStyle = "#272b2d";
+  ctx.fillRect(22, 188, 31, 65);
+  ctx.fillStyle = "#656765";
+  for (let y = 192; y < 250; y += 6) ctx.fillRect(25, y, 25, 3);
+  ctx.strokeStyle = "rgba(25,29,30,.56)";
+  ctx.lineWidth = 1.75;
+  ctx.beginPath();
+  for (const [x, y] of [
+    [494, 388],
+    [455, 376],
+    [410, 382],
+    [381, 369],
+    [375, 349],
+    [347, 343],
+    [310, 361],
+    [292, 354],
+  ])
+    ctx.lineTo(x, y);
+  ctx.stroke();
   const pixels = ctx.getImageData(0, 0, 512, 512);
   for (let x = 0; x < 512; x++) {
-    const wear = Math.sin(((x - 68) * Math.PI) / 118) * 5 + Math.random() * 4;
+    const wear = Math.sin(((x - 68) * Math.PI) / 118) * 2 + Math.random() * 3;
     for (let y = 0; y < 512; y++) {
       const index = (y * 512 + x) * 4;
       const grit = wear + (Math.random() + Math.random() - 1) * 36;
@@ -151,7 +222,7 @@ function asphalt() {
 function TurnBoard() {
   const [, , [x, z]] = WINDWARD_COURSE.checkpoints;
   return (
-    <group position={[x, 0.93, z - 2.7]}>
+    <group position={[x - 3.85, 0.93, z - 2.7]}>
       {[-0.78, 0.78].map((offset) => (
         <mesh key={offset} position={[offset, -0.48, 0]}>
           <boxGeometry args={[0.048, 0.58, 0.048]} />

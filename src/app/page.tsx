@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { LegacyWorldLink } from "@/components/portfolio/legacy-world-link";
-import { PortfolioLanding } from "@/components/portfolio/portfolio-landing";
-import { PortfolioShell } from "@/components/portfolio/portfolio-shell";
+import { StudioLanding } from "@/components/studio/landing";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 
-const title = "AKXOST Studio | Software Engineering";
-const description =
-  "I build web and mobile applications, internal tools, and backend systems for teams that need software to fit the way they work.";
+const title = SITE_TITLE;
+const description = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -15,13 +14,13 @@ export const metadata: Metadata = {
   twitter: { title, description, card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#080b10" };
+export const viewport: Viewport = { themeColor: "#080d24" };
 
 export default function Home() {
   return (
-    <PortfolioShell>
+    <>
       <LegacyWorldLink />
-      <PortfolioLanding />
-    </PortfolioShell>
+      <StudioLanding />
+    </>
   );
 }

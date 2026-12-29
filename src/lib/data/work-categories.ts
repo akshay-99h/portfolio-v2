@@ -19,6 +19,7 @@ const groups: Record<Project["group"], WorkCategory> = {
 };
 
 const overrides: Readonly<Record<string, WorkCategory>> = {
+  akxost: "games",
   roamline: "data",
   cohortlab: "data",
   barwise: "data",

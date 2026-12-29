@@ -1,3 +1,19 @@
+import {
+  FIXED_AIRPORT_OBSTACLES,
+  HELICOPTER,
+  helicopterBody,
+} from "./airport.ts";
+import {
+  AIRPORT,
+  CAPE,
+  CITY,
+  CITY_DOCK,
+  CITY_SCENE,
+  cityBlocks,
+  GARAGE,
+  inCanal,
+} from "./world-city.ts";
+
 export const WORLD_STOPS = [
   {
     id: "scope",
@@ -6,9 +22,9 @@ export const WORLD_STOPS = [
     description:
       "Agree on who the software is for, what the first version needs to do, and how we’ll know it works.",
     proof: "Tool Selector",
-    href: "/projects#tool-selector",
-    position: [-3.65, 0.16, 1.05],
-    map: [42, 60],
+    href: "/projects/tool-selector",
+    position: [-4.43, 0.16, -3.86],
+    map: [42, 34],
   },
   {
     id: "build",
@@ -28,7 +44,7 @@ export const WORLD_STOPS = [
     description:
       "Test the important flows, edge cases, and data handling before putting the software in users’ hands.",
     proof: "CohortLab",
-    href: "/projects#cohortlab",
+    href: "/projects/cohortlab",
     position: [2.55, 0.16, -2.05],
     map: [63, 46],
   },
@@ -39,8 +55,8 @@ export const WORLD_STOPS = [
     description:
       "Get a working release and a clear handoff covering setup, ownership, and what to maintain.",
     proof: "Akxost OS",
-    href: "/projects#akxost-os",
-    position: [3.5, 0.16, 1.55],
+    href: "/projects/akxost-os",
+    position: [3.5, 0.16, 2.05],
     map: [65, 64],
   },
   {
@@ -61,18 +77,18 @@ export const WORLD_STOPS = [
     description:
       "Interview Dojo breaks technical practice into short rounds with scoring and review.",
     proof: "Interview Dojo",
-    href: "/projects#interview-dojo",
-    position: [-9.55, 0.16, 1.05],
+    href: "/projects/interview-dojo",
+    position: [-9.55, 0.16, 1.78],
     map: [17, 50],
   },
   {
     id: "studio",
-    name: "Studio",
+    name: "Image lab",
     title: "Make the steps visible.",
     description:
       "Patchbay puts image workflow steps on a canvas so you can inspect and adjust the process.",
     proof: "Patchbay",
-    href: "/projects#patchbay",
+    href: "/projects/patchbay",
     position: [21.35, 0.16, -2.1],
     map: [83, 51],
   },
@@ -83,8 +99,8 @@ export const WORLD_STOPS = [
     description:
       "Cross the circuit tiles or repeat the signal sequence on the ground pads.",
     proof: "Chrono Explorers",
-    href: "/projects#chrono-explorers",
-    position: [9.7, 0.16, 0.97],
+    href: "/projects/chrono-explorers",
+    position: [9.7, 0.16, -2.68],
     map: [85, 68],
   },
   {
@@ -93,7 +109,7 @@ export const WORLD_STOPS = [
     title: "Tell me what you want to build.",
     description:
       "A short note about the problem, the people using it, and where you are today is enough to start.",
-    proof: "Contact Akshay",
+    proof: "Contact us",
     href: "/contact",
     position: [0, 0.16, 7.2],
     map: [43, 83],
@@ -113,14 +129,26 @@ export const WORLD_BUILDING_WIDTHS = {
   arcade: 1.74,
   contact: 1.9,
 } as const satisfies Record<WorldStopId, number>;
+export const WORLD_BUILDING_HEIGHTS = {
+  scope: 1.55,
+  build: 1.93,
+  verify: 2.35,
+  deliver: 2.12,
+  library: 1.78,
+  practice: 1.59,
+  studio: 2.52,
+  arcade: 1.74,
+  contact: 2.2,
+} as const satisfies Record<WorldStopId, number>;
+
 export const STATION_WALL_DEPTH = 1.33;
 export const STATION_WALL_OFFSET = -0.15;
 
 export const WORLD_ISLANDS = [
-  { id: "campus", x: 0, z: 0, width: 11.9, depth: 8.4 },
-  { id: "books", x: -9.6, z: -0.85, width: 5.5, depth: 7.4 },
-  { id: "experiments", x: 9.65, z: -2.37, width: 5.75, depth: 10.44 },
-  { id: "signal", x: 0, z: 7.15, width: 6.7, depth: 4.1 },
+  { id: "campus", x: 0, z: -1.15, width: 11.9, depth: 10.7 },
+  { id: "books", x: -9.6, z: -2.15, width: 5.75, depth: 12 },
+  { id: "experiments", x: 9.65, z: -1.05, width: 5.75, depth: 13.1 },
+  { id: "signal", x: -1.85, z: 7.95, width: 10.3, depth: 5.6 },
   { id: "basin", x: -22, z: -0.25, width: 17.2, depth: 13.4 },
   { id: "terraces", x: 23.7, z: -0.25, width: 18.2, depth: 15.2 },
   { id: "observatory", x: 0, z: -15, width: 18.2, depth: 15.2 },
@@ -133,26 +161,32 @@ export const WORLD_ISLANDS = [
   { id: "orchard", x: -40, z: -0.25, width: 19, depth: 14 },
   { id: "tide-garden", x: 66, z: 25, width: 23, depth: 17 },
   { id: "arcade-court", x: 16.1, z: -14.7, width: 12.6, depth: 13.4 },
+  CITY,
+  AIRPORT,
+  CAPE,
 ] as const;
 
 export const WORLD_BRIDGES = [
-  { x: 11.05, z: -8.25, width: 3.1, depth: 3.8, raise: 0.039 },
-  { x: -6.36, z: -0.25, width: 2.75, depth: 2.55 },
-  { x: 6.4, z: -0.25, width: 2.75, depth: 2.55 },
-  { x: 0, z: 4.65, width: 2.65, depth: 2.45 },
-  { x: -12.98, z: -0.25, width: 2.3, depth: 3.25 },
-  { x: 13.45, z: -0.25, width: 3.7, depth: 3.25 },
-  { x: 0, z: -5.75, width: 3.25, depth: 5.65 },
-  { x: 0, z: 10.4, width: 3.25, depth: 4.25 },
-  { x: 0, z: -23.4, width: 4.3, depth: 5.2 },
+  { x: 11.05, z: -8.25, width: 3.7, depth: 3.8, raise: 0.039 },
+  { x: -6.36, z: -0.25, width: 2.75, depth: 3.95 },
+  { x: 6.4, z: -0.25, width: 2.75, depth: 3.95 },
+  { x: 0, z: 4.65, width: 3.9, depth: 2.45 },
+  { x: -12.98, z: -0.25, width: 2.3, depth: 4.05 },
+  { x: 13.45, z: -0.25, width: 3.7, depth: 4.05 },
+  { x: 0, z: -5.75, width: 4.56, depth: 5.65 },
+  { x: 0, z: 10.4, width: 4.56, depth: 4.25 },
+  { x: 0, z: -23.4, width: 4.85, depth: 5.2 },
   { x: 34, z: -0.25, width: 6.8, depth: 3.8 },
   { x: -30.4, z: -0.25, width: 5.8, depth: 3.8 },
+  { x: 0, z: -49, width: 6.2, depth: 19 },
+  { x: 169, z: -103, width: 24, depth: 6 },
+  { x: -102, z: -128, width: 21, depth: 5.6 },
 ] as const;
 
 export const WORLD_LIMITS = {
-  left: -66,
-  right: 83,
-  top: -57,
+  left: -150,
+  right: 242,
+  top: -209,
   bottom: 47,
 } as const;
 export const WORLD_START = {
@@ -187,29 +221,52 @@ export const NIGHT_MARKET = {
   yaw: 0,
 };
 
+// Keep the observatory landing lawn and the east quay open. These are
+// permanent buildings, with illuminated signs added after sunset.
 export const WORLD_TOWERS = [
-  [-6.5, -15.8, 1.85, 4.2, 1.65],
-  [-5.3, -18.7, 2.1, 5.3, 1.9],
-  [6.7, -17.1, 2.35, 5.8, 2.0],
-  [4.8, -19.1, 1.85, 4.8, 2.05],
-  [30, -6.2, 3.6, 5.5, 2.55],
-  [26.3, -6.4, 2.4, 6.9, 2.1],
-  [37.2, -8.4, 3.25, 6.1, 2.3],
-  [40.2, -10.1, 2.75, 8, 2.95],
-  [51.9, -8.6, 3.4, 7.4, 3.1],
-  [54, -4.4, 2.85, 5.8, 2.65],
-  [48.6, -12, 2.25, 9.7, 2.3],
-  [34.3, -50, 4.8, 14, 4.1],
-  [41, -47, 5.3, 20, 3.9],
-  [49, -50, 5.6, 15, 4.75],
-  [58, -44, 6.3, 12, 5.7],
-  [28, -44, 3.9, 9.4, 4.2],
-  [4.1, -2.95, 0.62, 3.1, 0.65],
-  [-4.8, -2.8, 0.65, 2.7, 0.72],
+  [-6.25, -15.1, 3.65, 9.52, 3.5],
+  [-5.65, -19.35, 4.25, 9.52, 3.75],
+  [6.45, -15.65, 3.95, 9.52, 3.45],
+  [5.05, -19.75, 5.05, 8.21, 3.68],
+  [29.45, -5.3, 4.78, 8.21, 3.72],
+  [24.5, -5.78, 4.25, 9.52, 3.55],
+  [37.25, -8.92, 3.8, 8.21, 3.52],
+  [40.84, -10.46, 2.8, 10.83, 3.14],
+  [52.35, -9.34, 4.6, 9.52, 4.16],
+  [53.55, -4.55, 3.78, 6.9, 3.59],
+  [50.28, -12.94, 3.12, 10.83, 2.55],
 ] as const;
+
+export const QUAY_BUILDINGS = WORLD_TOWERS.map(
+  ([x, z, width, height, depth], index) => ({
+    x,
+    z,
+    width,
+    height,
+    depth,
+    yaw: 0,
+    front: 1,
+    style: index % 4,
+    radius: Math.hypot(width, depth) * 0.5,
+  }),
+);
 
 const DAY_BUILDINGS = [
   GLASSWORKS,
+  ...FIXED_AIRPORT_OBSTACLES.map((o) => ({
+    ...o,
+    x: o.x + AIRPORT.x,
+    z: o.z + AIRPORT.z,
+  })),
+  { x: CAPE.x - 6, z: CAPE.z, width: 2.4, depth: 2.4, yaw: 0 },
+  { x: GARAGE.x, z: GARAGE.z - 2.87, width: 7, depth: 0.3, yaw: 0 },
+  ...[-1, 1].map((side) => ({
+    x: GARAGE.x + side * 3.2,
+    z: GARAGE.z,
+    width: 0.6,
+    depth: 6,
+    yaw: 0,
+  })),
   ...WORLD_STOPS.map(({ id, position: [x, , z] }) => ({
     x,
     z: z + STATION_WALL_OFFSET,
@@ -217,28 +274,26 @@ const DAY_BUILDINGS = [
     depth: id === "contact" ? 1.65 : STATION_WALL_DEPTH,
     yaw: 0,
   })),
+  ...QUAY_BUILDINGS,
 ];
-const NIGHT_BUILDINGS = [
-  ...DAY_BUILDINGS,
-  NIGHT_MARKET,
-  ...WORLD_TOWERS.map(([x, z, width, , depth]) => ({
-    x,
-    z,
-    width,
-    depth,
-    yaw: 0,
-  })),
-];
+const NIGHT_BUILDINGS = [...DAY_BUILDINGS, NIGHT_MARKET];
 const ROVER_CLEARANCE = 0.3;
+export const HELIPAD = {
+  x: AIRPORT.x + HELICOPTER.x,
+  z: AIRPORT.z + HELICOPTER.z,
+  yaw: HELICOPTER.yaw,
+};
 
-function insideBuilding(
+export function insideBuilding(
   x: number,
   z: number,
   building: (typeof DAY_BUILDINGS)[number],
+  clearance = ROVER_CLEARANCE,
 ) {
   const deltaX = x - building.x;
   const deltaZ = z - building.z;
-  if (Math.abs(deltaX) > 4 || Math.abs(deltaZ) > 4) return false;
+  const range = Math.max(building.width, building.depth) * 0.72 + clearance;
+  if (Math.abs(deltaX) > range || Math.abs(deltaZ) > range) return false;
   const cos = Math.cos(building.yaw);
   const sin = Math.sin(building.yaw);
   const alongWidth = Math.max(
@@ -249,7 +304,53 @@ function insideBuilding(
     0,
     Math.abs(deltaX * sin + deltaZ * cos) - building.depth / 2,
   );
-  return alongWidth ** 2 + alongDepth ** 2 < ROVER_CLEARANCE ** 2;
+  return alongWidth ** 2 + alongDepth ** 2 < clearance ** 2;
+}
+
+type SightPoint = { x: number; y: number; z: number };
+
+// Shorten the camera arm at the first facade, even if the camera would end
+// up on the other side of a narrow block. Test the local axes of rotated lots.
+export function clearBoomFraction(player: SightPoint, eye: SightPoint) {
+  const dx = eye.x - player.x,
+    dz = eye.z - player.z,
+    dy = eye.y - player.y;
+  const reach = Math.hypot(dx, dz);
+  let fraction = 1;
+  const buildings = player.z < -46 ? CITY_SCENE.buildings : QUAY_BUILDINGS;
+  for (const b of buildings) {
+    const x = player.x - b.x,
+      z = player.z - b.z;
+    const limit = Math.max(b.width, b.depth) * 0.72 + 0.24 + reach * fraction;
+    if (Math.abs(x) > limit || Math.abs(z) > limit) continue;
+    const c = Math.cos(b.yaw),
+      s = Math.sin(b.yaw);
+    const u = c * x - s * z,
+      v = s * x + c * z;
+    const w = b.width / 2 + 0.2,
+      d = b.depth / 2 + 0.2;
+    // Parallel rays are outside the slab or remain in it for the whole segment.
+    const du = c * dx - s * dz,
+      dv = s * dx + c * dz;
+    if (
+      (Math.abs(du) < 1e-8 && Math.abs(u) > w) ||
+      (Math.abs(dv) < 1e-8 && Math.abs(v) > d)
+    )
+      continue;
+    const tx0 = (-w - u) / (du || 1e-12),
+      tx1 = (w - u) / (du || 1e-12);
+    const tz0 = (-d - v) / (dv || 1e-12),
+      tz1 = (d - v) / (dv || 1e-12);
+    const enter = Math.max(0, Math.min(tx0, tx1), Math.min(tz0, tz1));
+    const leave = Math.min(fraction, Math.max(tx0, tx1), Math.max(tz0, tz1));
+    if (
+      enter > leave ||
+      Math.min(player.y + dy * enter, player.y + dy * leave) > b.height + 0.4
+    )
+      continue;
+    fraction = enter;
+  }
+  return fraction;
 }
 
 export const WINDWARD_COURSE = {
@@ -308,11 +409,18 @@ export const WORLD_DOCKS = [
     water: [52.2, 24.5],
     yaw: -Math.PI / 2,
   },
+  CITY_DOCK,
 ] as const;
 
 export type WorldDockId = (typeof WORLD_DOCKS)[number]["id"];
-export type WorldVehicle = "rover" | "ship";
-export type WorldDirection = "forward" | "back" | "left" | "right" | "brake";
+export type WorldVehicle = "rover" | "ship" | "jet" | "helicopter";
+export type WorldDirection =
+  | "forward"
+  | "back"
+  | "left"
+  | "right"
+  | "brake"
+  | "boost";
 export type WorldDriveInput = { throttle: number; steering: number };
 export type WorldDrivePose = {
   x: number;
@@ -333,18 +441,21 @@ export const WORLD_KEYS: Readonly<Record<string, WorldDirection>> = {
   arrowdown: "back",
   arrowleft: "left",
   arrowright: "right",
-  " ": "brake",
+  f: "brake",
+  shift: "boost",
 };
 
 export function coastline(width: number, depth: number, seed: number) {
   return Array.from({ length: 48 }, (_, index) => {
     const angle = (index / 48) * Math.PI * 2;
     const rounding = (value: number) =>
-      Math.sign(value) * Math.abs(value) ** 0.53;
+      Math.sign(value) * Math.abs(value) ** (width >= 200 ? 0.28 : 0.53);
     const variation =
-      1 +
-      0.046 * Math.sin(angle * 5 + seed) +
-      0.022 * Math.sin(angle * 9 - seed);
+      width >= 200
+        ? 1 + 0.011 * Math.sin(angle * 7 + seed)
+        : 1 +
+          0.046 * Math.sin(angle * 5 + seed) +
+          0.022 * Math.sin(angle * 9 - seed);
     return [
       rounding(Math.cos(angle)) * (width / 2) * variation,
       rounding(Math.sin(angle)) * (depth / 2) * variation,
@@ -384,18 +495,51 @@ function insideShore(x: number, z: number, shore: (typeof SHORES)[number]) {
   return inside;
 }
 
-function canWalk(x: number, z: number, afterDark: boolean) {
+export function islandAt(x: number, z: number) {
+  return SHORES.find((shore) => insideShore(x, z, shore));
+}
+
+// A helicopter away from its pad must be solid at the new site only.
+// Pass null when testing terrain under the aircraft itself.
+export function canWalk(
+  x: number,
+  z: number,
+  afterDark: boolean,
+  helicopter: typeof HELIPAD | null = HELIPAD,
+) {
+  if (
+    helicopter &&
+    Math.abs(helicopter.x - x) < 4.5 &&
+    Math.abs(helicopter.z - z) < 4.5 &&
+    insideBuilding(x, z, helicopterBody(helicopter))
+  )
+    return false;
+  if (
+    z < -50 &&
+    x >= -96 &&
+    x < 164 &&
+    (cityBlocks(x, z)?.some((block) => insideBuilding(x, z, block)) ||
+      inCanal(x, z))
+  )
+    return false;
   return (
     (WORLD_BRIDGES.some(
       (area) =>
         Math.abs(x - area.x) <= area.width / 2 + 0.08 &&
         Math.abs(z - area.z) <= area.depth / 2 - 0.06,
     ) ||
-      SHORES.some((shore) => insideShore(x, z, shore))) &&
+      islandAt(x, z) !== undefined) &&
     !(afterDark ? NIGHT_BUILDINGS : DAY_BUILDINGS).some((building) =>
       insideBuilding(x, z, building),
     )
   );
+}
+
+export function groundFor(player: { helicopter?: typeof HELIPAD }) {
+  return player.helicopter
+    ? (x: number, z: number, night: boolean) =>
+        canWalk(x, z, night, player.helicopter)
+    : canWalk;
 }
 
 export function clearRoverFromBuildings(
@@ -439,6 +583,7 @@ function canSail(x: number, z: number) {
 }
 
 export function nearbyDock({ x, z, vehicle }: WorldDrivePose) {
+  if (vehicle !== "ship" && vehicle !== "rover") return;
   const limit = vehicle === "ship" ? 3.2 : 2.1;
   return WORLD_DOCKS.find((dock) => {
     const [px, pz] = vehicle === "ship" ? dock.water : dock.land;
@@ -453,6 +598,7 @@ export function stepWorldDrive(
   analog?: WorldDriveInput,
   afterDark = false,
 ) {
+  if (player.vehicle !== "rover" && player.vehicle !== "ship") return;
   const ship = player.vehicle === "ship";
   const throttle =
     Number(directions.has("forward")) - Number(directions.has("back")) ||
@@ -542,7 +688,7 @@ export const WORLD_FINDS = [
     description:
       "Start with one person, one job, and what they need to get done. That gives a prototype something concrete to prove.",
     proof: "Tool Selector",
-    href: "/projects#tool-selector",
+    href: "/projects/tool-selector",
     position: [-1.65, 0.16, 0.65],
   },
   {
@@ -562,7 +708,7 @@ export const WORLD_FINDS = [
     description:
       "A small, repeatable input helps you check edge cases. CohortLab includes sample data you can load without using a private dataset.",
     proof: "CohortLab",
-    href: "/projects#cohortlab",
+    href: "/projects/cohortlab",
     position: [4.1, 0.16, -0.9],
   },
   {
@@ -582,7 +728,7 @@ export const WORLD_FINDS = [
     description:
       "Setup, a quick smoke test, and the steps to recover belong in the same handoff as the code.",
     proof: "Akxost OS",
-    href: "/projects#akxost-os",
+    href: "/projects/akxost-os",
     position: [1.66, 0.16, 6.65],
   },
   {
@@ -592,7 +738,7 @@ export const WORLD_FINDS = [
     description:
       "Interview Dojo keeps a record of short practice rounds so you can see what to work on next.",
     proof: "Interview Dojo",
-    href: "/projects#interview-dojo",
+    href: "/projects/interview-dojo",
     position: [-23.1, 0.16, 1.7],
   },
   {
@@ -612,7 +758,7 @@ export const WORLD_FINDS = [
     description:
       "Chrono Explorers breaks maths practice into short challenges with a clear next puzzle.",
     proof: "Chrono Explorers",
-    href: "/projects#chrono-explorers",
+    href: "/projects/chrono-explorers",
     position: [-1.35, 0.16, 20.5],
   },
   {
@@ -622,7 +768,7 @@ export const WORLD_FINDS = [
     description:
       "Patchbay lets you inspect the individual steps of an image workflow alongside its output.",
     proof: "Patchbay",
-    href: "/projects#patchbay",
+    href: "/projects/patchbay",
     position: [27.4, 0.16, 1.7],
   },
   {
@@ -672,7 +818,7 @@ export const WORLD_FINDS = [
     description:
       "The Glassworks is a sheltered place to see the lights come on around the east bank.",
     proof: "Patchbay",
-    href: "/projects#patchbay",
+    href: "/projects/patchbay",
     position: [46.5, 0.16, -8],
   },
   {
@@ -739,15 +885,13 @@ export type WorldPlaceId = WorldStopId | (typeof WORLD_FINDS)[number]["id"];
 export const WORLD_PLACES = [...WORLD_STOPS, ...WORLD_FINDS];
 
 export const WORLD_TOUR_PATH = [
-  [1.45, 7.4],
-  [1.61, 6.58],
-  [1.54, 6.1],
-  [1.26, 5.75],
-  [0.62, 5.51],
-  [0, 5.2],
-  [0, 4.15],
-  [0.12, 3.14],
-  [-1.48, 2.24],
+  [0, -5.2],
+  [0, -3.6],
+  [0, -1.4],
+  [0.55, 0.5],
+  [0.82, 2.08],
+  [0.12, 2.93],
+  [-1.48, 2.09],
   [-3.15, 2.4],
   [-4.9, 1.64],
   [-5.1, 0.29],
@@ -787,6 +931,22 @@ export const WORLD_TOUR_PATH = [
   [23.8, 0.27],
 ] as const;
 
+// Leave the forecourt and join the campus route at the north bridge.
+export const CITY_APPROACH = [
+  [GARAGE.x, GARAGE.z + 6.4],
+  [GARAGE.x, -114],
+  [-7.7, -112.28],
+  [-3, -113.04],
+  [-0.45, -112.52],
+  [0, -109],
+  [0, -96],
+  [0, -67],
+  [0, -42],
+  [0, -24],
+  [0, -12],
+  WORLD_TOUR_PATH[0],
+] as const;
+
 export const WORLD_TOUR = [
   {
     id: "scope",
@@ -795,7 +955,7 @@ export const WORLD_TOUR = [
     line: "Start with one workflow and a clear definition of done.",
     preview: {
       src: "/work-previews/tool-selector-roadmap.png",
-      position: [-1.3, 0.16, 3.4],
+      position: [-1.73, 0.16, 3.59],
       yaw: 0.74,
       screenHeight: 1.59,
       glow: "#67f8e1",
@@ -818,7 +978,7 @@ export const WORLD_TOUR = [
       position: [-0.42, 0.16, 1.31],
       yaw: 1.35,
       glow: "#6bf3ed",
-      alt: "Roamline Studio playing a sample trip with a route map and timeline",
+      alt: "Roamline playing a sample trip with a route map and timeline",
     },
   },
   {

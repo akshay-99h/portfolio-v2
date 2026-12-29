@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Reconcile two transaction CSVs in your browser. Find missing entries, amount differences, and duplicate transaction IDs.">
+    <meta name="theme-color" content="#1e2534">
+    <title>Reconcile Desk | Compare transaction CSV files</title>
+    <meta name="robots" content="noindex">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wrap brandbar">
+        <div class="brand">
+          <svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#edaa87"/>
+            <path d="M10 11h12M10 16h12M10 21h8" stroke="#402d29" stroke-width="2" stroke-linecap="round"/>
+            <path d="m19 20 2 2 4-5" stroke="#402d29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Reconcile Desk
+        </div>
+        <span>Runs in this browser</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <h1>Find what doesn’t match.</h1>
+        <p>Compare your ledger with a statement CSV. Review missing transactions, amount differences, and duplicate IDs.</p>
+      </div>
+
+      <form id="form" class="desk" novalidate>
+        <header class="section-head">
+          <div>
+            <h2>Transaction sources</h2>
+            <p>Paste two CSVs with <code>transaction_id</code> and <code>amount</code> columns.</p>
+          </div>
+          <button id="sample" class="secondary" type="button">Load sample</button>
+        </header>
+        <div class="fields">
+          <div>
+            <label for="book">Your ledger</label>
+            <textarea id="book" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="book-error"></textarea>
+            <p id="book-error" class="error" hidden></p>
+          </div>
+          <div>
+            <label for="statement">Statement</label>
+            <textarea id="statement" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="statement-error"></textarea>
+            <p id="statement-error" class="error" hidden></p>
+          </div>
+        </div>
+        <footer class="form-actions">
+          <button class="primary" type="submit">Compare transactions <span aria-hidden="true">→</span></button>
+          <button class="clear" id="clear" type="button">Clear inputs</button>
+        </footer>
+      </form>
+
+      <p id="status" class="sr-only" aria-live="polite"></p>
+      <section id="result" class="report" aria-labelledby="result-title" hidden>
+        <header class="section-head">
+          <div>
+            <h2 id="result-title" tabindex="-1">Comparison</h2>
+            <p id="summary"></p>
+          </div>
+        </header>
+        <div id="filters" class="filters" role="group" aria-label="Filter transactions"></div>
+        <div class="records">
+          <p id="empty" class="empty" hidden></p>
+          <ul id="transactions" aria-label="Transaction results"></ul>
+          <button type="button" class="secondary more" id="more" hidden>Show more results</button>
+        </div>
+      </section>
+      <details class="rules">
+        <summary>How amounts and IDs are compared</summary>
+        <p>Use one currency with two decimal places across both inputs. Enter amounts such as <code>24.50</code> or <code>-7.25</code>. Amounts use integer minor units, so comparisons do not round decimal values.</p>
+        <p>IDs are case-sensitive and keep their leading zeros. Repeated IDs are flagged for review. Nothing is uploaded or stored after reload.</p>
+      </details>
+    </main>
+  </body>
+</html>

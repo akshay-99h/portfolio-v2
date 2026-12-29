@@ -88,7 +88,16 @@ export function stepSprint(race: Sprint, dt: number) {
   }
 }
 
-type Trick = "Barrel roll" | "360 spin" | "Jump";
+type Trick =
+  | "Barrel roll"
+  | "360 spin"
+  | "Jump"
+  | "Double jump"
+  | "Front flip"
+  | "Backflip"
+  | "Side flip"
+  | "Air roll";
+
 export function freshStunt() {
   return {
     height: 0,
@@ -105,6 +114,18 @@ export function freshStunt() {
     hold: 0,
     points: 0,
     drift: 0,
+    boost: 100,
+    boosting: false,
+    rechargeDelay: 0,
+    jumpQueued: false,
+    jumps: 0,
+    fromRamp: false,
+    // Keep flight momentum in world coordinates, independent of nose direction.
+    vx: 0,
+    vz: 0,
+    dodgeStart: 0,
+    airRoll: 0,
+    nose: 0,
   };
 }
 export type Stunt = ReturnType<typeof freshStunt>;
@@ -124,7 +145,135 @@ export function approachingRamp(player: WorldDrivePose) {
   });
 }
 
-const GRAVITY = 10;
+const GRAVITY = 12.6;
+const TAU = 2 * Math.PI;
+const FLIP_SECONDS = 0.49;
+
+function launch(state: Stunt, player: WorldDrivePose, ramp: boolean) {
+  const heading = player.yaw - (player.slip ?? 0);
+  state.vx = Math.sin(heading) * player.speed;
+  state.vz = Math.cos(heading) * player.speed;
+  state.fromRamp = ramp;
+  state.flight = 0;
+  state.jumps = 1;
+  state.lift = ramp ? Math.min(4.8, player.speed * 0.5) : 5.15;
+  if (ramp) state.height = LIP;
+  state.duration =
+    (state.lift + Math.sqrt(state.lift ** 2 + 2 * GRAVITY * state.height)) /
+    GRAVITY;
+  state.trick = ramp && state.armed ? "Barrel roll" : "Jump";
+  state.message = "";
+  state.nose = ramp ? -0.23 : -0.17;
+  state.turn = state.airRoll = 0;
+  player.slip = 0;
+}
+
+function secondImpulse(
+  state: Stunt,
+  player: WorldDrivePose,
+  throttle: number,
+  turn: number,
+) {
+  state.jumps = 2;
+  state.airRoll = state.nose = state.spin = 0;
+  const magnitude = Math.hypot(turn, throttle);
+  if (magnitude < 0.32) {
+    state.trick = "Double jump";
+    state.lift = 5.75;
+    return;
+  }
+  // The second press adds momentum in the requested local direction. Angled
+  // dodges share the same impulse budget as a straight dodge.
+  const yaw = player.yaw + Math.atan2(turn, throttle);
+  state.vx += Math.sin(yaw) * 5.5;
+  state.vz += Math.cos(yaw) * 5.5;
+  state.lift = 3.4;
+  state.dodgeStart = state.flight;
+  const sideways = Math.abs(turn) > Math.abs(throttle);
+  state.turn = sideways ? -Math.sign(turn) : Math.sign(throttle);
+  state.trick = sideways
+    ? "Side flip"
+    : throttle > 0
+      ? "Front flip"
+      : "Backflip";
+}
+
+function rotation(t: number) {
+  const u = Math.max(0, Math.min(1, t));
+  return TAU * u * u * (3 - 2 * u);
+}
+
+function stepFlight(
+  state: Stunt,
+  player: WorldDrivePose,
+  dt: number,
+  turn: number,
+  brake: boolean,
+  throttle: number,
+) {
+  state.flight += dt;
+  state.height += state.lift * dt - (GRAVITY * dt * dt) / 2;
+  state.lift -= GRAVITY * dt;
+  const progress = Math.min(1, state.flight / state.duration);
+  if (
+    state.fromRamp &&
+    progress < 0.4 &&
+    state.trick === "Jump" &&
+    Math.abs(turn) > 0.35
+  ) {
+    state.trick = "360 spin";
+    state.turn = Math.sign(turn);
+  }
+  const dodge =
+    state.trick === "Side flip" ||
+    state.trick === "Front flip" ||
+    state.trick === "Backflip";
+  if (dodge) {
+    const angle =
+      state.turn * rotation((state.flight - state.dodgeStart) / FLIP_SECONDS);
+    state.roll = state.trick === "Side flip" ? angle : 0;
+    state.pitch = state.trick === "Side flip" ? 0 : angle;
+  } else if (state.trick === "Barrel roll" || state.trick === "360 spin") {
+    state.spin =
+      state.trick === "360 spin"
+        ? rotation((progress - 0.4) / 0.6) * state.turn
+        : 0;
+    state.roll = state.trick === "Barrel roll" ? rotation(progress) : 0;
+    state.pitch = -0.23 * Math.cos(progress * Math.PI);
+  } else {
+    // Pull back to pitch up. The last fraction of the descent levels the
+    // wheels, so a short tap on a touchscreen can still land cleanly.
+    const settle =
+      state.lift < 0 ? Math.max(0, Math.min(1, state.height / 0.55)) : 1;
+    const target = throttle < 0 ? throttle * 1.35 : throttle * 0.52;
+    state.nose += (target - state.nose) * (1 - Math.exp(-dt * 5.5));
+    state.pitch = state.nose * settle;
+    if (brake) state.airRoll -= turn * dt * 9.4;
+    if (Math.abs(state.airRoll) >= TAU) state.trick = "Air roll";
+    const nearestTurn = Math.round(state.airRoll / TAU) * TAU;
+    state.roll = nearestTurn + (state.airRoll - nearestTurn) * settle;
+  }
+  if (state.height > 0) return;
+
+  const reward =
+    state.trick === "Jump" ? 100 : state.trick === "Double jump" ? 175 : 350;
+  state.points += reward;
+  state.message = `${state.trick}  +${reward}`;
+  state.hold = 1.7;
+  state.armed = false;
+  state.height = state.pitch = state.roll = state.spin = state.duration = 0;
+  state.lift = state.jumps = state.flight = 0;
+
+  // Convert the actual incoming trajectory into forward or reverse rolling
+  // speed. A sideways landing scrubs speed and leaves a brief tyre slide.
+  const forward =
+    state.vx * Math.sin(player.yaw) + state.vz * Math.cos(player.yaw);
+  const across =
+    state.vx * Math.cos(player.yaw) - state.vz * Math.sin(player.yaw);
+  const direction = forward < 0 ? -1 : 1;
+  player.speed = direction * Math.hypot(forward, across * 0.45);
+  player.slip = -Math.atan2(across * direction, Math.abs(forward)) * 0.55;
+}
 
 export function stepStunt(
   state: Stunt,
@@ -132,34 +281,18 @@ export function stepStunt(
   dt: number,
   turn: number,
   brake: boolean,
+  throttle = 0,
 ) {
   state.hold = Math.max(0, state.hold - dt);
   if (!state.hold) state.message = "";
+  if (state.jumpQueued) {
+    state.jumpQueued = false;
+    if (!state.duration) launch(state, player, false);
+    else if (state.jumps === 1 && state.flight < 1.2)
+      secondImpulse(state, player, throttle, turn);
+  }
   if (state.duration) {
-    state.flight += dt;
-    const progress = Math.min(1, state.flight / state.duration);
-    if (progress < 0.4 && state.trick === "Jump" && Math.abs(turn) > 0.35) {
-      state.trick = "360 spin";
-      state.turn = Math.sign(turn);
-    }
-    const start = state.trick === "360 spin" ? 0.4 : 0.03;
-    const u = Math.max(0, (progress - start) / (1 - start));
-    const angle = Math.PI * 2 * u * u * (3 - 2 * u);
-    state.roll = state.trick === "Barrel roll" ? angle : 0;
-    state.spin = state.trick === "360 spin" ? angle * state.turn : 0;
-    state.height = Math.max(
-      0,
-      LIP + state.lift * state.flight - (GRAVITY * state.flight ** 2) / 2,
-    );
-    state.pitch = -0.23 * Math.cos(progress * Math.PI);
-    if (progress === 1) {
-      const reward = state.trick === "Jump" ? 100 : 350;
-      state.points += reward;
-      state.message = `${state.trick}  +${reward}`;
-      state.hold = 1.7;
-      state.height = state.pitch = state.roll = state.spin = state.duration = 0;
-      state.armed = false;
-    }
+    stepFlight(state, player, dt, turn, brake, throttle);
     return;
   }
   if (Math.abs(player.slip ?? 0) > 0.13 && player.speed > 2) {
@@ -182,11 +315,7 @@ export function stepStunt(
     state.height = Math.max(0, 1 - along / LENGTH) * LIP;
     state.pitch = -0.23 * Math.min(1, state.height * 6);
   } else if (state.height > LIP * 0.8 && player.speed > 3.6) {
-    state.lift = player.speed * 0.5;
-    state.duration =
-      (state.lift + Math.sqrt(state.lift ** 2 + 2 * GRAVITY * LIP)) / GRAVITY;
-    state.flight = 0;
-    state.trick = state.armed ? "Barrel roll" : "Jump";
+    launch(state, player, true);
   } else {
     state.height = Math.max(0, state.height - dt * 3);
     state.pitch = 0;

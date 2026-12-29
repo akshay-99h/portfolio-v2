@@ -1,0 +1,210 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+}
+
+.preview {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--signal);
+  border-radius: 0.55rem;
+  padding-inline: 0.85rem;
+  background: var(--card);
+  color: var(--signal);
+  font-size: 0.88rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.preview:hover {
+  background: var(--accent);
+}
+
+.preview svg {
+  flex: none;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.35rem;
+}
+
+.filters button {
+  min-height: 44px;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.36rem;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 0.87rem;
+}
+
+.filters button:hover {
+  color: var(--foreground);
+  border-color: var(--signal);
+}
+
+.filters button[aria-pressed="true"] {
+  border-color: var(--signal);
+  background: var(--accent);
+  color: var(--foreground);
+  font-weight: 680;
+}
+
+.feature {
+  margin-top: clamp(1.6rem, 4.6vw, 4rem);
+}
+
+.category {
+  margin-top: clamp(1.5rem, 3.8vw, 3.2rem);
+}
+
+.category > h2 {
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+  font-size: clamp(1.32rem, 2.4vw, 1.85rem);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.demos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 4vw, 3rem);
+}
+.demos li {
+  display: grid;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+.demos a {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: clamp(0.75rem, 1.6vw, 1.15rem);
+  padding: 1rem 0.3rem 1rem 0;
+}
+.demos img {
+  flex: none;
+  width: clamp(5rem, 8vw, 7rem);
+  height: auto;
+  aspect-ratio: 1.69;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: 0.35rem;
+}
+.demos span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.demos strong {
+  font-size: 1.09rem;
+  line-height: 1.2;
+  font-weight: 680;
+  letter-spacing: -0.017em;
+}
+.demos a:is(:hover, :focus-visible) strong {
+  color: var(--signal);
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+.demos small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  margin-top: 0.2rem;
+}
+.demos svg {
+  flex: none;
+  color: var(--signal);
+}
+@media (max-width: 53rem) {
+  .demos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 23rem) {
+  .demos img {
+    width: 4.1rem;
+  }
+  .demos a {
+    gap: 0.55rem;
+  }
+}
+
+.filterSummary {
+  display: flex;
+  align-items: center;
+  margin-top: 0.85rem;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.filterSummary button {
+  cursor: pointer;
+}
+.condensedFilter {
+  display: none;
+  max-width: 100%;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  font-size: 1rem;
+}
+@media (max-width: 43rem) {
+  .filters {
+    display: none;
+  }
+  .condensedFilter {
+    display: block;
+  }
+  .filterSummary {
+    margin-top: 1rem;
+  }
+  .filterSummary output {
+    margin-inline-start: auto;
+  }
+}
+
+.category h2,
+.demos li {
+  scroll-margin-top: calc(var(--site-nav-height, 4.5rem) + 1rem);
+}
+.demos li:target {
+  background: var(--accent);
+}
+.demos a:focus-visible,
+.condensedFilter:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demos svg,
+  .demos img {
+    transition: transform 170ms ease;
+  }
+  .demos a:is(:hover, :focus-visible) svg {
+    transform: translateX(0.25rem);
+  }
+  .demos a:is(:hover, :focus-visible) img {
+    transform: scale(1.04);
+  }
+}
+.browse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(1rem, 3vw, 2rem);
+  border-top: 1px solid var(--border);
+}

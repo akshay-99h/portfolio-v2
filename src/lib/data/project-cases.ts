@@ -1,9 +1,12 @@
-import { CASE_STUDIES } from "./case-studies";
-import { isGameDemo } from "./game-demos";
-import { projectCaseSlug } from "./project-case-path";
-import { PROJECT_WALKTHROUGHS } from "./project-walkthroughs";
-import { PROJECTS } from "./projects";
-import { WORK_PREVIEWS } from "./work-catalog";
+import { CASE_STUDIES } from "./case-studies.ts";
+import { isGameDemo } from "./game-demos.ts";
+import { projectCaseSlug } from "./project-case-path.ts";
+import {
+  hasWalkthrough,
+  PROJECT_WALKTHROUGHS,
+} from "./project-walkthroughs.ts";
+import { PROJECTS } from "./projects.ts";
+import { WORK_PREVIEWS } from "./work-catalog.ts";
 
 const projects = new Map(PROJECTS.map((project) => [project.slug, project]));
 const previews = new Map<string, (typeof WORK_PREVIEWS)[number]>(
@@ -20,9 +23,9 @@ export const PROJECT_CASES = [
   const fullStudy = existing.get(slug);
   const project = projects.get(projectSlug);
   const preview = previews.get(projectSlug);
-  const walkthrough = PROJECT_WALKTHROUGHS[projectSlug];
-  if (!walkthrough)
+  if (!hasWalkthrough(projectSlug))
     throw new Error(`Missing project walkthrough for ${projectSlug}`);
+  const walkthrough = PROJECT_WALKTHROUGHS[projectSlug];
 
   const screenshot =
     fullStudy?.screenshot ??
@@ -49,12 +52,6 @@ export const PROJECT_CASES = [
       walkthrough.decisions.map(([title, detail]) => ({ title, detail })),
     artifact: fullStudy?.artifact,
     walkthrough,
-    builtInDemo:
-      preview && "demo" in preview
-        ? preview.demo
-        : projectSlug === "akxost-studio"
-          ? "/world"
-          : undefined,
   };
 });
 
@@ -68,7 +65,14 @@ export function projectMetadata(
 ) {
   const isDemo = view === "demo";
   const url = `/projects/${study.slug}${isDemo ? "/demo" : ""}`;
-  const title = isDemo ? `${study.name} Demo` : study.name;
+  const ownPortfolio = study.projectSlug === "akxost";
+  const title = ownPortfolio
+    ? isDemo
+      ? "AKXOST World | Demo"
+      : "AKXOST | Interactive Portfolio"
+    : isDemo
+      ? `${study.name} Demo`
+      : study.name;
   const description = !isDemo
     ? study.summary
     : isGameDemo(study.projectSlug)
@@ -89,12 +93,12 @@ export function projectMetadata(
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: "AKXOST Studio",
+          alt: "AKXOST",
         },
       ];
 
   return {
-    title,
+    title: ownPortfolio ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, type: "website" as const, images },

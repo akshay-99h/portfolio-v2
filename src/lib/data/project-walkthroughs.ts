@@ -12,26 +12,27 @@ type Walkthrough = {
   ];
 };
 
-export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
-  "akxost-studio": {
+export const PROJECT_WALKTHROUGHS = {
+  akxost: {
     challenge:
       "A client should be able to assess the work and reach the developer quickly. Visitors who want to explore should also have a reason to stay and see how the portfolio was built.",
     decisions: [
       [
-        "Start the tour on the landing page",
-        "The hero cube assembles and becomes a rover as scrolling starts. Project screenshots appear on monitors in the world.",
+        "Let visitors choose game mode",
+        "Scrolling follows the driver into the car, then moves past project screenshots on monitors in the city.",
       ],
       [
         "Keep navigation available during play",
         "Give Work and Contact persistent links while offering a free-drive mode with keyboard and touch controls.",
       ],
     ],
-    title: "Follow the cube and take the wheel",
-    setup: "Open Studio World at the top and begin scrolling from the hero.",
+    title: "Take the wheel in AKXOST World",
+    setup:
+      "Scroll inside the scene to follow the driver. At the end, take the wheel or head to the airport for a flight.",
     choices: [
       [
         "Follow the guided tour",
-        "Watch the cube assemble, drop, and become the rover as the camera follows it through the world.",
+        "Scroll to board the car and follow the route past five stages of software delivery.",
       ],
       [
         "Explore freely",
@@ -81,7 +82,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Enroll, check in, and review",
     setup:
-      "Use four fictional enrollment samples, run a sample scan, and see when the ERP records an attendance entry.",
+      "Record a shift for Sam Rao, review a scan that didn’t match, and download the attendance register.",
     choices: [
       [
         "Scan the enrolled employee",
@@ -107,7 +108,8 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
     title: "Inspect a runtime snapshot",
-    setup: "A local sample snapshot shows reflection as its active stage.",
+    setup:
+      "Replay a sample cycle. Step through the roles, inspect the memory layers and check the registered tool.",
     choices: [
       [
         "Inspect the active stage",
@@ -134,7 +136,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Find a ride from PG2",
     setup:
-      "Filter a fictional ride feed and request a seat. The request stays pending until a driver accepts it.",
+      "Request a seat, then switch to the driver view to approve it. All rides and passengers are fictional.",
     choices: [
       [
         "Compare departures",
@@ -142,7 +144,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
       [
         "Check a seat request",
-        "In the sample, request a seat and check the pending request count.",
+        "Approve or decline a request as the driver. Return to the rider view to see the new status or release your seat.",
       ],
     ],
   },
@@ -161,15 +163,15 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Set up a creator profile",
     setup:
-      "A sample creator has links for a portfolio, a newsletter, and a contact page.",
+      "Add a link, change the order and try a theme. Select a link in the preview to inspect its address without leaving this page.",
     choices: [
       [
         "Put the portfolio first",
-        "Preview order: Portfolio, Newsletter, Contact. The featured work becomes the first destination.",
+        "Move Portfolio to the top and select it in the preview to see which address a visitor would open.",
       ],
       [
         "Put enquiries first",
-        "Preview order: Contact, Portfolio, Newsletter. The page now starts with a way to reach the creator.",
+        "Move Contact to the top and save the draft in this browser. Reset the demo to clear the saved board.",
       ],
     ],
   },
@@ -188,7 +190,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Prepare for a sample service enquiry",
     setup:
-      "A fictional applicant wants to ask about correcting a name on a record.",
+      "Choose a fictional request and work through the steps to prepare a question for the issuing office.",
     choices: [
       [
         "Prepare the enquiry",
@@ -213,9 +215,9 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "Switch among 8, 16, and 32 zones while preserving the plan and its orientation.",
       ],
     ],
-    title: "Read the same plan at two scales",
+    title: "Align a floor plan with north",
     setup:
-      "A sample floor plan has a marked entrance and a fixed north reference.",
+      "Rotate north or change the number of zones to see where the entrance falls.",
     choices: [
       [
         "Show 8 zones",
@@ -269,7 +271,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Play the 2026 sample trip",
     setup:
-      "Scrub or play a fictional 2026 route through five stops. No location file is needed.",
+      "Play a five-stop journey, jump to a city or follow the route. The sample runs on an offline map.",
     choices: [
       [
         "Scrub the timeline",
@@ -277,7 +279,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
       [
         "Preview the film",
-        "Play from an earlier point and compare the continuous camera motion with what you saw while scrubbing.",
+        "Choose a speed and export the trip. Browsers without video recording can save the current frame.",
       ],
     ],
   },
@@ -296,7 +298,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Triage a sample change",
     setup:
-      "The sample diff updates a permission check, a focused test, and a README.",
+      "Use DiffGuard’s scoring model to see how the size of a change and a nearby test affect review priority.",
     choices: [
       [
         "Inspect the permission check",
@@ -323,7 +325,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Read a weekly retention report",
     setup:
-      "In the sample, 25 people first used the service in one week and 15 returned the following week.",
+      "Compare return rates and revenue across six groups. You can also open a local events CSV and download the report.",
     choices: [
       [
         "Read Week 1 retention",
@@ -349,7 +351,8 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
     title: "Compare two delivery briefs",
-    setup: "A small team needs to ship a searchable product directory.",
+    setup:
+      "Pick hosting, team language and search requirements to change the example stack for a product directory.",
     choices: [
       [
         "Prioritize a fast managed rollout",
@@ -376,7 +379,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Follow a property enquiry",
     setup:
-      "A renter wants a two-bedroom place in Bengaluru and has a fixed monthly budget.",
+      "Shortlist Bengaluru rentals, open the shortlist in the broker desk and schedule a sample callback.",
     choices: [
       [
         "Shortlist a matching property",
@@ -403,7 +406,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Balance a café rota",
     setup:
-      "Five staff members cover opening and closing shifts. Two are unavailable on Tuesday.",
+      "Toggle who can work on Tuesday. This five-day example balances closing shifts first, then total hours.",
     choices: [
       [
         "Inspect Tuesday coverage",
@@ -430,7 +433,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review a proposed file edit",
     setup:
-      "A sample session proposes replacing an outdated command in a project README.",
+      "Edit the proposed line and approve or reject it. The README lives only in this sample.",
     choices: [
       [
         "Review the proposed change",
@@ -483,11 +486,11 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review a shipment API update",
     setup:
-      "The new sample contract adds an optional response field and removes a previously supported operation.",
+      "Compare the two shipment specs. Find the new warehouse requirement, the removed label endpoint and the added tracking route.",
     choices: [
       [
-        "Inspect the added field",
-        "The optional field is additive. Check any consumers that assume a fixed response shape.",
+        "Inspect the new parameter",
+        "The warehouse query parameter is now required. Existing list requests need to supply it.",
       ],
       [
         "Inspect the removed operation",
@@ -510,7 +513,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Practice a concurrency explanation",
     setup:
-      "The practice question asks how two workers can safely update the same counter.",
+      "Answer three questions about two workers updating the same counter. Review your answers at the end.",
     choices: [
       [
         "Explain atomicity",
@@ -534,7 +537,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Prepare a sample invoice",
     setup:
-      "A fictional client is invoiced for three hours of work at ₹2,000 an hour.",
+      "Edit the services for Ridge Works, check the A4 preview, then follow the invoice from draft to payment.",
     choices: [
       [
         "Check the draft preview",
@@ -561,14 +564,14 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review a payout mismatch",
     setup:
-      "Transaction 204 appears as ₹2,400 in one export and ₹2,350 in the other. Transaction 205 appears twice in the first export.",
+      "Compare the two CSVs and filter the results. Look for the difference on T-1042 and the duplicate entries for T-1045.",
     choices: [
       [
-        "Review transaction 204",
-        "It matches by ID and differs by ₹50. Compare the original records to resolve the amount.",
+        "Review transaction T-1042",
+        "It matches by ID and differs by 5.00. Compare the original records to resolve the amount.",
       ],
       [
-        "Review transaction 205",
+        "Review transaction T-1045",
         "It has a duplicate ID. Resolve the repeated entry before treating it as a one-to-one match.",
       ],
     ],
@@ -588,7 +591,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Review an image workflow",
     setup:
-      "A sample workflow has a source image, a generation step, and an upscale step.",
+      "Recolour the jar and compare the result with the source. Run the next step to render a larger version.",
     choices: [
       [
         "Inspect the generation output",
@@ -663,7 +666,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Read a simulated backtest",
     setup:
-      "The sample report starts at 100, displays a low of 93, and ends at 104.",
+      "Start at 100 and follow six simulated sessions. Adjust the cost to compare gross and net values.",
     choices: [
       [
         "Inspect the equity sequence",
@@ -690,7 +693,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Build a sample newsletter issue",
     setup:
-      "The inbox has a relevant release story and a separate commentary piece.",
+      "Filter three stories by score, add them in reading order and preview the newsletter.",
     choices: [
       [
         "Add the release to the draft",
@@ -743,7 +746,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Read a repair verification",
     setup:
-      "The sample benchmark starts with four findings and verifies two repairs in a repeat scan.",
+      "Filter four findings by directory and compare the original report with the repeat scan.",
     choices: [
       [
         "Inspect the repair result",
@@ -770,7 +773,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Plan practice on a busy day",
     setup:
-      "A longer session was planned, but today's sample calendar leaves only 25 minutes.",
+      "Pick a topic, set a time budget and tick off each task. A longer session adds a second exercise and a review.",
     choices: [
       [
         "Use the 25-minute window",
@@ -797,7 +800,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Build a collection of prompts",
     setup:
-      "Search the sample library and save a few prompts for a conversation.",
+      "Choose a collection or search for a topic. Save your favorites and bring them together in a short deck.",
     choices: [
       [
         "Browse a collection",
@@ -824,7 +827,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Find a profile prompt or caption",
     setup:
-      "Search by topic or phrase, then save a profile prompt or caption that fits.",
+      "Filter by purpose, then edit a caption or profile line and save your version.",
     choices: [
       [
         "Search for a topic",
@@ -851,7 +854,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Start a conversation in Spark",
     setup:
-      "Browse fictional sample questions for couples and save one to use together.",
+      "Pick a topic and take turns with one question at a time. Save the ones you’d like to revisit.",
     choices: [
       [
         "Choose a topic",
@@ -878,7 +881,7 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
     ],
     title: "Find a conversation starter for friends",
     setup:
-      "Search sample conversation starters and save one for your next get-together.",
+      "Choose a setting, find an opener and reveal a follow-up to keep the conversation going.",
     choices: [
       [
         "Browse Friends",
@@ -1117,17 +1120,17 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "Make the expert enquiry available after readers have found the relevant product area.",
       ],
     ],
-    title: "Find an entry point in the sample directory",
+    title: "Build a product shortlist",
     setup:
-      "Try two entry points in a sample product directory to see where each leads.",
+      "Search the ZenIMF directory and prepare one enquiry across multiple product categories.",
     choices: [
       [
         "Browse insurance categories",
-        "Compare the site’s descriptions of the available cover categories before opening an expert enquiry.",
+        "Select a category and add a product to the enquiry shortlist.",
       ],
       [
         "Browse loan or investment categories",
-        "Review how the site groups the products and where the information or enquiry continues.",
+        "Switch categories and preview the combined enquiry without sending it.",
       ],
     ],
   },
@@ -1144,9 +1147,9 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "Keep programme details and registration pathways within reach of the relevant audience pages.",
       ],
     ],
-    title: "Find the foundation’s intake pathway",
+    title: "Find a programme",
     setup:
-      "Compare the foundation’s programme and intake paths in this sample.",
+      "Choose a path for a worker, a household or a trainee and preview an enquiry without sharing personal details.",
     choices: [
       [
         "Read about the programmes",
@@ -1155,6 +1158,33 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       [
         "Find the registration path",
         "The registration path leads to a public intake form. The sample uses no personal information.",
+      ],
+    ],
+  },
+  shipcouriers: {
+    challenge:
+      "Senders need to see how parcel details affect the quote before they choose a service and provide collection details.",
+    decisions: [
+      [
+        "Quote the parcel first",
+        "Collect the route and package details once so every service can be compared for the same shipment.",
+      ],
+      [
+        "Carry the selection into booking",
+        "Keep the service, route and price together when moving from a quote to collection and payment.",
+      ],
+    ],
+    title: "Compare delivery quotes",
+    setup:
+      "Change the destination or weight, pick a service and preview the booking. Rates and delivery estimates are fictional.",
+    choices: [
+      [
+        "Compare services",
+        "A change to the parcel weight updates both quotes. The selected service stays visible.",
+      ],
+      [
+        "Review the booking",
+        "Check the final route and service. Go back to edit the parcel without entering payment details.",
       ],
     ],
   },
@@ -1171,9 +1201,9 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
         "The portfolio walkthrough uses a fictional order queue with illustrative actions.",
       ],
     ],
-    title: "Work through an illustrative order queue",
+    title: "Manage a delivery queue",
     setup:
-      "This sample recreates a common food delivery admin task with fictional orders.",
+      "Follow a delayed order from kitchen to courier. Archive delivered orders to clear the queue. All orders are fictional.",
     choices: [
       [
         "Review the delayed sample order",
@@ -1185,4 +1215,10 @@ export const PROJECT_WALKTHROUGHS: Record<string, Walkthrough> = {
       ],
     ],
   },
-};
+} satisfies Record<string, Walkthrough>;
+
+export type ProjectSlug = keyof typeof PROJECT_WALKTHROUGHS;
+
+export function hasWalkthrough(slug: string): slug is ProjectSlug {
+  return Object.hasOwn(PROJECT_WALKTHROUGHS, slug);
+}

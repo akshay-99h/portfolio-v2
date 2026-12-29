@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/header";
 import { TechStackSection } from "@/components/sections/tech-stack";
 
 const DESCRIPTION =
-  "What Akshay usually builds: customer-facing products, backend and product systems, internal tools, and launch reliability — plus the stack usually behind them.";
+  "What we usually build: customer-facing products, backend and product systems, internal tools, and launch reliability — plus the stack usually behind them.";
 
 export const metadata: Metadata = {
   title: "Tech",

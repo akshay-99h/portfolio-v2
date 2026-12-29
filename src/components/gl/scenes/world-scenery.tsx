@@ -1,8 +1,8 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
-import { type Group, type InstancedMesh, Object3D, type Texture } from "three";
+import { useRef } from "react";
+import type { Group } from "three";
 import {
   EAST_BANK_STREETS,
   GLASSWORKS,
@@ -10,7 +10,6 @@ import {
 } from "@/lib/data/developer-world";
 import type { WorldTheme } from "@/lib/data/world-themes";
 import { EastBank } from "./east-bank";
-import { skyMapping } from "./world-sky";
 
 type Point = [number, number, number];
 
@@ -163,38 +162,38 @@ function CityStreets() {
           key={x}
           at={[x - 43.7, 0.018, z + 0.25]}
           size={[width, 0.036, depth]}
-          color="#586d83"
+          color="#474b4e"
         />
       ))}
       <Solid
         at={[1.05, 0.041, 1.61]}
         size={[17.6, 0.057, 0.11]}
-        color="#7198ad"
+        color="#aea998"
       />
       <Solid
         at={[-4.3, 0.041, -1.61]}
         size={[5.6, 0.057, 0.11]}
-        color="#7198ad"
+        color="#aea998"
       />
-      <Solid at={[5.8, 0.041, -1.61]} size={[8, 0.057, 0.11]} color="#7198ad" />
+      <Solid at={[5.8, 0.041, -1.61]} size={[8, 0.057, 0.11]} color="#aea998" />
       {[-1, 1].map((side) => (
         <group key={side}>
           <Solid
             at={[side * 1.62, 0.041, -5.98]}
             size={[0.11, 0.057, 8.78]}
-            color="#7198ad"
+            color="#aea998"
           />
           {[-5.0, 3.7, 8.0].map((x) => (
             <group key={x} position={[x, 0, side * 1.79]}>
               <Solid
-                at={[0, 0.57, 0]}
-                size={[0.085, 1.14, 0.085]}
+                at={[0, 1.37, 0]}
+                size={[0.065, 2.74, 0.065]}
                 color="#34485c"
               />
               <Solid
-                at={[0, 1.15, side * -0.16]}
+                at={[0, 2.75, side * -0.19]}
                 size={[0.12, 0.07, 0.4]}
-                color="#74f8e8"
+                color="#fbe8c3"
                 lit
               />
               <mesh
@@ -218,7 +217,7 @@ function CityStreets() {
           key={x}
           at={[x, 0.043, 0]}
           size={[0.72, 0.01, 0.051]}
-          color="#93e6d6"
+          color="#d8d4c6"
           lit
         />
       ))}
@@ -235,88 +234,9 @@ function CityStreets() {
   );
 }
 
-// Scale the facade grid in world units so windows stay the same size on
-// large and small towers. Every building shares a single box and material.
-function NightCity({ panorama }: { panorama: Texture }) {
-  const towers = useRef<InstancedMesh>(null);
-  const uniforms = useMemo(
-    () => ({
-      panorama: { value: panorama },
-      skylineScale: { value: 2.6 },
-    }),
-    [panorama],
-  );
-  useLayoutEffect(() => {
-    const mesh = towers.current;
-    if (!mesh) return;
-    const transform = new Object3D();
-    WORLD_TOWERS.forEach(([x, z, width, height, depth], i) => {
-      transform.position.set(x, 0.16 + height / 2, z);
-      transform.scale.set(width, height, depth);
-      transform.updateMatrix();
-      mesh.setMatrixAt(i, transform.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, []);
+function NightCity() {
   return (
     <>
-      <CityStreets />
-      <instancedMesh
-        ref={towers}
-        args={[undefined, undefined, WORLD_TOWERS.length]}
-        castShadow
-      >
-        <boxGeometry />
-        <shaderMaterial
-          uniforms={uniforms}
-          vertexShader={`
-            varying vec3 wall;
-            varying vec3 world;
-            varying vec2 grid;
-            void main(){
-              wall = normal;
-              vec3 span = vec3(instanceMatrix[0].x,instanceMatrix[1].y,instanceMatrix[2].z);
-              float width = abs(normal.x) > .5 ? span.z : span.x;
-              grid = uv * max(vec2(1.),floor(vec2(width/.21, span.y/.35)));
-              vec4 p = modelMatrix * instanceMatrix * vec4(position,1.);
-              world = p.xyz;
-              gl_Position = projectionMatrix * viewMatrix * p;
-            }
-          `}
-          fragmentShader={`
-            ${skyMapping}
-            varying vec3 wall;
-            varying vec3 world;
-            varying vec2 grid;
-            float room(vec2 p){
-              vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
-              q += dot(q,q.yzx+33.33);
-              return fract((q.x+q.y)*q.z);
-            }
-            void main(){
-              vec3 view = normalize(world-cameraPosition);
-              vec3 glass = skyColor(reflect(view,wall)) * (.13 + .42*pow(1.-abs(dot(view,wall)),3.));
-              vec2 cell = floor(grid);
-              float seed = dot(world,wall);
-              float office = room(vec2(floor(cell.x/3.),cell.y)+seed);
-              float brightness = room(cell+seed);
-              vec2 pane = fract(grid);
-              vec2 border = min(pane,1.-pane);
-              vec2 aa = max(vec2(.001), .5*fwidth(grid));
-              vec2 mask = smoothstep(vec2(.045,.13)-aa,vec2(.045,.13)+aa,border);
-              float lights = smoothstep(.5,.68,office) * (.08+.75*brightness*brightness);
-              vec3 tint = office>.8 ? vec3(1.,.68,.39) : vec3(.42,.77,1.);
-              vec3 interior = lights*tint*(.35+.65*pane.y);
-              vec3 frame = vec3(.009,.018,.032);
-              vec3 color = mix(frame, glass+interior+vec3(.002,.01,.019), mask.x*mask.y);
-              if(abs(wall.y)>.5) color=frame;
-              gl_FragColor = vec4(mix(color,vec3(.045,.098,.145), smoothstep(21.,90.,length(world-cameraPosition))),1.);
-              #include <colorspace_fragment>
-            }
-          `}
-        />
-      </instancedMesh>
       {WORLD_TOWERS.map(([x, z, width, height, depth], index) => (
         <group key={x} position={[x, 0.16, z]}>
           <Solid
@@ -390,16 +310,11 @@ function FestiveTree({ at, scale }: { at: Point; scale: number }) {
   );
 }
 
-export function WorldScenery({
-  theme,
-  panorama,
-}: {
-  theme: WorldTheme;
-  panorama: Texture;
-}) {
+export function WorldScenery({ theme }: { theme: WorldTheme }) {
   return (
     <>
-      {theme.id === "night" && <NightCity panorama={panorama} />}
+      <CityStreets />
+      {theme.id === "night" && <NightCity />}
       {theme.id === "christmas" && (
         <>
           <FestiveTree at={[4.5, 0.16, 2.9]} scale={1} />

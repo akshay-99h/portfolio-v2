@@ -8,38 +8,15 @@ import {
   Check,
   ScanFace,
 } from "lucide-react";
-import { useState } from "react";
+import { useReducer, useState } from "react";
+import {
+  emptyDay,
+  exportRegister,
+  recordScan,
+  times,
+} from "@/components/project-demos/attendance";
+import { downloadFile } from "@/components/project-demos/download";
 import styles from "./project-demo.module.css";
-
-export function ProjectScenario({
-  choices,
-}: {
-  choices: readonly (readonly [string, string])[];
-}) {
-  const [choice, setChoice] = useState<number | null>(null);
-
-  return (
-    <section className={styles.demo} aria-labelledby="sample-heading">
-      <h2 id="sample-heading">Interactive sample</h2>
-      <p>Choose an action to see how the example plays out.</p>
-      <div className={styles.actions}>
-        {choices.map(([label], index) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={choice === index}
-            onClick={() => setChoice(index)}
-          >
-            {label} <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        ))}
-      </div>
-      <output className={styles.result}>
-        {choice !== null && choices[choice][1]}
-      </output>
-    </section>
-  );
-}
 
 const angles = [
   { label: "Straight on", Icon: ScanFace },
@@ -50,8 +27,7 @@ const angles = [
 
 export function EmployeeAttendanceDemo() {
   const [captured, setCaptured] = useState<string[]>([]);
-  const [scan, setScan] = useState<"match" | "review" | null>(null);
-  const [checkedIn, setCheckedIn] = useState(false);
+  const [day, dispatch] = useReducer(recordScan, emptyDay);
   const enrolled = captured.length === angles.length;
 
   return (
@@ -95,11 +71,7 @@ export function EmployeeAttendanceDemo() {
         <button
           type="button"
           disabled={!enrolled}
-          aria-pressed={scan === "match"}
-          onClick={() => {
-            setScan("match");
-            setCheckedIn(true);
-          }}
+          onClick={() => dispatch("match")}
         >
           Scan the enrolled employee{" "}
           <ArrowDownRight size={16} aria-hidden="true" />
@@ -107,59 +79,93 @@ export function EmployeeAttendanceDemo() {
         <button
           type="button"
           disabled={!enrolled}
-          aria-pressed={scan === "review"}
-          onClick={() => setScan("review")}
+          onClick={() => dispatch("unknown")}
         >
           Scan an unknown person <ArrowDownRight size={16} aria-hidden="true" />
         </button>
       </div>
-      <output className={styles.result}>
-        {scan === "match" && (
-          <strong>Match found. The check-in is in the register.</strong>
-        )}
-        {scan === "review" && (
-          <>
-            <strong>Needs review</strong>
-            The scan could not be linked to an enrolled employee. This attempt
-            creates no attendance entry.
-          </>
-        )}
-      </output>
-      <h2>3. Check the ERP register</h2>
-      {checkedIn ? (
-        <dl className={styles.register}>
-          <div>
-            <dt>Employee</dt>
-            <dd>Sam Rao</dd>
+      <output className={styles.result}>{day.notice}</output>
+      <h2>3. ERP register · 9 Apr 2026</h2>
+      {day.events.length ? (
+        <>
+          {day.events.map((event) => (
+            <dl className={styles.register} key={event}>
+              <div>
+                <dt>Employee</dt>
+                <dd>Sam Rao</dd>
+              </div>
+              <div>
+                <dt>Employee ID</dt>
+                <dd>EMP-104</dd>
+              </div>
+              <div>
+                <dt>Event</dt>
+                <dd>{event}</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>{times[event]}</dd>
+              </div>
+            </dl>
+          ))}
+          <div className={styles.actions}>
+            {day.events.length === 1 && (
+              <button type="button" onClick={() => dispatch("checkout")}>
+                Check out Sam
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                downloadFile(
+                  new Blob([exportRegister(day)], {
+                    type: "text/csv;charset=utf-8",
+                  }),
+                  "attendance-2026-04-09.csv",
+                )
+              }
+            >
+              Download register CSV
+            </button>
           </div>
-          <div>
-            <dt>Employee ID</dt>
-            <dd>EMP-104</dd>
-          </div>
-          <div>
-            <dt>Event</dt>
-            <dd>Check-in</dd>
-          </div>
-          <div>
-            <dt>Time</dt>
-            <dd>09:02</dd>
-          </div>
-        </dl>
+        </>
       ) : (
         <p>Matched check-ins will appear here.</p>
       )}
-      {(captured.length > 0 || scan) && (
-        <button
-          className={styles.reset}
-          type="button"
-          onClick={() => {
-            setCaptured([]);
-            setScan(null);
-            setCheckedIn(false);
-          }}
-        >
-          Reset sample
-        </button>
+      <h2>Review queue · {day.review === "Pending" ? 1 : 0} pending</h2>
+      {day.review ? (
+        <>
+          <dl className={styles.register}>
+            <div>
+              <dt>Case</dt>
+              <dd>REV-017</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd>09:15</dd>
+            </div>
+            <div>
+              <dt>Reason</dt>
+              <dd>No match</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{day.review}</dd>
+            </div>
+          </dl>
+          {day.review === "Pending" && (
+            <div className={styles.actions}>
+              <button type="button" onClick={() => dispatch("escalate")}>
+                Flag for supervisor
+              </button>
+              <button type="button" onClick={() => dispatch("dismiss")}>
+                Dismiss scan
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <p>Unmatched scans stay separate from the register.</p>
       )}
     </section>
   );

@@ -11,7 +11,13 @@ import { useStudioSettings } from "@/components/providers/studio-settings-provid
 
 import styles from "./header.module.css";
 
-function Header({ immersive = false }: { immersive?: boolean }) {
+function Header({
+  immersive = false,
+  embedded = false,
+}: {
+  immersive?: boolean;
+  embedded?: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const { themesOpen, openThemes, closeThemes } = useStudioSettings();
@@ -54,13 +60,23 @@ function Header({ immersive = false }: { immersive?: boolean }) {
     };
   }, [closeThemes, isOpen, themesOpen]);
 
+  // The demo page supplies site navigation. Keep the in-world theme menu
+  // and its outside-click handling available inside the player.
+  if (embedded) {
+    return themesOpen ? (
+      <aside ref={navigation} className={styles.playerSettings}>
+        <ThemeSelection />
+      </aside>
+    ) : null;
+  }
+
   return (
     <header className={styles.header} data-immersive={immersive}>
       <div className={styles.inner}>
         <Link
           href="/"
           className={styles.brand}
-          aria-label={immersive ? "Back to portfolio" : "AKXOST Studio home"}
+          aria-label={immersive ? "Back to portfolio" : "AKXOST home"}
           onClick={() => setIsOpen(false)}
         >
           {immersive ? (
@@ -70,9 +86,7 @@ function Header({ immersive = false }: { immersive?: boolean }) {
           ) : (
             <>
               <CubeMark className={styles.mark} />
-              <span className={styles.brandName}>
-                AKXOST <span>Studio</span>
-              </span>
+              <span>AKXOST</span>
             </>
           )}
         </Link>
@@ -81,11 +95,11 @@ function Header({ immersive = false }: { immersive?: boolean }) {
           <Link
             href="/projects"
             className={styles.work}
-            aria-current={pathname.startsWith("/projects") ? "page" : undefined}
+            aria-current={pathname === "/projects" ? "page" : undefined}
             data-no-transition="true"
             onClick={() => setIsOpen(false)}
           >
-            Work
+            {immersive ? "Work" : "Featured"}
           </Link>
           <Link
             href="/contact"
@@ -121,6 +135,13 @@ function Header({ immersive = false }: { immersive?: boolean }) {
             hidden={!isOpen}
             data-lenis-prevent
           >
+            <Link
+              href="/demos"
+              aria-current={pathname === "/demos" ? "page" : undefined}
+              onClick={() => setIsOpen(false)}
+            >
+              Demos
+            </Link>
             <Link
               href="/about"
               aria-current={pathname === "/about" ? "page" : undefined}

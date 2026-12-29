@@ -24,9 +24,12 @@ import {
   WORLD_ISLANDS,
 } from "@/lib/data/developer-world";
 
+import { GROVES } from "@/lib/data/world-groves";
 import type { WorldTheme } from "@/lib/data/world-themes";
+import { SkyTraffic } from "./sky-traffic";
+import { WorldCity } from "./world-city";
 import { WorldScenery } from "./world-scenery";
-import { skyMapping } from "./world-sky";
+import { type SkyUniforms, skyMapping, useSkyUniforms } from "./world-sky";
 
 const COAST_DISTANCES = WORLD_ISLANDS.map(
   ({ x, z, width, depth }) =>
@@ -86,9 +89,15 @@ function Island({
         const cliff =
           band > 3 ? 0.027 * Math.sin(index * 2.81 + band * 1.7) : 0;
         vertices.push(
-          dx * (layer.scale + cliff),
+          dx *
+            (width >= 200 && band > 3
+              ? 1 + (layer.scale - 1 + cliff) * 0.15
+              : layer.scale + cliff),
           y,
-          dz * (layer.scale + cliff),
+          dz *
+            (width >= 200 && band > 3
+              ? 1 + (layer.scale - 1 + cliff) * 0.15
+              : layer.scale + cliff),
         );
         uv.push((dx * layer.scale) / 4, (dz * layer.scale) / 4);
         colors.push(tint.r, tint.g, tint.b);
@@ -125,23 +134,16 @@ function Island({
   );
 }
 
-function Horizon({
-  theme,
-  panorama,
-}: {
-  theme: WorldTheme;
-  panorama: Texture;
-}) {
+function Horizon({ theme, sky }: { theme: WorldTheme; sky: SkyUniforms }) {
   const uniforms = useMemo(
     () => ({
-      panorama: { value: panorama },
-      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
+      ...sky,
       exposure: {
         value:
           theme.id === "night" ? 1 : theme.id === "christmas" ? 0.46 : 0.78,
       },
     }),
-    [theme, panorama],
+    [theme, sky],
   );
   return (
     <mesh frustumCulled={false} renderOrder={-1}>
@@ -171,18 +173,17 @@ function Horizon({
   );
 }
 
-function Water({ theme, panorama }: { theme: WorldTheme; panorama: Texture }) {
+function Water({ theme, sky }: { theme: WorldTheme; sky: SkyUniforms }) {
   const shader = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
       time: { value: 0 },
-      panorama: { value: panorama },
-      skylineScale: { value: theme.id === "night" ? 2.6 : 1.65 },
+      ...sky,
       deep: { value: new Color(theme.water) },
       shallow: { value: new Color(theme.shallows) },
       sky: { value: new Color(theme.fog) },
     }),
-    [panorama, theme],
+    [sky, theme],
   );
   useFrame(({ clock }) => {
     if (shader.current) shader.current.uniforms.time.value = clock.elapsedTime;
@@ -190,7 +191,7 @@ function Water({ theme, panorama }: { theme: WorldTheme; panorama: Texture }) {
 
   return (
     <mesh position={[0, -0.45, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[340, 340]} />
+      <planeGeometry args={[930, 930]} />
       <shaderMaterial
         ref={shader}
         uniforms={uniforms}
@@ -315,94 +316,6 @@ function CoastalRocks() {
     </instancedMesh>
   );
 }
-
-const GROVES = [
-  [-5.03, -3.24],
-  [-4.46, -3.57],
-  [-5.19, 2.81],
-  [-4.61, 3.44],
-  [-4.06, 3.67],
-  [-1.84, -3.52],
-  [4.68, -3.57],
-  [5.02, -3.0],
-  [5.16, 2.65],
-  [4.72, 3.12],
-  [-11.55, -3.23],
-  [-11.32, 1.87],
-  [-10.83, 2.34],
-  [-7.75, 1.88],
-  [11.53, -3.15],
-  [11.48, -2.57],
-  [-2.38, 8.0],
-  [-2.57, 7.5],
-  [2.48, 8.54],
-  [3.1, 7.66],
-  [-17.9, -4.4],
-  [-19.6, -5.0],
-  [-22.2, -5.8],
-  [-25.5, -4.9],
-  [-27.6, 3.6],
-  [17.6, 3.3],
-  [19.1, 4.6],
-  [24.4, 6.2],
-  [27.3, 5.2],
-  [29.4, 3.8],
-  [-6.1, -11.9],
-  [-6.9, -15.9],
-  [3.5, -20.5],
-  [6.5, -18.6],
-  [-7.3, 16.0],
-  [-6.2, 22.2],
-  [4.2, 24.6],
-  [7.9, 20.5],
-  [-10.4, -43],
-  [-11.7, -42],
-  [-12.3, -41.1],
-  [-7.1, -42.7],
-  [-5.1, -42.15],
-  [-4.6, -42.78],
-  [-3.3, -42.4],
-  [-1.1, -42.94],
-  [0.6, -42.5],
-  [1.15, -43.2],
-  [2.6, -42.7],
-  [4.1, -42.2],
-  [7.6, -42.5],
-  [8.6, -42.1],
-  [10.65, -42.8],
-  [13.3, -39.9],
-  [13.9, -38.8],
-  [-2.9, -10.4],
-  [-3.65, -12.1],
-  [-3.7, -12.9],
-  [-5.2, -13.1],
-  [3.25, -11.8],
-  [4.6, -13.9],
-  [-2.6, -18.7],
-  [-3.4, -19.9],
-  [3.3, -18.6],
-  [4.6, -20.6],
-  [-2.95, -26.9],
-  [3.6, -27.4],
-  [-4.6, -26.6],
-  [4.8, -26.2],
-  [6.3, -27.6],
-  [-6.9, -28.1],
-  [-11.2, -29.1],
-  [-13.3, -32.8],
-  [13.8, -29.5],
-  [-40.3, -4.7],
-  [-43.6, -4.8],
-  [-45.2, -3.2],
-  [-46.5, -0.3],
-  [-39.6, 5.4],
-  [-43.8, 4.8],
-  [41, -6.2],
-  [53.6, -1.2],
-  [60.8, 28.3],
-  [71.5, 21.3],
-  [73.8, 25.5],
-] as const;
 
 function Grove({ texture, theme }: { texture: Texture; theme: WorldTheme }) {
   const trees = useRef<InstancedMesh>(null);
@@ -692,6 +605,7 @@ export function useWorldSky(night: boolean) {
 
 export function Landscape({ theme }: { theme: WorldTheme }) {
   const panorama = useWorldSky(theme.id === "night");
+  const sky = useSkyUniforms(panorama, theme.id === "night");
   const [fir, ground] = useLoader(TextureLoader, [
     "/portfolio-media/alpine-fir.webp",
     "/portfolio-media/meadow.webp",
@@ -707,7 +621,8 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
   }, [panorama, fir, ground]);
   return (
     <>
-      <Horizon theme={theme} panorama={panorama} />
+      <Horizon theme={theme} sky={sky} />
+      <SkyTraffic night={theme.id === "night"} />
       <fog
         attach="fog"
         args={[
@@ -716,7 +631,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           theme.id === "night" ? 90 : 132,
         ]}
       />
-      <Water theme={theme} panorama={panorama} />
+      <Water theme={theme} sky={sky} />
       {WORLD_ISLANDS.map((island, index) => (
         <Island
           key={island.id}
@@ -726,7 +641,8 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           theme={theme}
         />
       ))}
-      <WorldScenery theme={theme} panorama={panorama} />
+      <WorldCity theme={theme} sky={sky} ground={ground} />
+      <WorldScenery theme={theme} />
       <CoastalRocks />
       <Grove theme={theme} texture={fir} />
       <CrystalGroves />
@@ -741,7 +657,7 @@ export function Landscape({ theme }: { theme: WorldTheme }) {
           <Pier
             width={bridge.width}
             depth={bridge.depth}
-            spansEastWest={bridge.z === -0.25}
+            spansEastWest={bridge.z === -0.25 || bridge.width > 10}
           />
         </group>
       ))}

@@ -8,7 +8,6 @@ export const WORK_PREVIEWS = [
       "An event portal for hackathon organizers, from applications and team formation to judging and prize announcements.",
     alt: "Open Circuit hackathon site with its registration button, January schedule, and countdown",
     stack: "Next.js · React · TypeScript",
-    demo: "/demos/hackathon",
   },
   {
     slug: "employee-attendance",
@@ -326,6 +325,56 @@ export const WORK_PREVIEWS = [
     description: "A web and mobile prompt library for starting conversations.",
     alt: "Flair’s Friends screen showing searchable conversation starters",
     stack: "Next.js · Expo",
+  },
+  {
+    slug: "akxost",
+    name: "AKXOST",
+    image: "akxost-world.jpg",
+    imageSize: [1440, 900],
+    description:
+      "Scroll through a software project, take the wheel and fly between islands in the portfolio’s 3D world.",
+    alt: "AKXOST World opens with the driver and car outside the city garage",
+    stack: "Next.js · Three.js · React Three Fiber",
+  },
+  {
+    slug: "xpresseato",
+    name: "Xpresseato Admin",
+    image: "xpresseato-sample.jpg",
+    imageSize: [1056, 543],
+    description:
+      "Administration for a food delivery service. The demo follows a fictional order from pickup to confirmation.",
+    alt: "Sample dispatch queue showing a requested pickup update, an active delivery and a completed order",
+    stack: "Food delivery · Administration",
+  },
+  {
+    slug: "shipcouriers",
+    name: "ShipCouriers",
+    image: "shipcouriers-sample.jpg",
+    imageSize: [1056, 392],
+    description:
+      "Compare delivery quotes for a parcel, choose a service and check the booking details before payment.",
+    alt: "Sample ShipCouriers quotes for a two-kilogram parcel to Jaipur",
+    stack: "React · JavaScript · REST APIs",
+  },
+  {
+    slug: "zen-imf",
+    name: "ZenIMF",
+    image: "zen-imf-sample.jpg",
+    imageSize: [1056, 574],
+    description:
+      "A directory of insurance, loan and investment products with an enquiry flow for shortlisted options.",
+    alt: "Sample ZenIMF directory showing term life insurance in an enquiry shortlist",
+    stack: "Next.js · Tailwind CSS · shadcn",
+  },
+  {
+    slug: "garima-setu",
+    name: "Garima Setu",
+    image: "garima-setu-sample.jpg",
+    imageSize: [1056, 413],
+    description:
+      "A foundation website connecting domestic workers and households with training, verification and placement support.",
+    alt: "Sample training enquiry showing a housekeeping session and availability options",
+    stack: "Community · Accessibility · Content strategy",
   },
   {
     slug: "avalanche-defense",

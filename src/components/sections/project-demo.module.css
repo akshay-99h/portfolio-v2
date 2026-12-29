@@ -156,55 +156,8 @@
   gap: 1rem;
 }
 
-.inlineActions {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.iconButton {
-  display: grid;
-  width: 44px;
-  min-height: 44px;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 0.55rem;
-  cursor: pointer;
-}
-
-.iconButton:hover:enabled,
 .reset[aria-pressed="true"] {
   background: var(--accent);
-}
-
-.iconButton:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-
-.profilePreview {
-  display: grid;
-  min-width: 0;
-  align-content: center;
-  gap: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  padding: 1.3rem;
-  background: #ecebe9;
-  color: #252430;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.profilePreview[data-dark="true"] {
-  background: #1f202b;
-  color: #f3f1ee;
-}
-
-.profilePreview li {
-  border: 1px solid currentColor;
-  border-radius: 0.45rem;
-  margin-block: 0.4rem;
-  padding: 0.5rem;
 }
 
 .sequence {
@@ -213,14 +166,6 @@
   background: var(--accent);
   font-size: clamp(1rem, 4vw, 1.5rem);
   font-weight: 650;
-}
-
-.route {
-  width: min(100%, 38rem);
-  border: 1px solid var(--border);
-  border-radius: 0.55rem;
-  background: var(--accent);
-  color: var(--signal);
 }
 
 .embedded {
@@ -252,4 +197,52 @@
 .puzzleTiles button:disabled {
   opacity: 0.58;
   cursor: default;
+}
+
+.demoPage:has(.trail) {
+  padding-top: clamp(1rem, 2.6vw, 2.15rem);
+}
+.intro {
+  margin-block: 0.85rem clamp(1.1rem, 2.5vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
+.intro h1 {
+  font-size: clamp(1.9rem, 3.8vw, 3rem);
+  letter-spacing: -0.047em;
+  line-height: 1.04;
+}
+.intro p {
+  margin-top: 0.85rem;
+  max-width: 74ch;
+  font-size: 1.05rem;
+}
+.demo,
+.demo :is(li, label, li > div) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.demo :is(input, select) {
+  max-width: 100%;
+}
+.sampleList li .reset {
+  max-width: 46%;
+}
+@media (max-width: 28rem) {
+  .sampleList li {
+    flex-wrap: wrap;
+  }
+  .sampleList li .reset {
+    max-width: 100%;
+  }
+}
+.trail {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+.trail a svg {
+  flex-shrink: 0;
 }

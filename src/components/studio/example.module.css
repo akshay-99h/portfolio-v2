@@ -1,0 +1,406 @@
+.scene {
+  color: #0c1230;
+  font-size: 0.94rem;
+  line-height: 1.35;
+  min-height: 0;
+  position: relative;
+}
+
+.scene small {
+  color: #4c5575;
+  display: block;
+  font-size: 0.82rem;
+}
+
+.note {
+  color: #c6cff5;
+  font-size: 0.85rem;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+/* Parts after the first phase stay hidden until the timeline shows them. */
+.note,
+.phone,
+.kitchen,
+.left > *,
+.right > *,
+.brief li {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.brief {
+  inset: 50% 8% auto 8%;
+  position: absolute;
+  translate: 0 -50%;
+}
+
+.idea {
+  background: #ffcba8;
+  border-radius: 4px 18px 18px 18px;
+  font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  max-width: 24rem;
+  padding: 1.5rem 1.6rem 1.7rem;
+}
+
+.brief ul {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.brief li {
+  background: #fff;
+  border-radius: 12px;
+  display: grid;
+  font-weight: 600;
+  gap: 0.8rem;
+  grid-template-columns: 9.5rem 1fr;
+  margin-left: 2.5rem;
+  padding: 0.8rem 1.1rem;
+}
+
+.brief li span {
+  color: #4c5575;
+  font-weight: 400;
+}
+
+.phone {
+  background: #fff;
+  border-radius: 32px;
+  box-shadow:
+    0 0 0 7px #232f6b,
+    0 30px 60px -20px #03061a;
+  height: min(90%, 460px);
+  left: 50%;
+  margin-left: -112px;
+  overflow: hidden;
+  position: absolute;
+  top: 5%;
+  width: 224px;
+}
+
+.wire,
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  inset: 0;
+  padding: 1.5rem 1.1rem 1.1rem;
+  position: absolute;
+}
+
+.wire i {
+  background: #d9dff5;
+  border-radius: 7px;
+  display: block;
+  flex: none;
+  transform-origin: left;
+}
+
+.screen {
+  background: #fffaf5;
+  clip-path: inset(0 0 100% 0);
+}
+
+.app {
+  color: #b5400f;
+  font-weight: 700;
+}
+
+.appTitle {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.screen ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.screen li {
+  align-items: center;
+  display: flex;
+  font-weight: 600;
+  gap: 0.7rem;
+}
+
+.dish {
+  background:
+    radial-gradient(circle at 38% 40%, #7a2a12 0 26%, transparent 27%),
+    radial-gradient(circle at 66% 62%, #fff4dc 0 24%, transparent 25%), #e8a34d;
+  border-radius: 50%;
+  flex: none;
+  height: 46px;
+  width: 46px;
+}
+
+.dish[data-day="Tue"] {
+  background:
+    radial-gradient(circle at 40% 55%, #f7d154 0 28%, transparent 29%),
+    radial-gradient(circle at 68% 36%, #3f8a4d 0 18%, transparent 19%), #fbe9b7;
+}
+
+.dish[data-day="Wed"] {
+  background:
+    radial-gradient(circle at 60% 44%, #fff 0 22%, transparent 23%),
+    radial-gradient(circle at 34% 60%, #d9512c 0 20%, transparent 21%), #5fa05f;
+}
+
+.order {
+  background: #b5400f;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 600;
+  margin-top: auto;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.kitchen {
+  background: #fff;
+  border-radius: 18px;
+  left: 48%;
+  padding: 1.3rem;
+  position: absolute;
+  right: 6%;
+  top: 14%;
+}
+
+.kitchen > p {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.kitchen ul {
+  margin-top: 0.7rem;
+}
+
+.kitchen li {
+  border-top: 1px solid #dfe5f8;
+  display: flex;
+  justify-content: space-between;
+  padding-block: 0.6rem;
+}
+
+.kitchen .checks li {
+  border: 0;
+  color: #2b3357;
+  gap: 0.6rem;
+  justify-content: start;
+  padding-block: 0.24rem;
+}
+
+.checks span {
+  align-items: center;
+  background: #1d7a4c;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  flex: none;
+  height: 20px;
+  justify-content: center;
+  width: 20px;
+}
+
+.left,
+.right {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  position: absolute;
+  width: calc(50% - 134px);
+}
+
+.left {
+  left: 0;
+  top: 14%;
+}
+
+.right {
+  right: 0;
+  top: 24%;
+}
+
+.left > *,
+.right > * {
+  background: #fff;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+}
+
+.page b {
+  display: block;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-block: 0.35rem 0.6rem;
+}
+
+.page span {
+  color: #b5400f;
+  font-weight: 600;
+}
+
+.left > .message {
+  background: #ffcba8;
+}
+
+.message small {
+  color: #6b3a20;
+}
+
+.right > .store {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.75rem;
+}
+
+.store b {
+  display: block;
+}
+
+.icon {
+  background:
+    radial-gradient(circle at 50% 56%, #ffcba8 0 34%, transparent 35%), #b5400f;
+  border-radius: 11px;
+  flex: none;
+  height: 42px;
+  width: 42px;
+}
+
+.get {
+  background: #e3e8ff;
+  border-radius: 99px;
+  color: #2f45e0;
+  font-weight: 700;
+  margin-left: auto;
+  padding: 0.3rem 0.65rem;
+}
+
+.growth div {
+  align-items: end;
+  display: flex;
+  gap: 5px;
+  height: 84px;
+  margin-top: 0.7rem;
+}
+
+.growth i {
+  background: #2f45e0;
+  border-radius: 4px 4px 0 0;
+  flex: 1;
+  transform-origin: bottom;
+}
+
+.growth i:last-child {
+  background: #ff8757;
+}
+
+@media (max-width: 900px) {
+  .scene {
+    font-size: 0.86rem;
+  }
+
+  .brief {
+    inset: 0.9rem 1.4rem auto;
+    translate: none;
+  }
+
+  .idea {
+    padding: 1rem 1.1rem;
+  }
+
+  .brief li {
+    gap: 0.1rem;
+    grid-template-columns: 1fr;
+    margin-left: 1rem;
+    padding: 0.55rem 0.9rem;
+  }
+
+  .phone {
+    height: 340px;
+    margin-left: -88px;
+    top: 0.8rem;
+    width: 176px;
+  }
+
+  .wire,
+  .screen {
+    gap: 0.4rem;
+    padding: 1.1rem 0.85rem 0.85rem;
+  }
+
+  .appTitle {
+    font-size: 1.1rem;
+  }
+
+  .dish {
+    height: 36px;
+    width: 36px;
+  }
+
+  .note {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .kitchen,
+  .left,
+  .right {
+    left: 53%;
+    right: 0;
+    width: auto;
+  }
+
+  .kitchen {
+    padding: 0.9rem;
+    top: 0.8rem;
+  }
+
+  .kitchen li:not(.checks li) {
+    flex-direction: column;
+    padding-block: 0.45rem;
+  }
+
+  .left {
+    top: 0.8rem;
+  }
+
+  .right {
+    gap: 0.6rem;
+    top: 9.9rem;
+  }
+
+  .left > *,
+  .right > * {
+    padding: 0.75rem;
+  }
+
+  .left > .message {
+    display: none;
+  }
+
+  .icon {
+    height: 30px;
+    width: 30px;
+  }
+
+  .page b {
+    font-size: 1rem;
+  }
+
+  .growth div {
+    height: 64px;
+  }
+}

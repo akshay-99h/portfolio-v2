@@ -8,7 +8,7 @@ export default function OpengraphImage() {
   return renderOgImage({
     sheet: "Sheet 04 / Tech",
     eyebrow: "Tech",
-    headline: "What I usually build.",
+    headline: "What we usually build.",
     note: "Products, backend systems, internal tools, and the stack behind them.",
   });
 }

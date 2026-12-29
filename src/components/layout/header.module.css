@@ -184,6 +184,13 @@
   background: #ffffff19;
 }
 
+.playerSettings {
+  position: fixed;
+  top: 0;
+  right: var(--page-gutter);
+  z-index: 50;
+}
+
 .settings {
   position: absolute;
   top: calc(100% + 0.6rem);
@@ -312,12 +319,6 @@
     font-size: 0.97rem;
   }
 
-  .brandName > span {
-    display: block;
-    font-size: 0.71rem;
-    margin-top: 0.1rem;
-  }
-
   .work,
   .contact {
     padding-inline: 0.46rem;
@@ -325,6 +326,14 @@
 
   .contact svg {
     display: none;
+  }
+}
+
+@media (max-width: 22rem) {
+  .header:not([data-immersive="true"]) .work,
+  .header:not([data-immersive="true"]) .contact {
+    padding-inline: 0.35rem;
+    font-size: 0.79rem;
   }
 }
 
