@@ -961,7 +961,13 @@
   }
 
   .switch {
-    margin-left: -0.6rem;
+    margin-left: -0.5rem;
+    width: 32px;
+  }
+
+  .headerAction {
+    padding-inline: 0.9rem;
+    white-space: nowrap;
   }
 
   .menuButton {
