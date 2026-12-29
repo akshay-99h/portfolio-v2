@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/tech" },
   openGraph: {
-    title: "Tech — Akxost",
+    title: "Tech | AKXOST",
     description: DESCRIPTION,
     url: "/tech",
   },

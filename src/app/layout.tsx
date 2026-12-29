@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: `%s — ${SITE_NAME}`,
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
@@ -64,8 +64,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -90,9 +88,28 @@ const STUDIO_JSON_LD = {
       name: "AKXOST",
       url: SITE_URL,
       description: SITE_DESCRIPTION,
-      address: BASICS.location,
       email: BASICS.contact.email,
-      logo: `${SITE_URL}/email-logo.png`,
+      logo: `${SITE_URL}/icon-512.png`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "New Delhi",
+        addressCountry: "IN",
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        email: BASICS.contact.email,
+        url: `${SITE_URL}/contact`,
+      },
+      makesOffer: [
+        "Product strategy and prototyping",
+        "Product design and development",
+        "Product security",
+        "Product launch and go-to-market",
+      ].map((name) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name },
+      })),
     },
     {
       "@type": "WebSite",

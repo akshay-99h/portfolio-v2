@@ -1,7 +1,7 @@
 import { getAllPosts, getPostBySlug } from "@/lib/blog/posts";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgImage } from "@/lib/og";
 
-export const alt = "Akxost — Writing";
+export const alt = "An article by AKXOST";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
@@ -9,10 +9,10 @@ export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
 }
 
-/** Keep long copy from blowing past the sheet layout. */
+/** Keep long copy from running past the image. */
 function truncate(value: string, max: number) {
   if (value.length <= max) return value;
-  return `${value.slice(0, max - 1).trimEnd()}…`;
+  return `${value.slice(0, max).replace(/[\s,;:.]*\s\S*$/, "")}…`;
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,24 +29,14 @@ export default async function OpengraphImage({ params }: Props) {
 
   if (!post) {
     return renderOgImage({
-      sheet: "Sheet 05 / Writing",
-      eyebrow: "Writing",
-      headline: "Notes from the build side.",
-      note: "Architecture decisions, debugging, delivery tradeoffs, and practical engineering work.",
+      headline: "Notes from building products",
+      shape: "bulb",
     });
   }
 
-  const date = new Date(post.date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-  const eyebrow = post.readTime ? `${date} · ${post.readTime}` : date;
-
   return renderOgImage({
-    sheet: "Sheet 05 / Writing",
-    eyebrow,
     headline: truncate(post.title, 72),
-    note: truncate(post.excerpt, 140),
+    note: truncate(post.excerpt, 110),
+    shape: "bulb",
   });
 }

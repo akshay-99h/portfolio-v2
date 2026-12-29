@@ -7,32 +7,41 @@ export const NAV = [
   { href: "/#team", label: "Team" },
 ] as const;
 
-export const PHASES = [
+/** The line on the landing page takes one shape for each chapter. */
+export const STORY = [
   {
-    name: "Shape",
-    title: "Decide what is worth building",
-    text: "We question the idea with you until the first version is small, clear and worth paying for.",
+    name: "Idea",
+    title: "It starts as a tangle",
+    text: "Bring us the idea before it is tidy. We question it with you until it is small, clear and worth paying for.",
     result: "A one-page plan you can act on",
   },
   {
-    name: "Design",
-    title: "See it before you pay to build it",
+    name: "Product",
+    title: "We give it a shape",
     text: "You get a prototype to put in front of customers while changing your mind is still cheap.",
     result: "A clickable prototype, tested with people",
   },
   {
-    name: "Build",
-    title: "Watch it start working",
-    text: "You use the product as it takes shape. Security and testing happen along the way, not at the end.",
+    name: "Screens",
+    title: "Then it starts working",
+    text: "You use the product as we build it. Security and testing happen along the way, not at the end.",
     result: "A working product your customers can trust",
   },
   {
-    name: "Launch",
-    title: "Put it in front of customers",
-    text: "We take it to market with you: the message, the listing, the campaigns and the numbers that show what works.",
-    result: "A launch you can measure",
+    name: "Purchase",
+    title: "Someone pays for it",
+    text: "We take it to market with you: the message, the listing, the campaigns and a checkout that stays out of the way.",
+    result: "A launch you can measure, sale by sale",
+  },
+  {
+    name: "Feedback",
+    title: "They tell you what comes next",
+    text: "We listen to what customers say and watch what they do. The next version starts there.",
+    result: "A clear list of what to build next",
   },
 ] as const;
+
+export const PHASES = ["Shape", "Design", "Build", "Launch"] as const;
 
 export const SOLUTIONS = [
   {
@@ -179,3 +188,30 @@ export const TEAM = [
     ],
   },
 ] as const;
+
+export const ABOUT = {
+  intro:
+    "AKXOST is a product studio in New Delhi. We design, build, secure and launch products for founders.",
+  sections: [
+    {
+      title: "What we have done",
+      text: "We have shipped products for lifestyle brands, community platforms and company teams, along with several of our own.",
+      points: [
+        "Launched new products, and rescued fragile ones",
+        "Replaced manual work with tools teams use every day",
+        "Run the releases and fixed what only shows up after launch",
+        "Stayed on to improve and simplify",
+      ],
+    },
+    {
+      title: "How we work with you",
+      text: "We are the best fit when you want one team to take a product from idea to launch, and to keep improving it once customers arrive.",
+      points: [
+        "We agree on the smallest version worth paying for",
+        "You try it early, while changes are still cheap",
+        "We test and secure it as we build",
+        "We take it to market and show you what works",
+      ],
+    },
+  ],
+} as const;

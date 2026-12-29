@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
+
 export const SITE_URL = "https://www.akxost.com";
 
-export const SITE_NAME = "Akxost";
+export const SITE_NAME = "AKXOST";
 
 export const SITE_TITLE = "AKXOST | Product studio for founders";
 
@@ -10,4 +12,30 @@ export const SITE_DESCRIPTION =
 /** Absolute URL for a path, for canonical/OG/JSON-LD use. */
 export function absoluteUrl(path = "/") {
   return new URL(path, SITE_URL).toString();
+}
+
+/** Title, description and sharing details for one page. */
+export function pageMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  path: string;
+}): Metadata {
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "en_US",
+      title,
+      description,
+      url: path,
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
