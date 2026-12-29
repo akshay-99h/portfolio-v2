@@ -1,5 +1,4 @@
 import { CASE_STUDIES } from "./case-studies.ts";
-import { isGameDemo } from "./game-demos.ts";
 import { projectCaseSlug } from "./project-case-path.ts";
 import {
   hasWalkthrough,
@@ -59,25 +58,11 @@ export function getProjectCase(slug: string) {
   return PROJECT_CASES.find((study) => study.slug === slug);
 }
 
-export function projectMetadata(
-  study: (typeof PROJECT_CASES)[number],
-  view: "case study" | "demo",
-) {
-  const isDemo = view === "demo";
-  const url = `/projects/${study.slug}${isDemo ? "/demo" : ""}`;
+export function projectMetadata(study: (typeof PROJECT_CASES)[number]) {
+  const url = `/projects/${study.slug}`;
   const ownPortfolio = study.projectSlug === "akxost";
-  const title = ownPortfolio
-    ? isDemo
-      ? "AKXOST World | Demo"
-      : "AKXOST | Interactive Portfolio"
-    : isDemo
-      ? `${study.name} Demo`
-      : study.name;
-  const description = !isDemo
-    ? study.summary
-    : isGameDemo(study.projectSlug)
-      ? `Play ${study.name} on the portfolio. ${study.summary}`
-      : study.walkthrough.setup;
+  const title = ownPortfolio ? "AKXOST | Interactive Portfolio" : study.name;
+  const description = study.summary;
   const image = study.screenshot;
   const images = image
     ? [
@@ -108,6 +93,5 @@ export function projectMetadata(
       card: "summary_large_image" as const,
       images,
     },
-    ...(isDemo ? { robots: { index: false, follow: true } } : {}),
   };
 }

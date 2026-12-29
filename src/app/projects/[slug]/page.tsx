@@ -14,6 +14,7 @@ import {
   projectMetadata,
 } from "@/lib/data/project-cases";
 import { liveWorkSite } from "@/lib/data/work-live-sites";
+import { DEMOS_URL } from "@/lib/seo";
 
 export const viewport: Viewport = { themeColor: "#080d24" };
 
@@ -28,7 +29,7 @@ export async function generateMetadata({
 }: CaseStudyPageProps): Promise<Metadata> {
   const { slug } = await params;
   const study = getProjectCase(slug);
-  return study ? projectMetadata(study, "case study") : {};
+  return study ? projectMetadata(study) : {};
 }
 
 export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
@@ -62,13 +63,16 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                   <ArrowUpRight size={18} aria-hidden="true" />
                 </a>
               ) : null}
-              <Link
-                href={`/projects/${study.slug}/demo`}
-                prefetch={false}
+              <a
+                href={
+                  study.projectSlug === "akxost"
+                    ? "/world"
+                    : `${DEMOS_URL}/${study.slug}`
+                }
                 className={liveSite ? styles.secondary : styles.primary}
               >
                 Try the demo
-              </Link>
+              </a>
             </nav>
           </header>
         </div>

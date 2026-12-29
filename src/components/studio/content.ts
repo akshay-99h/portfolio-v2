@@ -7,6 +7,11 @@ export const NAV = [
   { href: "/team", label: "Team" },
 ] as const;
 
+/** Drawings swap sides with the text, starting on the right. */
+export function drawingSide(index: number) {
+  return index % 2 ? "left" : "right";
+}
+
 /** The line on the landing page takes one shape for each chapter. */
 export const STORY = [
   {

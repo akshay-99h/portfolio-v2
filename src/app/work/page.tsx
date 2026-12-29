@@ -1,5 +1,4 @@
 import type { Viewport } from "next";
-import { LegacyWorkLinks } from "@/components/projects/directory-link";
 import { Closing } from "@/components/studio/closing";
 import pages from "@/components/studio/pages.module.css";
 import { ProductTile } from "@/components/studio/product-tile";
@@ -20,7 +19,6 @@ export const viewport: Viewport = { themeColor: "#080d24" };
 export default function WorkPage() {
   return (
     <StudioPage>
-      <LegacyWorkLinks />
       <main id="main">
         <div
           className={`${styles.night} ${pages.teamNight}`}

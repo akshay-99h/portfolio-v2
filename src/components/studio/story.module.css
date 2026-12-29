@@ -1,30 +1,34 @@
-/* The board is square and sized in its own units, so everything on it lines
-   up with the shapes the line draws in a 100 by 100 box. */
+/* Each chapter is a square with its own units, so everything on it lines up
+   with the shapes the line draws in a 100 by 100 box. */
 .scene {
-  container-type: size;
-  display: grid;
-  min-height: 0;
-  place-items: center;
-  position: relative;
-}
+  --size: min(54cqw, 100cqh);
 
-.board {
-  aspect-ratio: 1;
   color: #0c1230;
-  container-type: inline-size;
-  position: relative;
-  width: min(100cqw, 100cqh);
+  container-type: size;
+  inset: 0;
+  position: absolute;
 }
 
 .chapter {
-  display: grid;
   align-items: start;
-  font-size: 3.5cqw;
-  inset: 0;
+  container-type: inline-size;
+  display: grid;
+  height: var(--size);
+  left: calc(72cqw - var(--size) / 2);
   line-height: 1.25;
   opacity: 0;
   position: absolute;
+  top: calc(50cqh - var(--size) / 2);
   visibility: hidden;
+  width: var(--size);
+}
+
+.chapter[data-side="left"] {
+  left: calc(28cqw - var(--size) / 2);
+}
+
+.chapter > * {
+  font-size: 3.5cqw;
 }
 
 .chapter > svg {
@@ -238,6 +242,18 @@
 }
 
 @media (max-width: 900px) {
+  .scene {
+    --size: min(100cqw, 100cqh);
+
+    inset: auto;
+    position: relative;
+  }
+
+  .chapter,
+  .chapter[data-side="left"] {
+    left: calc(50cqw - var(--size) / 2);
+  }
+
   .note {
     bottom: 0;
     left: 0;

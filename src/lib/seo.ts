@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://akxost.com";
 
+/** The interactive demos are a separate project with its own site. */
+export const DEMOS_URL = "https://demos.akxost.com";
+
 export const SITE_NAME = "AKXOST";
 
 export const SITE_TITLE = "AKXOST | Product studio for founders";

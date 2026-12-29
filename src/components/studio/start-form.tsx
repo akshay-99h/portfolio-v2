@@ -32,7 +32,6 @@ export function StartForm() {
         if (context)
           paint(context, gather(line, state.joined, reach), {
             color: "#ffcba8",
-            glow: 0,
           });
       };
       const measure = () => {

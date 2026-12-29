@@ -38,7 +38,10 @@ export const PROJECTS: Project[] = [
       "Interactive sample event with an organizer approval queue, team formation, track selection, prize announcements, and a moderated event wall.",
     stack: ["Next.js", "React", "TypeScript"],
     year: "2026",
-    link: { href: "/demos/hackathon", label: "Try the sample event" },
+    link: {
+      href: "https://demos.akxost.com/open-circuit",
+      label: "Try the sample event",
+    },
     preview: {
       frame: "browser",
       bg: "#08090b",
@@ -744,7 +747,7 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-// Presentation order for Featured work. The complete catalogue lives at /demos.
+// Presentation order for Featured work. The complete catalogue lives at demos.akxost.com.
 const FEATURED_SLUGS = [
   "open-circuit",
   "akxost-os",

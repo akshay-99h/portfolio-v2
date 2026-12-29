@@ -15,18 +15,19 @@ type LenisProviderProps = {
 
 /**
  * Site-wide smooth scroll, synced to the GSAP ticker so ScrollTrigger
- * scenes scrub against the same clock. Disabled entirely for users who
- * prefer reduced motion - native scrolling remains untouched.
+ * scenes scrub against the same clock. Touch devices and people who prefer
+ * reduced motion keep native scrolling.
  */
 function LenisProvider({ children }: LenisProviderProps) {
   React.useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
+    // Phones and tablets already scroll smoothly, so they keep native scroll.
+    const native = window.matchMedia(
+      "(prefers-reduced-motion: reduce), (hover: none) and (pointer: coarse)",
     ).matches;
 
-    if (prefersReducedMotion) {
-      // Native scroll stays untouched, but the mobile nav still needs a way
-      // to stop/start page scroll, handled by the <html> overflow toggle.
+    if (native) {
+      // The mobile nav still needs a way to stop/start page scroll, handled
+      // by the <html> overflow toggle.
       registerScrollController({
         stop: () => {},
         start: () => {},

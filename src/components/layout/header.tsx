@@ -136,8 +136,7 @@ function Header({
             data-lenis-prevent
           >
             <Link
-              href="/demos"
-              aria-current={pathname === "/demos" ? "page" : undefined}
+              href="https://demos.akxost.com"
               onClick={() => setIsOpen(false)}
             >
               Demos
