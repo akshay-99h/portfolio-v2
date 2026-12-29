@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
+      { source: "/projects", destination: "/work", permanent: true },
+      { source: "/about", destination: "/team", permanent: true },
       {
         source: "/projects/akxost-studio/:path*",
         destination: "/projects/akxost/:path*",

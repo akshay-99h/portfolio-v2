@@ -3,9 +3,9 @@ import Link from "next/link";
 import { BrandWordmark } from "@/components/layout/brand-wordmark";
 
 const FOOTER_LINKS = [
-  { href: "/about", label: "About" },
+  { href: "/team", label: "About" },
   { href: "/demos", label: "Demos" },
-  { href: "/projects", label: "Featured work" },
+  { href: "/work", label: "Featured work" },
   { href: "/tech", label: "Tech" },
   { href: "/blog", label: "Writing" },
   { href: "/playground", label: "Playground" },

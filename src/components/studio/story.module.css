@@ -169,6 +169,61 @@
   color: #4c5575;
 }
 
+.stats,
+.sources,
+.chartName {
+  position: absolute;
+}
+
+.stats {
+  color: #4c5575;
+  display: grid;
+  font-size: 2.9cqw;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  inset: 14% 10% auto 11%;
+}
+
+.stats b {
+  color: #0c1230;
+  display: block;
+  font-size: 7.4cqw;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.chartName {
+  font-size: 2.9cqw;
+  font-weight: 600;
+  left: 11%;
+  top: 39%;
+}
+
+.sources {
+  font-size: 2.9cqw;
+  inset: 39% 9.5% auto 67.5%;
+}
+
+.sources p {
+  font-weight: 600;
+}
+
+.sources span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 3.2cqw;
+}
+
+.sources i {
+  background: #2f45e0;
+  border-radius: 1cqw;
+  display: block;
+  flex: none;
+  height: 1.5cqw;
+  margin-top: 1cqw;
+}
+
 .next {
   right: 8%;
   top: 74%;

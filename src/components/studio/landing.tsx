@@ -1,13 +1,14 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { PHASES, TEAM, WORK } from "./content";
+import { PHASES, TEAM } from "./content";
 import { Launch } from "./launch";
 import { Reveal } from "./reveal";
 import { Solutions } from "./solutions";
 import { StartForm } from "./start-form";
 import styles from "./studio.module.css";
 import { StudioPage } from "./studio-page";
+import { FEATURED_PRODUCTS } from "./work";
 
 const WORK_SIZES = "(max-width: 760px) 92vw, 680px";
 
@@ -39,7 +40,7 @@ export function StudioLanding() {
               </p>
             </div>
             <ul>
-              {WORK.map((product) => (
+              {FEATURED_PRODUCTS.map((product) => (
                 <li key={product.name}>
                   <a href={product.href} target="_blank" rel="noreferrer">
                     <span className={styles.frame} data-frame>
@@ -71,8 +72,7 @@ export function StudioLanding() {
               ))}
             </ul>
             <p className={styles.more}>
-              <Link href="/projects">See all our work</Link>
-              <Link href="/demos">Try the interactive demos</Link>
+              <Link href="/work">See all our work</Link>
             </p>
           </section>
 
@@ -138,6 +138,9 @@ export function StudioLanding() {
                   ))}
                 </tbody>
               </table>
+              <p className={styles.more}>
+                <Link href="/team">See what our team can do</Link>
+              </p>
             </div>
           </section>
         </Reveal>

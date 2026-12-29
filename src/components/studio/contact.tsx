@@ -5,7 +5,7 @@ import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { CONTACT_LIMITS, isContactEmail } from "@/lib/contact";
 import { BASICS } from "@/lib/data/resume";
-import { BRIEF_KEY } from "./content";
+import { BRIEF_KEY, ENGAGEMENTS } from "./content";
 import { LineArt } from "./line-art";
 import pages from "./pages.module.css";
 import { Sky } from "./sky";
@@ -98,97 +98,111 @@ export function Contact() {
   const busy = status === "loading";
 
   return (
-    <main id="main" className={styles.night} data-night="solid">
-      <Sky dawn={dawn} />
-      <div className={`${styles.shell} ${pages.contact}`}>
-        <div className={pages.contactIntro}>
-          <h1>Tell us what you want to launch</h1>
-          <p>
-            A few rough sentences are enough. We reply within two working days.
-          </p>
-          <div className={pages.contactArt}>
-            <LineArt
-              name="message"
-              then="tick"
-              joined={sent ? 1 : 0.1 + done * 0.3}
-              finished={sent}
-            />
-          </div>
-          <p className={pages.direct}>
-            Prefer email?{" "}
-            <a href={`mailto:${BASICS.contact.email}`}>
-              {BASICS.contact.email}
-            </a>
-          </p>
-        </div>
-
-        <form
-          className={pages.form}
-          aria-label="Start a project"
-          aria-busy={busy}
-          onSubmit={submit}
-        >
-          <label>
-            What are you trying to launch?
-            <textarea
-              name="message"
-              rows={5}
-              required
-              disabled={busy}
-              maxLength={CONTACT_LIMITS.message}
-              placeholder="An app that helps…"
-              value={values.message}
-              onChange={(event) => change("message", event.target.value)}
-            />
-          </label>
-          <label>
-            Your name
-            <input
-              name="name"
-              autoComplete="name"
-              required
-              disabled={busy}
-              maxLength={CONTACT_LIMITS.name}
-              value={values.name}
-              onChange={(event) => change("name", event.target.value)}
-            />
-          </label>
-          <label>
-            Your email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              disabled={busy}
-              maxLength={CONTACT_LIMITS.email}
-              value={values.email}
-              onChange={(event) => change("email", event.target.value)}
-            />
-          </label>
-          {error ? (
-            <p role="alert" className={pages.error}>
-              {error}
+    <main id="main">
+      <div className={styles.night} data-night="solid">
+        <Sky dawn={dawn} />
+        <div className={`${styles.shell} ${pages.contact}`}>
+          <div className={pages.contactIntro}>
+            <h1>Tell us what you want to launch</h1>
+            <p>
+              A few rough sentences are enough. We reply within two working
+              days.
             </p>
-          ) : null}
-          <output className={sent ? pages.sent : styles.hidden}>
-            {sent ? "Message sent. We’ll reply within two working days." : ""}
-          </output>
-          <button type="submit" className={styles.primary} disabled={busy}>
-            {busy ? (
-              <>
-                <LoaderCircle
-                  className="mr-2 size-5 motion-safe:animate-spin"
-                  aria-hidden="true"
-                />
-                Sending…
-              </>
-            ) : (
-              "Send message"
-            )}
-          </button>
-        </form>
+            <div className={pages.contactArt}>
+              <LineArt
+                name="message"
+                then="tick"
+                joined={sent ? 1 : 0.1 + done * 0.3}
+                finished={sent}
+              />
+            </div>
+            <p className={pages.direct}>
+              Prefer email?{" "}
+              <a href={`mailto:${BASICS.contact.email}`}>
+                {BASICS.contact.email}
+              </a>
+            </p>
+          </div>
+
+          <form
+            className={pages.form}
+            aria-label="Start a project"
+            aria-busy={busy}
+            onSubmit={submit}
+          >
+            <label>
+              What are you trying to launch?
+              <textarea
+                name="message"
+                rows={5}
+                required
+                disabled={busy}
+                maxLength={CONTACT_LIMITS.message}
+                placeholder="An app that helps…"
+                value={values.message}
+                onChange={(event) => change("message", event.target.value)}
+              />
+            </label>
+            <label>
+              Your name
+              <input
+                name="name"
+                autoComplete="name"
+                required
+                disabled={busy}
+                maxLength={CONTACT_LIMITS.name}
+                value={values.name}
+                onChange={(event) => change("name", event.target.value)}
+              />
+            </label>
+            <label>
+              Your email
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                disabled={busy}
+                maxLength={CONTACT_LIMITS.email}
+                value={values.email}
+                onChange={(event) => change("email", event.target.value)}
+              />
+            </label>
+            {error ? (
+              <p role="alert" className={pages.error}>
+                {error}
+              </p>
+            ) : null}
+            <output className={sent ? pages.sent : styles.hidden}>
+              {sent ? "Message sent. We’ll reply within two working days." : ""}
+            </output>
+            <button type="submit" className={styles.primary} disabled={busy}>
+              {busy ? (
+                <>
+                  <LoaderCircle
+                    className="mr-2 size-5 motion-safe:animate-spin"
+                    aria-hidden="true"
+                  />
+                  Sending…
+                </>
+              ) : (
+                "Send message"
+              )}
+            </button>
+          </form>
+        </div>
       </div>
+      <section className={`${styles.shell} ${pages.ways}`}>
+        <h2>Choose how we work together</h2>
+        <dl>
+          {ENGAGEMENTS.map(([name, text]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </main>
   );
 }

@@ -101,6 +101,9 @@ export function Solutions() {
           </p>
         </div>
       </div>
+      <p className={styles.more}>
+        <Link href="/solutions">See everything we can help with</Link>
+      </p>
     </section>
   );
 }
