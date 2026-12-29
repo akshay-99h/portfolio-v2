@@ -565,7 +565,7 @@ export const PROJECTS: Project[] = [
     },
   },
 
-  // --- Minigames (Snowflake game buildathon) --------------------------------
+  // --- Minigames ---------------------------------------------------------------
   {
     slug: "frost-runner",
     name: "Frost Runner",
@@ -574,8 +574,8 @@ export const PROJECTS: Project[] = [
     summary:
       "An infinite runner with tight jump timing, coyote time, and difficulty that adapts to your own run history.",
     details:
-      "Deterministic physics with jump buffering, config-driven obstacle and shard spawning, and segment-based personalization — run telemetry feeds a Snowflake-backed difficulty endpoint that retunes speed and spawn cadence.",
-    stack: ["Next.js", "Canvas", "Snowflake", "Telemetry"],
+      "Deterministic physics with jump buffering, config-driven obstacle and shard spawning, and segment-based personalization — run telemetry feeds a difficulty endpoint that retunes speed and spawn cadence.",
+    stack: ["Next.js", "Canvas", "Telemetry"],
     year: "2026",
     link: {
       label: "frost-runner.akxost.com",
@@ -605,7 +605,7 @@ export const PROJECTS: Project[] = [
       "A rotatable 3D arrow-block puzzle: read the occlusion, then eject blocks in the only order that frees them.",
     details:
       "Seeded 3×3×3 shell puzzles where each block can only leave along its arrow if the lane is clear — combo scoring rewards deliberate sequencing over fast clicking.",
-    stack: ["Next.js", "Three.js", "Snowflake", "Telemetry"],
+    stack: ["Next.js", "Three.js", "Telemetry"],
     year: "2026",
     preview: {
       frame: "browser",
@@ -626,7 +626,7 @@ export const PROJECTS: Project[] = [
       "A branching heist where every choice moves risk, stealth, and tempo — beat the clock without tripping detection.",
     details:
       "A transparent narrative-plus-stat engine: weighted score per choice, clamped stat updates, timer pressure, and dead-end routes, with lifetime run analytics across sessions.",
-    stack: ["Next.js", "State Machines", "Snowflake", "Telemetry"],
+    stack: ["Next.js", "State Machines", "Telemetry"],
     year: "2026",
     preview: {
       frame: "browser",
@@ -647,7 +647,7 @@ export const PROJECTS: Project[] = [
       "Lane-based tower defense on a 5×8 grid — place cannons, frost, and rails between waves, then watch the board hold.",
     details:
       "A prep-and-execute loop with three tuned tower archetypes, pulse-staggered spawns, escalating leak damage, and a width-versus-depth economy through tiered grid upgrades.",
-    stack: ["Next.js", "Simulation", "Snowflake", "Telemetry"],
+    stack: ["Next.js", "Simulation", "Telemetry"],
     year: "2026",
     preview: {
       frame: "browser",
@@ -669,7 +669,7 @@ export const PROJECTS: Project[] = [
       "A turn-based trading sandbox: four commodities, dynamic volatility, and a prediction streak that pays for conviction.",
     details:
       "Stochastic price generation with per-commodity sensitivity, marked-to-market net worth, directional prediction streaks, randomized session quests, and behavioral telemetry on trade-side flips.",
-    stack: ["Next.js", "Simulation", "Snowflake", "Telemetry"],
+    stack: ["Next.js", "Simulation", "Telemetry"],
     year: "2026",
     preview: {
       frame: "browser",
@@ -690,7 +690,7 @@ export const PROJECTS: Project[] = [
       "A 60-second arcade racer where clean drifts and quick arithmetic both fund the nitro you need to keep momentum.",
     details:
       "Sine-generated track curvature, context-sensitive drift events, timed sequence challenges with answer-keyed rewards, and traffic hazards that compound mistakes in dense segments.",
-    stack: ["Next.js", "Canvas", "Snowflake", "Telemetry"],
+    stack: ["Next.js", "Canvas", "Telemetry"],
     year: "2026",
     preview: {
       frame: "browser",
@@ -711,7 +711,7 @@ export const PROJECTS: Project[] = [
       "Drive a mining rig up procedural slopes — mine, invest, survive, then prestige-reset for compounding power.",
     details:
       "Physics-based traversal over layered-sine terrain with fuel and hull integrity, active mining plus idle miner economy, shaft cooldown routing, and altitude-gated prestige resets.",
-    stack: ["Next.js", "Canvas", "Snowflake", "Telemetry"],
+    stack: ["Next.js", "Canvas", "Telemetry"],
     year: "2026",
     preview: {
       frame: "browser",
@@ -733,7 +733,7 @@ export const PROJECTS: Project[] = [
       "A top-down rescue relay: carry eight civilians out of spreading fire before heat, hazards, or the clock end the run.",
     details:
       "Carry-state movement penalties, a heat meter with stun-and-drop failure events, once-per-carry bonus detours, and probabilistic fire spread that only fast rescue cadence can contain.",
-    stack: ["Next.js", "Canvas", "Snowflake", "Telemetry"],
+    stack: ["Next.js", "Canvas", "Telemetry"],
     year: "2026",
     preview: {
       frame: "browser",
@@ -787,7 +787,6 @@ export const PROJECT_GROUPS = [
   {
     id: "minigames" as const,
     label: "Minigames",
-    description:
-      "Telemetry-instrumented browser games from the Snowflake game buildathon",
+    description: "Browser games that adjust to how you play",
   },
 ] as const;
