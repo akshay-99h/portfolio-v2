@@ -93,9 +93,9 @@ function Header({
 
         <nav className={styles.nav} aria-label="Main" ref={navigation}>
           <Link
-            href="/projects"
+            href="/work"
             className={styles.work}
-            aria-current={pathname === "/projects" ? "page" : undefined}
+            aria-current={pathname === "/work" ? "page" : undefined}
             data-no-transition="true"
             onClick={() => setIsOpen(false)}
           >
@@ -143,8 +143,8 @@ function Header({
               Demos
             </Link>
             <Link
-              href="/about"
-              aria-current={pathname === "/about" ? "page" : undefined}
+              href="/team"
+              aria-current={pathname === "/team" ? "page" : undefined}
               onClick={() => setIsOpen(false)}
             >
               About

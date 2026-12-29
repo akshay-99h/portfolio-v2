@@ -10,13 +10,22 @@ const ORDERS = [
   ["Fieldwork", "31"],
 ] as const;
 
+/** Heights match the rising line drawn over them. */
+const WEEKS = [6, 8, 7.5, 12, 14, 19, 26] as const;
+
+const SOURCES = [
+  ["Launch site", 46],
+  ["Outreach", 31],
+  ["App stores", 23],
+] as const;
+
 /** A made-up product. The line in front of it draws the outlines. */
 export function StoryBoard({ ref }: { ref: Ref<HTMLDivElement> }) {
   return (
     <div
       className={styles.scene}
       role="img"
-      aria-label="An example lunch-ordering product. One line draws an idea, breaks apart and rejoins as a product, its screens, a paid order and a customer's review."
+      aria-label="An example lunch-ordering product. One line draws an idea, breaks apart and rejoins as a product, its screens, a paid order, a sales dashboard and a customer's review."
     >
       <div className={styles.board} ref={ref}>
         <div className={styles.chapter} data-chapter="Idea">
@@ -77,6 +86,53 @@ export function StoryBoard({ ref }: { ref: Ref<HTMLDivElement> }) {
             <strong data-item>
               Total <span>₹3,600</span>
             </strong>
+          </div>
+        </div>
+
+        <div className={styles.chapter} data-chapter="Growth">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="6" y="10" width="88" height="74" rx="3" fill="#fff" />
+            {WEEKS.map((height, index) => (
+              <rect
+                key={height}
+                data-week
+                x={12 + index * 7}
+                y={79 - height}
+                width="5"
+                height={height}
+                rx="1"
+                fill={index === WEEKS.length - 1 ? "#ff8757" : "#2f45e0"}
+              />
+            ))}
+          </svg>
+          <div className={styles.stats}>
+            <span data-item>
+              Lunches this week
+              <b data-count>942</b>
+            </span>
+            <span data-item>
+              Offices
+              <b data-count>53</b>
+            </span>
+            <span data-item>
+              Order again
+              <b>
+                <span data-count>82</span>%
+              </b>
+            </span>
+          </div>
+          <p className={styles.chartName} data-item>
+            New offices each week
+          </p>
+          <div className={styles.sources}>
+            <p data-item>Found us through</p>
+            {SOURCES.map(([name, share]) => (
+              <span key={name} data-item>
+                {name}
+                <b>{share}%</b>
+                <i style={{ width: `${share * 2}%` }} />
+              </span>
+            ))}
           </div>
         </div>
 

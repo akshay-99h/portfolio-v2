@@ -102,7 +102,7 @@ export default async function DemoPage({ params }: DemoPageProps) {
         </div>
 
         <div className={styles.caseNext}>
-          <Link href="/projects" className={styles.projectLink}>
+          <Link href="/work" className={styles.projectLink}>
             Featured work
           </Link>
           <Link href="/contact" className={styles.projectLink}>

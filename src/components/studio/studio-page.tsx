@@ -24,11 +24,12 @@ export function StudioPage({ children }: { children: ReactNode }) {
         <div className={styles.shell}>
           <p>AKXOST, {BASICS.location}</p>
           <nav aria-label="Footer">
-            <Link href="/projects">Work</Link>
-            <Link href="/about">About</Link>
+            <Link href="/solutions">Solutions</Link>
+            <Link href="/work">Work</Link>
+            <Link href="/team">Team</Link>
             <Link href="/demos">Demos</Link>
             <Link href="/blog">Writing</Link>
-            <Link href="/contact">Contact</Link>
+            <Link href="/contact">Start a project</Link>
           </nav>
         </div>
       </footer>

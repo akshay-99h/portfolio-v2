@@ -3,12 +3,14 @@
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CubeMark } from "@/components/layout/brand-wordmark";
 import { NAV } from "./content";
 import styles from "./studio.module.css";
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -59,7 +61,11 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className={styles.nav}>
           {NAV.map(({ href, label }) => (
-            <Link key={href} href={href}>
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+            >
               {label}
             </Link>
           ))}
@@ -91,7 +97,12 @@ export function SiteHeader() {
             transition={{ duration: 0.18 }}
           >
             {NAV.map(({ href, label }) => (
-              <Link key={href} href={href} onClick={() => setOpen(false)}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
                 {label}
               </Link>
             ))}

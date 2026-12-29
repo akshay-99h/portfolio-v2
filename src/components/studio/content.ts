@@ -2,9 +2,9 @@
 export const BRIEF_KEY = "akxost:brief";
 
 export const NAV = [
-  { href: "/#solutions", label: "Solutions" },
-  { href: "/#work", label: "Work" },
-  { href: "/#team", label: "Team" },
+  { href: "/solutions", label: "Solutions" },
+  { href: "/work", label: "Work" },
+  { href: "/team", label: "Team" },
 ] as const;
 
 /** The line on the landing page takes one shape for each chapter. */
@@ -32,6 +32,12 @@ export const STORY = [
     title: "Someone pays for it",
     text: "We take it to market with you: the message, the listing, the campaigns and a checkout that stays out of the way.",
     result: "A launch you can measure, sale by sale",
+  },
+  {
+    name: "Growth",
+    title: "You see what is working",
+    text: "One dashboard shows who is buying, where they came from and whether they come back. We put the next week of effort there.",
+    result: "Live numbers instead of guesswork",
   },
   {
     name: "Feedback",
@@ -131,37 +137,6 @@ export const SOLUTIONS = [
   },
 ] as const;
 
-export const WORK = [
-  {
-    name: "Roamline",
-    text: "Turns your location history into a travel film. Your files never leave your device.",
-    href: "https://roamline.akxost.com/",
-    image: "/work-previews/roamline-preview.jpg",
-    alt: "Roamline playing back a sample trip",
-  },
-  {
-    name: "Verve",
-    text: "Helps people find the right words before they press send.",
-    href: "https://verve.akxost.com/",
-    image: "/work-previews/verve-current.jpg",
-    alt: "Verve's home page",
-  },
-  {
-    name: "Relume",
-    text: "Prompts and small rituals for couples finding their way back to each other.",
-    href: "https://relume.akxost.com/",
-    image: "/work-previews/relume-current.jpg",
-    alt: "A Relume prompt for couples",
-  },
-  {
-    name: "Flair",
-    text: "Conversation starters for new friends, new rooms and first speeches.",
-    href: "https://flair.akxost.com/",
-    image: "/work-previews/flair-current.jpg",
-    alt: "Flair's collection of conversation starters",
-  },
-] as const;
-
 /** Bars run from 0 to 4, one unit for each launch phase. */
 export const TEAM = [
   {
@@ -189,29 +164,130 @@ export const TEAM = [
   },
 ] as const;
 
-export const ABOUT = {
-  intro:
-    "AKXOST is a product studio in New Delhi. We design, build, secure and launch products for founders.",
-  sections: [
-    {
-      title: "What we have done",
-      text: "We have shipped products for lifestyle brands, community platforms and company teams, along with several of our own.",
-      points: [
-        "Launched new products, and rescued fragile ones",
-        "Replaced manual work with tools teams use every day",
-        "Run the releases and fixed what only shows up after launch",
-        "Stayed on to improve and simplify",
-      ],
-    },
-    {
-      title: "How we work with you",
-      text: "We are the best fit when you want one team to take a product from idea to launch, and to keep improving it once customers arrive.",
-      points: [
-        "We agree on the smallest version worth paying for",
-        "You try it early, while changes are still cheap",
-        "We test and secure it as we build",
-        "We take it to market and show you what works",
-      ],
-    },
+export const SOLUTION_AREAS = [
+  {
+    title: "Launch a new product",
+    text: "Go from an idea to something people can use and pay for. We start with the smallest version that proves it.",
+    gets: [
+      "Web apps, customer portals and dashboards",
+      "Apps for iPhone and Android",
+      "Prototypes you can test before you commit",
+      "Design that everyone can use",
+    ],
+    shape: "screens",
+    proof: ["roamline", "verve"],
+  },
+  {
+    title: "Run your business in one place",
+    text: "Replace the spreadsheets, the copying and the chasing with a system your team trusts.",
+    gets: [
+      "Online stores tied to your stock and orders",
+      "Payments, CRM, ERP, WhatsApp and Tally, connected",
+      "Dashboards that answer the Monday questions",
+      "Old software brought up to date",
+    ],
+    shape: "dashboard",
+    proof: ["big-buck-real-estates", "shiftfair"],
+  },
+  {
+    title: "Put AI to useful work",
+    text: "Hand over the repetitive work, and keep a person in charge of the decisions that matter.",
+    gets: [
+      "Assistants that answer from your own documents",
+      "Help for customers with routine questions",
+      "Workflows that move work along on their own",
+      "Clean data your reports can rely on",
+    ],
+    shape: "spark",
+    proof: ["pressroom", "cohortlab"],
+  },
+  {
+    title: "Build a game or a 3D world",
+    text: "Make something people play, explore or train in, on a phone, a computer or a headset.",
+    gets: [
+      "Games for mobile, PC and the web",
+      "Multiplayer, leaderboards and live updates",
+      "Training simulations for medical, industrial and safety teams",
+      "Product configurators and building walkthroughs",
+    ],
+    shape: "gamepad",
+    proof: ["chrono-explorers", "akxost"],
+  },
+  {
+    title: "Stay secure and online",
+    text: "Find the weak spots before a customer does, and know who to call when something breaks.",
+    gets: [
+      "Security audits and testing",
+      "Preparation for ISO 27001, SOC 2, GDPR and DPDP",
+      "Cloud moves, backups and lower hosting bills",
+      "Monitoring, incident response and regular upkeep",
+    ],
+    shape: "shield",
+    proof: ["diffguard"],
+  },
+  {
+    title: "Win customers and keep them",
+    text: "Get found, explain the product well, and learn which efforts bring people back.",
+    gets: [
+      "Landing pages that turn visitors into sign-ups",
+      "Search, analytics and email set up properly",
+      "Guides, videos and sample apps for developer products",
+      "Hackathons, workshops and communities",
+    ],
+    shape: "growth",
+    proof: ["open-circuit", "flair"],
+  },
+] as const;
+
+export const EXPERTISE = [
+  [
+    "Product and design",
+    "Interface design, design systems, product specs and accessibility audits",
   ],
-} as const;
+  [
+    "Web and mobile",
+    "Custom apps, portals, online stores, sites you can edit yourself, and links to the tools you already use",
+  ],
+  [
+    "Games and 3D",
+    "Unity games, multiplayer, live game care, training simulations, and AR and VR",
+  ],
+  [
+    "AI and data",
+    "Assistants and agents, document search, workflow automation, dashboards and data warehouses",
+  ],
+  [
+    "Cloud and reliability",
+    "Cloud moves, automated releases, monitoring, load testing and incident response",
+  ],
+  [
+    "Security and compliance",
+    "Security audits and VAPT, cloud hardening, and ISO 27001, SOC 2, GDPR and DPDP readiness",
+  ],
+  [
+    "Growth",
+    "Search, analytics, landing pages, campaigns and email that reaches the inbox",
+  ],
+  [
+    "Developer relations",
+    "Docs, tutorials, sample apps, workshops, hackathons and ambassador programs",
+  ],
+  [
+    "Technical leadership",
+    "Fractional CTO, architecture reviews, code audits, due diligence and vendor selection",
+  ],
+] as const;
+
+export const ENGAGEMENTS = [
+  ["Fixed price", "One agreed scope and one price. Good for a first version."],
+  [
+    "Monthly retainer",
+    "The same team every month. Good once customers are using it.",
+  ],
+  [
+    "Join your team",
+    "Our specialists work alongside yours. Good for filling a gap.",
+  ],
+  ["Hourly or daily", "Pay for the time you use. Good for reviews and advice."],
+  ["By results", "Part of the fee depends on a result we agree first."],
+] as const;

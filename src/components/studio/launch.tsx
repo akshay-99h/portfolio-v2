@@ -48,6 +48,23 @@ function storyTimeline(onTime: (time: number) => void) {
         index + 0.87,
       );
   });
+  const growth = STORY.findIndex(({ name }) => name === "Growth") + 0.4;
+  story
+    .from(
+      "[data-week]",
+      {
+        scaleY: 0,
+        transformOrigin: "50% 100%",
+        stagger: { amount: 0.1 },
+        duration: 0.14,
+      },
+      growth,
+    )
+    .from(
+      "[data-count]",
+      { textContent: 0, snap: { textContent: 1 }, duration: 0.24 },
+      growth,
+    );
   return story.to({}, { duration: 0.01 }, STORY.length - 0.01);
 }
 
@@ -91,8 +108,9 @@ export function Launch() {
           animation: story,
           scrub: 0.5,
           onUpdate: ({ progress }) => {
-            dawn.current = progress;
-            root.current?.toggleAttribute("data-risen", progress > 0.925);
+            // Full daylight arrives before the last chapter ends.
+            dawn.current = Math.min(1, progress / 0.95);
+            root.current?.toggleAttribute("data-risen", progress > 0.88);
             setPhase(Math.min(LAST, Math.floor(progress * STORY.length)));
             bars.current.forEach((bar, index) => {
               const filled = progress * STORY.length - index;
@@ -151,9 +169,9 @@ export function Launch() {
           <Link href="/contact" className={styles.primary}>
             Start a project
           </Link>
-          <a href="#work" className={styles.secondary}>
+          <Link href="/work" className={styles.secondary}>
             See products we launched
-          </a>
+          </Link>
         </div>
       </section>
 

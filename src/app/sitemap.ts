@@ -8,14 +8,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [
     { path: "/", priority: 1, changeFrequency: "weekly" as const },
     { path: "/demos", priority: 0.85, changeFrequency: "weekly" as const },
-    { path: "/projects", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "/solutions", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/work", priority: 0.9, changeFrequency: "weekly" as const },
     {
       path: "/demos/hackathon",
       priority: 0.7,
       changeFrequency: "monthly" as const,
     },
     { path: "/tech", priority: 0.8, changeFrequency: "monthly" as const },
-    { path: "/about", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/team", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" as const },
     { path: "/contact", priority: 0.7, changeFrequency: "yearly" as const },
     { path: "/world", priority: 0.5, changeFrequency: "yearly" as const },

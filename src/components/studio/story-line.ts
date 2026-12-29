@@ -9,7 +9,8 @@ const STEPS: { to: ShapeName; from: number; until: number; breaks: boolean }[] =
     { to: "cube", from: 0.93, until: 1.44, breaks: true },
     { to: "screens", from: 1.93, until: 2.44, breaks: true },
     { to: "receipt", from: 2.93, until: 3.44, breaks: true },
-    { to: "review", from: 3.93, until: 4.44, breaks: true },
+    { to: "dashboard", from: 3.93, until: 4.44, breaks: true },
+    { to: "review", from: 4.93, until: 5.44, breaks: true },
   ];
 
 /** The planet's edge, using the same circle as the sky shader. */
