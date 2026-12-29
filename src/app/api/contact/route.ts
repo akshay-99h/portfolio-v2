@@ -7,6 +7,7 @@ const BODY_LIMIT = 24_576;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const INSTANCE_SEND_LIMIT = 20;
 const VISITOR_SEND_LIMIT = 4;
+const INBOX_URL = "https://inbox.akxost.com/api/enquiries";
 
 let windowEndsAt = 0;
 let totalSends = 0;
@@ -99,6 +100,43 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
+type Contact = NonNullable<ReturnType<typeof parseContact>>;
+
+/** Lists the inquiry beside the ones from our other two studios. */
+async function saveToInbox(url: string, contact: Contact) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ site: "akxost", ...contact }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`Inbox answered ${response.status}`);
+}
+
+async function sendEmail(
+  { key, to }: { key: string; to: string },
+  { name, email, message }: Contact,
+) {
+  const { error } = await new Resend(key).emails.send({
+    from:
+      process.env.CONTACT_FROM ?? "Portfolio Contact <onboarding@resend.dev>",
+    to: [to],
+    replyTo: email,
+    subject: `Portfolio inquiry from ${name}`,
+    text: `New portfolio inquiry\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+        <h2>New portfolio inquiry</h2>
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Message:</strong></p>
+        <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
+      </div>
+    `,
+  });
+  if (error) throw new Error(`Email provider: ${error.name}`);
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) {
@@ -151,10 +189,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const resendKey = process.env.RESEND_API_KEY;
-  const contactEmail = process.env.CONTACT_EMAIL;
+  const inbox =
+    process.env.ENQUIRY_INBOX_URL ??
+    (process.env.NODE_ENV === "production" ? INBOX_URL : undefined);
+  const mail =
+    process.env.RESEND_API_KEY && process.env.CONTACT_EMAIL
+      ? { key: process.env.RESEND_API_KEY, to: process.env.CONTACT_EMAIL }
+      : undefined;
 
-  if (!resendKey || !contactEmail) {
+  if (!inbox && !mail) {
     return NextResponse.json(
       { error: "Please use the direct email link to send your inquiry." },
       { status: 503 },
@@ -169,50 +212,22 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    const { name, email, message } = contact;
-    const resend = new Resend(resendKey);
-    const from =
-      process.env.CONTACT_FROM ?? "Portfolio Contact <onboarding@resend.dev>";
-
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeMessage = escapeHtml(message).replace(/\n/g, "<br />");
-
-    const { error } = await resend.emails.send({
-      from,
-      to: [contactEmail],
-      replyTo: email,
-      subject: `Portfolio inquiry from ${name}`,
-      text: `New portfolio inquiry\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
-          <h2>New portfolio inquiry</h2>
-          <p><strong>Name:</strong> ${safeName}</p>
-          <p><strong>Email:</strong> ${safeEmail}</p>
-          <p><strong>Message:</strong></p>
-          <p>${safeMessage}</p>
-        </div>
-      `,
-    });
-
-    if (error) {
-      console.error("Contact email provider error", error.name);
-      return NextResponse.json(
-        { error: "Could not send your message. Please try again." },
-        { status: 502 },
+  // The message counts as sent when it reaches us either way.
+  const results = await Promise.allSettled([
+    ...(inbox ? [saveToInbox(inbox, contact)] : []),
+    ...(mail ? [sendEmail(mail, contact)] : []),
+  ]);
+  for (const result of results) {
+    if (result.status === "rejected")
+      console.error(
+        "Contact form error",
+        result.reason instanceof Error ? result.reason.message : "Unknown",
       );
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error(
-      "Contact form error",
-      error instanceof Error ? error.name : "UnknownError",
-    );
-    return NextResponse.json(
-      { error: "Something went wrong. Please try again." },
-      { status: 500 },
-    );
   }
+  if (results.some(({ status }) => status === "fulfilled"))
+    return NextResponse.json({ success: true });
+  return NextResponse.json(
+    { error: "Could not send your message. Please try again." },
+    { status: 502 },
+  );
 }
