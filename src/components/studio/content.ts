@@ -66,10 +66,10 @@ export const SOLUTIONS = [
     ],
     proof: {
       name: "Roamline",
-      slug: "roamline",
+      href: "https://roamline.akxost.com/",
       note: "turns your location history into a travel film.",
-      image: "/work-previews/roamline-preview.jpg",
-      alt: "Roamline previewing a year of travel on a map",
+      image: "/work/roamline.jpg",
+      alt: "Roamline's home page, with a glowing travel route across a globe at night",
     },
   },
   {
@@ -83,10 +83,10 @@ export const SOLUTIONS = [
     ],
     proof: {
       name: "Verve",
-      slug: "verve",
+      href: "https://verve.akxost.com/",
       note: "lets visitors try the product before they sign up.",
-      image: "/work-previews/verve-current.jpg",
-      alt: "Verve's launch page with a prompt to try",
+      image: "/work/verve.jpg",
+      alt: "Verve's home page, with a suggested first message ready to send",
     },
   },
   {
@@ -100,10 +100,10 @@ export const SOLUTIONS = [
     ],
     proof: {
       name: "CohortLab",
-      slug: "cohortlab",
+      href: "https://cohortlab.akxost.com/",
       note: "shows which customers come back, and when they stop.",
-      image: "/work-previews/cohortlab-report-v2.jpg",
-      alt: "CohortLab's retention report on sample data",
+      image: "/work/cohortlab.jpg",
+      alt: "CohortLab's home page beside a chart of returning customers",
     },
   },
   {
@@ -117,10 +117,10 @@ export const SOLUTIONS = [
     ],
     proof: {
       name: "DiffGuard",
-      slug: "diffguard",
+      href: "https://diffguard.akxost.com/",
       note: "points reviewers to the riskiest changes first.",
-      image: "/work-previews/diffguard-current.jpg",
-      alt: "DiffGuard's home page: review the risky changes first",
+      image: "/work/diffguard.jpg",
+      alt: "DiffGuard's home page, with the riskiest file shown largest",
     },
   },
   {
@@ -133,11 +133,11 @@ export const SOLUTIONS = [
       "Your existing data, moved across",
     ],
     proof: {
-      name: "Catalog Cleaner",
-      slug: "catalog-cleaner",
-      note: "catches bad supplier rows before they reach a store.",
-      image: "/work-previews/catalog-cleaner-review.jpg",
-      alt: "Catalog Cleaner reviewing a sample supplier file",
+      name: "Shiftfair",
+      href: "https://shiftfair.akxost.com/",
+      note: "builds a fair staff rota and explains every choice.",
+      image: "/work/shiftfair.jpg",
+      alt: "Shiftfair's home page beside a colourful two-week rota",
     },
   },
 ] as const;

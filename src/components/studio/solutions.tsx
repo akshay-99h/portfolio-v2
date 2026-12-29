@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { DEMOS_URL } from "@/lib/seo";
 import { SOLUTIONS } from "./content";
 import styles from "./studio.module.css";
 
@@ -80,7 +79,7 @@ export function Solutions() {
           <div className={styles.proofImage}>
             <AnimatePresence initial={false}>
               <motion.div
-                key={proof.slug}
+                key={proof.name}
                 initial={still ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
                 animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
                 exit={{ opacity: 0.999 }}
@@ -96,8 +95,7 @@ export function Solutions() {
             </AnimatePresence>
           </div>
           <p>
-            We built <a href={`${DEMOS_URL}/${proof.slug}`}>{proof.name}</a>,
-            which {proof.note}
+            We built <a href={proof.href}>{proof.name}</a>, which {proof.note}
           </p>
         </div>
       </div>
