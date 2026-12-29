@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Opens work images and draws the team chart as they scroll into view. */
+/** Joins the work pictures up from pieces and draws the team chart as they scroll into view. */
 export function Reveal({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
@@ -14,21 +14,36 @@ export function Reveal({ children }: { children: ReactNode }) {
     const media = gsap.matchMedia(root);
     media.add("(prefers-reduced-motion: no-preference)", () => {
       for (const frame of gsap.utils.toArray<HTMLElement>("[data-frame]")) {
-        gsap.fromTo(
-          frame.querySelector("img"),
-          { scale: 1.16, yPercent: -4 },
-          {
-            scale: 1.04,
-            yPercent: 2,
-            ease: "none",
+        const tiles = frame.querySelectorAll("[data-tile]");
+        gsap
+          .timeline({
             scrollTrigger: {
               trigger: frame,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
+              start: "top 96%",
+              end: "top 38%",
+              scrub: 0.4,
             },
-          },
-        );
+          })
+          .set(tiles, { autoAlpha: 1 }, 0)
+          .from(
+            tiles,
+            {
+              xPercent: (index) =>
+                ((index % 3) - 1) * 26 + (index > 2 ? 9 : -7),
+              yPercent: (index) => (index > 2 ? 34 : -20) + (index % 3) * 8,
+              rotation: (index) => [-9, 6, 11, 8, -7, -12][index % 6],
+              ease: "power2.inOut",
+              stagger: 0.05,
+              duration: 0.75,
+            },
+            0,
+          )
+          .fromTo(
+            frame.querySelector(":scope > img"),
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 0.06 },
+          )
+          .set(tiles, { autoAlpha: 0 });
       }
       gsap.from("[data-span]", {
         scaleX: 0,

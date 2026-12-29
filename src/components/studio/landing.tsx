@@ -1,30 +1,28 @@
 import { ArrowUpRight } from "lucide-react";
-import { Host_Grotesk } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { BASICS } from "@/lib/data/resume";
 import { PHASES, TEAM, WORK } from "./content";
 import { Launch } from "./launch";
 import { Reveal } from "./reveal";
-import { SiteHeader } from "./site-header";
 import { Solutions } from "./solutions";
 import { StartForm } from "./start-form";
 import styles from "./studio.module.css";
+import { StudioPage } from "./studio-page";
 
-const hostGrotesk = Host_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-studio",
-  display: "swap",
-});
+const WORK_SIZES = "(max-width: 760px) 92vw, 680px";
+
+/** Six windows onto the same picture, three across and two down. */
+const TILES = [0, 1].flatMap((row) =>
+  [0, 1, 2].map(
+    (column) =>
+      `inset(${row * 50}% ${((2 - column) * 100) / 3}% ${(1 - row) * 50}% ${(column * 100) / 3}%)`,
+  ),
+);
 
 export function StudioLanding() {
   return (
-    <div className={`${hostGrotesk.variable} ${styles.site}`}>
-      <a className={styles.skip} href="#solutions">
-        Skip to solutions
-      </a>
-      <SiteHeader />
-      <main>
+    <StudioPage>
+      <main id="main">
         <Launch />
         <Solutions />
         <Reveal>
@@ -49,8 +47,18 @@ export function StudioLanding() {
                         src={product.image}
                         alt={product.alt}
                         fill
-                        sizes="(max-width: 760px) 92vw, 680px"
+                        sizes={WORK_SIZES}
                       />
+                      {TILES.map((clipPath) => (
+                        <span key={clipPath} data-tile style={{ clipPath }}>
+                          <Image
+                            src={product.image}
+                            alt=""
+                            fill
+                            sizes={WORK_SIZES}
+                          />
+                        </span>
+                      ))}
                     </span>
                     <span className={styles.workName}>
                       {product.name}
@@ -91,7 +99,7 @@ export function StudioLanding() {
                     </th>
                     <th scope="col">
                       <span className={styles.stageNames}>
-                        {PHASES.map(({ name }) => (
+                        {PHASES.map((name) => (
                           <span key={name}>{name}</span>
                         ))}
                       </span>
@@ -111,9 +119,7 @@ export function StudioLanding() {
                             spans.some(
                               ([from, to]) => from < index + 1 && to > index,
                             ),
-                          )
-                            .map((phase) => phase.name)
-                            .join(", ")}
+                          ).join(", ")}
                         </span>
                         <span className={styles.lane} aria-hidden="true">
                           {spans.map(([from, to]) => (
@@ -142,17 +148,6 @@ export function StudioLanding() {
           </div>
         </section>
       </main>
-      <footer className={styles.footer}>
-        <div className={styles.shell}>
-          <p>AKXOST, {BASICS.location}</p>
-          <nav aria-label="Footer">
-            <Link href="/projects">Work</Link>
-            <Link href="/demos">Demos</Link>
-            <Link href="/blog">Writing</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
-        </div>
-      </footer>
-    </div>
+    </StudioPage>
   );
 }

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/blog" },
   openGraph: {
-    title: "Writing — Akxost",
+    title: "Writing | AKXOST",
     description: DESCRIPTION,
     url: "/blog",
   },

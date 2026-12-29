@@ -1,28 +1,22 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 
-import { PortfolioShell } from "@/components/portfolio/portfolio-shell";
-import { ContactSection } from "@/components/sections/contact";
+import { Contact } from "@/components/studio/contact";
+import { StudioPage } from "@/components/studio/studio-page";
+import { pageMetadata } from "@/lib/seo";
 
-const DESCRIPTION =
-  "Get in touch about web and mobile applications, internal tools, and backend systems.";
+export const metadata = pageMetadata({
+  title: "Start a project | AKXOST",
+  description:
+    "Tell AKXOST what you want to launch. A few rough sentences are enough, and we reply within two working days.",
+  path: "/contact",
+});
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: DESCRIPTION,
-  alternates: { canonical: "/contact" },
-  openGraph: {
-    title: "Collaborate — Akxost",
-    description: DESCRIPTION,
-    url: "/contact",
-  },
-};
-
-export const viewport: Viewport = { themeColor: "#080b10" };
+export const viewport: Viewport = { themeColor: "#080d24" };
 
 export default function ContactPage() {
   return (
-    <PortfolioShell>
-      <ContactSection />
-    </PortfolioShell>
+    <StudioPage>
+      <Contact />
+    </StudioPage>
   );
 }

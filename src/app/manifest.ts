@@ -9,19 +9,22 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a09",
-    theme_color: "#0a0a09",
-    categories: ["business", "productivity", "developer"],
+    background_color: "#080d24",
+    theme_color: "#080d24",
+    categories: ["business", "productivity"],
     icons: [
       {
         src: "/icon.svg",
         type: "image/svg+xml",
         sizes: "any",
       },
+      { src: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { src: "/icon-512.png", type: "image/png", sizes: "512x512" },
       {
-        src: "/apple-icon",
+        src: "/icon-512.png",
         type: "image/png",
-        sizes: "180x180",
+        sizes: "512x512",
+        purpose: "maskable",
       },
     ],
   };

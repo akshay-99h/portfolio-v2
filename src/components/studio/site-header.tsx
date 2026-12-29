@@ -11,17 +11,20 @@ import styles from "./studio.module.css";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(false);
+  const [solid, setSolid] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const night = document.querySelector("[data-night]");
+    const night = document.querySelector<HTMLElement>("[data-night]");
     if (!night) return;
-    const update = () =>
+    const update = () => {
       setDay(
         night.getBoundingClientRect().bottom <=
           (header.current?.offsetHeight ?? 72),
       );
+      setSolid(night.dataset.night === "solid" && window.scrollY > 8);
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -43,7 +46,12 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header ref={header} className={styles.header} data-day={day || undefined}>
+    <header
+      ref={header}
+      className={styles.header}
+      data-day={day || undefined}
+      data-solid={(solid && !day) || undefined}
+    >
       <div className={`${styles.shell} ${styles.headerInner}`}>
         <Link href="/" className={styles.brand} aria-label="AKXOST home">
           <CubeMark className={styles.mark} />

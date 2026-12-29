@@ -1,0 +1,196 @@
+/* The board is square and sized in its own units, so everything on it lines
+   up with the shapes the line draws in a 100 by 100 box. */
+.scene {
+  container-type: size;
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  position: relative;
+}
+
+.board {
+  aspect-ratio: 1;
+  color: #0c1230;
+  container-type: inline-size;
+  position: relative;
+  width: min(100cqw, 100cqh);
+}
+
+.chapter {
+  display: grid;
+  align-items: start;
+  font-size: 3.5cqw;
+  inset: 0;
+  line-height: 1.25;
+  opacity: 0;
+  position: absolute;
+  visibility: hidden;
+}
+
+.chapter > svg {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.caption,
+.next {
+  background: #ffcba8;
+  border-radius: 99px;
+  font-size: 4.2cqw;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding: 1.7cqw 4.2cqw;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.caption {
+  justify-self: center;
+  position: relative;
+  top: 81%;
+}
+
+.kitchen,
+.phone,
+.receipt,
+.review {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+}
+
+.kitchen {
+  gap: 2.4cqw;
+  inset: 28% 42% auto 11%;
+}
+
+.kitchen > b {
+  font-size: 4.4cqw;
+  letter-spacing: -0.025em;
+}
+
+.kitchen > span {
+  border-top: 1px solid #dfe5f8;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2.2cqw;
+}
+
+.phone {
+  font-size: 3cqw;
+  font-weight: 600;
+  gap: 2.4cqw;
+  inset: 36% 12.5% 12.5% 64.5%;
+  line-height: 1.12;
+}
+
+.phone > b {
+  color: #b5400f;
+  font-size: 4cqw;
+}
+
+.phone > span {
+  align-items: center;
+  display: flex;
+  gap: 1.6cqw;
+}
+
+.phone i {
+  background:
+    radial-gradient(circle at 38% 40%, #7a2a12 0 26%, transparent 27%),
+    radial-gradient(circle at 66% 62%, #fff4dc 0 24%, transparent 25%), #e8a34d;
+  border-radius: 50%;
+  flex: none;
+  height: 7cqw;
+  width: 7cqw;
+}
+
+.phone i[data-meal="Lemon chicken"] {
+  background:
+    radial-gradient(circle at 40% 55%, #f7d154 0 28%, transparent 29%),
+    radial-gradient(circle at 68% 36%, #3f8a4d 0 18%, transparent 19%), #fbe9b7;
+}
+
+.phone i[data-meal="Paneer wraps"] {
+  background:
+    radial-gradient(circle at 60% 44%, #fff 0 22%, transparent 23%),
+    radial-gradient(circle at 34% 60%, #d9512c 0 20%, transparent 21%), #5fa05f;
+}
+
+.phone em {
+  background: #b5400f;
+  border-radius: 2cqw;
+  color: #fff;
+  font-style: normal;
+  margin-top: auto;
+  padding: 2cqw;
+  text-align: center;
+}
+
+.receipt {
+  gap: 3cqw;
+  inset: 31% 32% auto;
+}
+
+.receipt > b {
+  font-size: 5cqw;
+  letter-spacing: -0.03em;
+  padding-bottom: 1.4cqw;
+  text-align: center;
+}
+
+.receipt > span,
+.receipt > strong {
+  display: flex;
+  justify-content: space-between;
+}
+
+.receipt > strong {
+  font-size: 4.6cqw;
+  letter-spacing: -0.025em;
+  margin-top: 6cqw;
+}
+
+.review {
+  gap: 2.4cqw;
+  inset: 34% 14% auto;
+}
+
+.review p {
+  font-size: 6cqw;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.review span {
+  color: #4c5575;
+}
+
+.next {
+  right: 8%;
+  top: 74%;
+}
+
+.note {
+  color: #c6cff5;
+  font-size: 0.85rem;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+@media (max-width: 900px) {
+  .note {
+    bottom: 0;
+    left: 0;
+    text-align: center;
+    top: auto;
+  }
+
+  [data-risen] .note {
+    color: #4c5575;
+  }
+}

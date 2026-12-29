@@ -76,6 +76,10 @@
   color: var(--ink);
 }
 
+.header[data-solid] {
+  background: var(--night);
+}
+
 .headerInner {
   align-items: center;
   display: flex;
@@ -289,7 +293,7 @@
 }
 
 .track {
-  height: 520svh;
+  height: 680svh;
   position: relative;
 }
 
@@ -302,6 +306,36 @@
   padding: 5.25rem clamp(1.25rem, 4.6vw, 4rem) 1.25rem;
   position: sticky;
   top: 0;
+}
+
+.line {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+}
+
+.lineArt {
+  height: 100%;
+  position: relative;
+}
+
+.line canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* Broken pieces fly outside the drawing, so the canvas is taller than it. */
+.lineArt canvas {
+  height: 160%;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: -30%;
+  width: 100%;
 }
 
 .stage {
@@ -323,7 +357,9 @@
   padding: 1rem 1rem 3rem 0;
 }
 
-.stageCopy h2 {
+.stageCopy .stageTitle {
+  color: #fff;
+  margin-top: 0;
   font-size: clamp(1.7rem, 2.7vw, 2.55rem);
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -354,7 +390,7 @@
 .phases {
   display: grid;
   gap: 0.75rem;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .phases button {
@@ -537,6 +573,8 @@
 /* Work ------------------------------------------------------------------ */
 
 .work {
+  overflow-x: clip;
+  overflow-clip-margin: 4rem;
   padding-top: 0;
   scroll-margin-top: 7.5rem;
 }
@@ -570,12 +608,20 @@
 }
 
 .frame {
-  background: var(--edge);
-  border-radius: 20px;
   display: block;
   height: clamp(15rem, 34vw, 27rem);
-  overflow: hidden;
   position: relative;
+}
+
+.frame > img {
+  border-radius: 20px;
+}
+
+.frame > span {
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  visibility: hidden;
 }
 
 .workName {
@@ -710,9 +756,23 @@
 /* Close ----------------------------------------------------------------- */
 
 .close {
+  overflow: hidden;
+  position: relative;
   background: var(--cobalt);
   color: #fff;
   padding-block: clamp(5rem, 9vw, 8rem);
+}
+
+.startLine {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.startLine canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 .start label {
@@ -726,7 +786,7 @@
 .start textarea {
   background: transparent;
   border: 0;
-  border-bottom: 2px solid #b9c3ff;
+  border-bottom: 2px solid rgb(185 195 255 / 0.45);
   color: #fff;
   display: block;
   font-size: clamp(1.3rem, 2.6vw, 2rem);

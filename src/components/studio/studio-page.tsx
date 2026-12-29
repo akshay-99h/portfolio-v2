@@ -1,0 +1,37 @@
+import { Host_Grotesk } from "next/font/google";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { BASICS } from "@/lib/data/resume";
+import { SiteHeader } from "./site-header";
+import styles from "./studio.module.css";
+
+const hostGrotesk = Host_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-studio",
+  display: "swap",
+});
+
+/** The header, footer and type shared by every studio page. */
+export function StudioPage({ children }: { children: ReactNode }) {
+  return (
+    <div className={`${hostGrotesk.variable} ${styles.site}`}>
+      <a className={styles.skip} href="#main">
+        Skip to content
+      </a>
+      <SiteHeader />
+      {children}
+      <footer className={styles.footer}>
+        <div className={styles.shell}>
+          <p>AKXOST, {BASICS.location}</p>
+          <nav aria-label="Footer">
+            <Link href="/projects">Work</Link>
+            <Link href="/about">About</Link>
+            <Link href="/demos">Demos</Link>
+            <Link href="/blog">Writing</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
