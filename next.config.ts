@@ -7,6 +7,11 @@ const projectRoot = path.resolve(__dirname);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Webpack's own hashing sometimes crashes partway through a build.
+  webpack(config) {
+    config.output.hashFunction = "sha256";
+    return config;
+  },
   async redirects() {
     return [
       { source: "/projects", destination: "/work", permanent: true },
