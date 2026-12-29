@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BASICS } from "@/lib/data/resume";
 import { DEMOS_URL } from "@/lib/seo";
+import { STUDIOS } from "@/lib/studios";
 import { SiteHeader } from "./site-header";
 import styles from "./studio.module.css";
 
@@ -31,6 +32,13 @@ export function StudioPage({ children }: { children: ReactNode }) {
             <a href={DEMOS_URL}>Demos</a>
             <Link href="/blog">Writing</Link>
             <Link href="/contact">Start a project</Link>
+          </nav>
+          <nav aria-label="Our other studios">
+            {STUDIOS.slice(1).map(({ id, label, name, href }) => (
+              <a key={id} href={href}>
+                {label} by {name}
+              </a>
+            ))}
           </nav>
         </div>
       </footer>

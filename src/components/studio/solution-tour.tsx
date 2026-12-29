@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { projectCasePath } from "@/lib/data/project-case-path";
+import { STUDIOS } from "@/lib/studios";
 import { SOLUTION_AREAS } from "./content";
 import { LineMorph } from "./line-morph";
 import pages from "./pages.module.css";
@@ -34,7 +35,7 @@ export function SolutionTour() {
         <LineMorph name={SOLUTION_AREAS[current].shape} />
       </div>
       <div ref={list}>
-        {SOLUTION_AREAS.map(({ title, text, gets, proof }) => (
+        {SOLUTION_AREAS.map(({ title, text, gets, proof, ...area }) => (
           <section key={title} className={pages.area}>
             <h2>{title}</h2>
             <p>{text}</p>
@@ -56,6 +57,15 @@ export function SolutionTour() {
                   </Link>
                 </span>
               ))}
+              {"studio" in area
+                ? STUDIOS.filter(({ id }) => id === area.studio).map(
+                    ({ id, name, href }) => (
+                      <a key={id} href={href}>
+                        {name}, our games studio
+                      </a>
+                    ),
+                  )
+                : null}
             </p>
           </section>
         ))}

@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import type { NextConfig } from "next";
+import { MOVED } from "./src/lib/studios";
 
 const DEMOS_URL = "https://demos.akxost.com";
 const projectRoot = path.resolve(__dirname);
@@ -56,6 +57,12 @@ const nextConfig: NextConfig = {
         destination: "/projects/akxost/:path*",
         permanent: true,
       },
+      // Games and apps moved to our sister studios.
+      ...Object.entries(MOVED).map(([slug, destination]) => ({
+        source: `/projects/${slug}`,
+        destination,
+        permanent: false,
+      })),
     ];
   },
   async headers() {
