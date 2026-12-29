@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  RotateCcw,
+} from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -64,42 +70,45 @@ function CubeMiniGameSection() {
     [],
   );
 
-  const move = React.useCallback((dx: number, dy: number) => {
-    setGame((current) => {
-      if (current.status === "won") {
-        return current;
-      }
+  const move = React.useCallback(
+    (dx: number, dy: number) => {
+      setGame((current) => {
+        if (current.status === "won") {
+          return current;
+        }
 
-      const nextPosition = {
-        x: Math.min(BOARD_SIZE - 1, Math.max(0, current.position.x + dx)),
-        y: Math.min(BOARD_SIZE - 1, Math.max(0, current.position.y + dy)),
-      };
+        const nextPosition = {
+          x: Math.min(BOARD_SIZE - 1, Math.max(0, current.position.x + dx)),
+          y: Math.min(BOARD_SIZE - 1, Math.max(0, current.position.y + dy)),
+        };
 
-      if (
-        nextPosition.x === current.position.x &&
-        nextPosition.y === current.position.y
-      ) {
-        return current;
-      }
+        if (
+          nextPosition.x === current.position.x &&
+          nextPosition.y === current.position.y
+        ) {
+          return current;
+        }
 
-      const nextKey = cellKey(nextPosition);
-      const nextCollected = current.collected.includes(nextKey)
-        ? current.collected
-        : checkpointLookup.has(nextKey)
-          ? [...current.collected, nextKey]
-          : current.collected;
-      const nextMoves = current.moves + 1;
-      const nextStatus =
-        nextCollected.length === CHECKPOINTS.length ? "won" : "playing";
+        const nextKey = cellKey(nextPosition);
+        const nextCollected = current.collected.includes(nextKey)
+          ? current.collected
+          : checkpointLookup.has(nextKey)
+            ? [...current.collected, nextKey]
+            : current.collected;
+        const nextMoves = current.moves + 1;
+        const nextStatus =
+          nextCollected.length === CHECKPOINTS.length ? "won" : "playing";
 
-      return {
-        position: nextPosition,
-        collected: nextCollected,
-        moves: nextMoves,
-        status: nextStatus,
-      };
-    });
-  }, [checkpointLookup]);
+        return {
+          position: nextPosition,
+          collected: nextCollected,
+          moves: nextMoves,
+          status: nextStatus,
+        };
+      });
+    },
+    [checkpointLookup],
+  );
 
   const reset = React.useCallback(() => {
     setGame(createInitialState());
@@ -249,53 +258,56 @@ function CubeMiniGameSection() {
                 aria-label="Cube board"
               >
                 <div className="grid aspect-square grid-cols-5 gap-2">
-                  {Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => {
-                    const x = index % BOARD_SIZE;
-                    const y = Math.floor(index / BOARD_SIZE);
-                    const key = cellKey({ x, y });
-                    const checkpoint = checkpointLookup.get(key);
-                    const isCollected = game.collected.includes(key);
-                    const isCube =
-                      game.position.x === x && game.position.y === y;
+                  {Array.from(
+                    { length: BOARD_SIZE * BOARD_SIZE },
+                    (_, index) => {
+                      const x = index % BOARD_SIZE;
+                      const y = Math.floor(index / BOARD_SIZE);
+                      const key = cellKey({ x, y });
+                      const checkpoint = checkpointLookup.get(key);
+                      const isCollected = game.collected.includes(key);
+                      const isCube =
+                        game.position.x === x && game.position.y === y;
 
-                    return (
-                      <div
-                        key={key}
-                        className={cn(
-                          "relative aspect-square border bg-background/75 transition-colors duration-200",
-                          checkpoint
-                            ? "border-[color:var(--signal)]/35"
-                            : "border-border/80",
-                          isCollected && "bg-[color:var(--signal)]/10",
-                        )}
-                      >
-                        <div className="absolute inset-[12%] border border-dashed border-border/45" />
+                      return (
+                        <div
+                          key={key}
+                          className={cn(
+                            "relative aspect-square border bg-background/75 transition-colors duration-200",
+                            checkpoint
+                              ? "border-[color:var(--signal)]/35"
+                              : "border-border/80",
+                            isCollected && "bg-[color:var(--signal)]/10",
+                          )}
+                        >
+                          <div className="absolute inset-[12%] border border-dashed border-border/45" />
 
-                        {checkpoint ? (
-                          <span
-                            className={cn(
-                              "absolute left-2 top-2 font-mono text-[0.58rem] tracking-[0.18em] uppercase",
-                              isCollected
-                                ? "text-foreground"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {checkpoint.label}
-                          </span>
-                        ) : null}
+                          {checkpoint ? (
+                            <span
+                              className={cn(
+                                "absolute left-2 top-2 font-mono text-[0.58rem] tracking-[0.18em] uppercase",
+                                isCollected
+                                  ? "text-foreground"
+                                  : "text-muted-foreground",
+                              )}
+                            >
+                              {checkpoint.label}
+                            </span>
+                          ) : null}
 
-                        {checkpoint && !isCollected ? (
-                          <span className="absolute right-2 bottom-2 size-2 rounded-full bg-[color:var(--signal)]/70 shadow-[0_0_16px_rgba(45,186,180,0.35)]" />
-                        ) : null}
+                          {checkpoint && !isCollected ? (
+                            <span className="absolute right-2 bottom-2 size-2 rounded-full bg-[color:var(--signal)]/70 shadow-[0_0_16px_rgba(45,186,180,0.35)]" />
+                          ) : null}
 
-                        {isCube ? (
-                          <div className="absolute inset-0 grid place-items-center">
-                            <CubeToken className="h-9 w-auto drop-shadow-[0_14px_18px_rgba(22,143,138,0.24)] transition-transform duration-200 sm:h-11" />
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
+                          {isCube ? (
+                            <div className="absolute inset-0 grid place-items-center">
+                              <CubeToken className="h-9 w-auto drop-shadow-[0_14px_18px_rgba(22,143,138,0.24)] transition-transform duration-200 sm:h-11" />
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    },
+                  )}
                 </div>
               </div>
 

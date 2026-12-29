@@ -130,11 +130,15 @@ function CinematicInterlude({
             {overlay ? (
               <>
                 <div className="interlude-overlay interlude-overlay--top rise-in">
-                  <p className="interlude-overlay__eyebrow">{overlay.chapter}</p>
+                  <p className="interlude-overlay__eyebrow">
+                    {overlay.chapter}
+                  </p>
                 </div>
 
                 <div className="interlude-overlay interlude-overlay--left rise-in">
-                  <p className="interlude-overlay__title">{overlay.leftTitle}</p>
+                  <p className="interlude-overlay__title">
+                    {overlay.leftTitle}
+                  </p>
                   <ul className="interlude-overlay__list">
                     {overlay.leftLines.map((line) => (
                       <li key={line}>{line}</li>
@@ -143,7 +147,9 @@ function CinematicInterlude({
                 </div>
 
                 <div className="interlude-overlay interlude-overlay--right rise-in">
-                  <p className="interlude-overlay__title">{overlay.rightTitle}</p>
+                  <p className="interlude-overlay__title">
+                    {overlay.rightTitle}
+                  </p>
                   <ul className="interlude-overlay__list">
                     {overlay.rightLines.map((line) => (
                       <li key={line}>{line}</li>
@@ -216,7 +222,9 @@ function CinematicInterlude({
                     <li key={line}>{line}</li>
                   ))}
                 </ul>
-                <p className="interlude-overlay__footer mt-5">{overlay.footer}</p>
+                <p className="interlude-overlay__footer mt-5">
+                  {overlay.footer}
+                </p>
               </div>
             </div>
           </>

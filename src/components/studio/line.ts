@@ -75,7 +75,7 @@ export function curve(at: (t: number) => [number, number]): Line {
 const SHARDS = (() => {
   const shards: { start: number; end: number }[] = [];
   for (let start = 0; start < PIECES; ) {
-    const length = 1 + Math.floor(noise(shards.length, 7) ** 1.6 * 5);
+    const length = 2 + Math.floor(noise(shards.length, 7) ** 1.4 * 7);
     const end = Math.min(PIECES, start + length);
     shards.push({ start, end });
     start = end;
@@ -111,7 +111,8 @@ export function morph(from: Line, to: Line, t: number, reach: number): Line {
   if (t <= 0) return from;
   if (t >= 1) return to;
   const line = new Float32Array(SIZE);
-  const lag = reach > 0 ? 0.35 : 0;
+  // Pieces leave one after another, so the line streams across the screen.
+  const lag = reach > 0 ? 0.9 : 0;
   SHARDS.forEach(({ start, end }, shard) => {
     const local = clamp(t * (1 + lag) - (start / PIECES) * lag);
     const travel = smooth(smooth(local));
@@ -147,7 +148,7 @@ export function fit(canvas: HTMLCanvasElement) {
 export function paint(
   context: CanvasRenderingContext2D,
   line: Line,
-  { width = 3, color = "#ff8757", glow = 0.2 } = {},
+  { width = 3, color = "#ff8757" } = {},
 ) {
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
   context.beginPath();
@@ -158,12 +159,6 @@ export function paint(
   context.lineCap = "round";
   context.lineJoin = "round";
   context.strokeStyle = color;
-  if (glow > 0) {
-    context.globalAlpha = glow;
-    context.lineWidth = width * 4;
-    context.stroke();
-  }
-  context.globalAlpha = 1;
   context.lineWidth = width;
   context.stroke();
 }

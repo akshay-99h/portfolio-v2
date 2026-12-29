@@ -138,12 +138,7 @@ export function StudioSettingsProvider({ children }: { children: ReactNode }) {
   }
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (
-      pathname === "/" ||
-      pathname === "/contact" ||
-      pathname.startsWith("/demos/games/") ||
-      !isShortcut(event)
-    )
+    if (pathname === "/" || pathname === "/contact" || !isShortcut(event))
       return;
     const key = event.key.toLowerCase();
     if (key === "t") {

@@ -355,13 +355,23 @@
 .stageBody {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
   min-height: 0;
+  position: relative;
 }
 
 .stageCopy {
   align-self: center;
-  padding: 1rem 1rem 3rem 0;
+  padding-bottom: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.stageCopy > div {
+  width: 35%;
+}
+
+.stageCopy > div[data-drawing="left"] {
+  margin-left: 63%;
 }
 
 .stageCopy .stageTitle {
@@ -375,6 +385,7 @@
 
 .stageCopy p {
   color: #c6cff5;
+  text-wrap: pretty;
   line-height: 1.55;
   margin-top: 1rem;
 }
@@ -862,7 +873,7 @@
   }
 
   .stageBody {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
 
@@ -870,6 +881,12 @@
     align-self: start;
     min-height: 13.5rem;
     padding: 0.6rem 0.4rem 0;
+  }
+
+  .stageCopy > div,
+  .stageCopy > div[data-drawing="left"] {
+    margin-left: 0;
+    width: 100%;
   }
 
   .stageCopy p {

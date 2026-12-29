@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { DEMOS_URL } from "@/lib/seo";
 import { SOLUTIONS } from "./content";
 import styles from "./studio.module.css";
 
@@ -95,8 +96,7 @@ export function Solutions() {
             </AnimatePresence>
           </div>
           <p>
-            We built{" "}
-            <Link href={`/projects/${proof.slug}/demo`}>{proof.name}</Link>,
+            We built <a href={`${DEMOS_URL}/${proof.slug}`}>{proof.name}</a>,
             which {proof.note}
           </p>
         </div>

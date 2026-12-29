@@ -2,6 +2,7 @@ import { Host_Grotesk } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BASICS } from "@/lib/data/resume";
+import { DEMOS_URL } from "@/lib/seo";
 import { SiteHeader } from "./site-header";
 import styles from "./studio.module.css";
 
@@ -27,7 +28,7 @@ export function StudioPage({ children }: { children: ReactNode }) {
             <Link href="/solutions">Solutions</Link>
             <Link href="/work">Work</Link>
             <Link href="/team">Team</Link>
-            <Link href="/demos">Demos</Link>
+            <a href={DEMOS_URL}>Demos</a>
             <Link href="/blog">Writing</Link>
             <Link href="/contact">Start a project</Link>
           </nav>

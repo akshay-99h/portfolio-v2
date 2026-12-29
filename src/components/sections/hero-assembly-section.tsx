@@ -4,9 +4,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import * as React from "react";
-
-import { CubeMark } from "@/components/layout/brand-wordmark";
 import type { AssemblyDrivers } from "@/components/gl/scenes/hero-assembly";
+import { CubeMark } from "@/components/layout/brand-wordmark";
 import { StaticCube } from "@/components/sections/static-cube";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -66,10 +65,7 @@ function CropMarks() {
 function RegistrationStamp({ className }: { className?: string }) {
   return (
     <div aria-hidden="true" className={cn("relative", className)}>
-      <svg
-        viewBox="0 0 120 120"
-        className="size-full text-muted-foreground"
-      >
+      <svg viewBox="0 0 120 120" className="size-full text-muted-foreground">
         <title>Akxost registration stamp</title>
         <defs>
           <path
@@ -230,7 +226,9 @@ function HeroAssemblySection() {
 
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border/70 px-4 py-3 sm:px-6">
           <p className="section-kicker">Developer Portfolio</p>
-          <p className="dim-label hidden md:block">28.6139deg N - 77.2090deg E</p>
+          <p className="dim-label hidden md:block">
+            28.6139deg N - 77.2090deg E
+          </p>
           <p className="dim-label">Sheet 01 / 04</p>
         </div>
 
@@ -259,8 +257,8 @@ function HeroAssemblySection() {
             <div className="ruler-x mt-10 origin-left lg:mt-12 lg:max-w-[88%]" />
 
             <p className="section-copy mt-9 max-w-md text-base sm:text-lg">
-              Web apps, mobile products, backend systems, and internal tools.
-              I like taking an idea from rough scope to something dependable in
+              Web apps, mobile products, backend systems, and internal tools. I
+              like taking an idea from rough scope to something dependable in
               production.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-6">

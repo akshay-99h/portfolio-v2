@@ -2,16 +2,25 @@ import { type Box, curve, fit, type Line, morph, paint, shape } from "./line";
 import type { ShapeName } from "./line-shapes";
 
 /** When each shape arrives. One unit of time is one chapter. */
-const STEPS: { to: ShapeName; from: number; until: number; breaks: boolean }[] =
-  [
-    { to: "tangle", from: 0.03, until: 0.32, breaks: true },
-    { to: "bulb", from: 0.36, until: 0.62, breaks: false },
-    { to: "cube", from: 0.93, until: 1.44, breaks: true },
-    { to: "screens", from: 1.93, until: 2.44, breaks: true },
-    { to: "receipt", from: 2.93, until: 3.44, breaks: true },
-    { to: "dashboard", from: 3.93, until: 4.44, breaks: true },
-    { to: "review", from: 4.93, until: 5.44, breaks: true },
-  ];
+const STEPS: {
+  to: ShapeName;
+  chapter: number;
+  from: number;
+  until: number;
+  breaks: boolean;
+}[] = [
+  { to: "tangle", chapter: 0, from: 0.03, until: 0.3, breaks: true },
+  { to: "bulb", chapter: 0, from: 0.33, until: 0.56, breaks: false },
+  ...(["cube", "screens", "receipt", "dashboard", "review"] as const).map(
+    (to, index) => ({
+      to,
+      chapter: index + 1,
+      from: index + 0.86,
+      until: index + 1.36,
+      breaks: true,
+    }),
+  ),
+];
 
 /** The planet's edge, using the same circle as the sky shader. */
 function horizon(width: number, height: number): Line {
@@ -40,8 +49,8 @@ export function createStoryLine(canvas: HTMLCanvasElement, board: HTMLElement) {
     const t = Math.min(1, Math.max(0, (time - from) / (until - from)));
     paint(
       context,
-      morph(lines[step], lines[step + 1], t, breaks ? size * 0.62 : 0),
-      { width: Math.max(2.2, size * 0.0062) },
+      morph(lines[step], lines[step + 1], t, breaks ? size * 0.4 : 0),
+      { width: Math.max(2.2, size * 0.007) },
     );
   }
 
@@ -50,15 +59,19 @@ export function createStoryLine(canvas: HTMLCanvasElement, board: HTMLElement) {
     context = sized.context;
     const outer = canvas.getBoundingClientRect();
     const inner = board.getBoundingClientRect();
-    size = inner.width;
-    const box: Box = {
-      x: inner.left - outer.left,
-      y: inner.top - outer.top,
-      size,
-    };
+    // Offsets ignore the scaling that chapters have while they fade.
+    const boxes = Array.from(
+      board.querySelectorAll<HTMLElement>("[data-chapter]"),
+      (chapter): Box => ({
+        x: inner.left - outer.left + chapter.offsetLeft,
+        y: inner.top - outer.top + chapter.offsetTop,
+        size: chapter.offsetWidth,
+      }),
+    );
+    size = boxes[0].size;
     lines = [
       horizon(sized.width, sized.height),
-      ...STEPS.map(({ to }) => shape(to, box)),
+      ...STEPS.map(({ to, chapter }) => shape(to, boxes[chapter])),
     ];
     draw();
   }

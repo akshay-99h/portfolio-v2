@@ -42,13 +42,15 @@ void main(){
   sky+=cobalt*ray*.16*(1.-a)*(1.-d*.6);
 
   vec3 ground=mix(night*.72,day,smoothstep(.87,.985,d));
-  ground+=ember*exp(alt*42.)*side*.3*(1.-smoothstep(.87,.985,d));
+  // Only below the horizon. Above it this grows huge, and some phones
+  // then lose the sky colour when the two are blended.
+  ground+=ember*exp(min(alt,0.)*42.)*side*.3*(1.-smoothstep(.87,.985,d));
   vec3 color=mix(ground,sky,smoothstep(-.0025,.0025,alt));
 
   float grain=hash(gl_FragCoord.xy)-.5;
   float light=dot(color,vec3(.3,.5,.2));
   color+=grain*mix(.05,.15,smoothstep(.04,.4,light))*(1.-smoothstep(.75,.95,light));
-  gl_FragColor=vec4(color,1.);
+  gl_FragColor=vec4(clamp(color,0.,1.),1.);
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {

@@ -94,7 +94,7 @@ export const WORK_GROUPS: {
         slug: "open-circuit",
         name: "Open Circuit",
         text: "Runs a hackathon from the first application to the prize announcement.",
-        href: "/demos/hackathon",
+        href: "https://demos.akxost.com/open-circuit",
         image: "/work/open-circuit.jpg",
         alt: "Open Circuit's page for a sample weekend hackathon",
         color: "#c9f24a",
