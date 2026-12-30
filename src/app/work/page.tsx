@@ -56,7 +56,7 @@ export default function WorkPage() {
           <section aria-labelledby="studios">
             <header>
               <h2 id="studios">Looking for games or apps?</h2>
-              <p>Our two sister studios make those.</p>
+              <p>Our two partner studios make those.</p>
             </header>
             <div className={pages.sisters}>
               {STUDIOS.slice(1).map(({ id, name, label, href, text }) => (

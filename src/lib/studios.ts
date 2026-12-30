@@ -12,7 +12,7 @@ export const STUDIOS = [
     label: "Games",
     name: "MAKX Studio",
     href: "https://portfolio-zeta-pearl-40.vercel.app",
-    text: "Games, 3D worlds and training simulations. Play eleven of them in your browser.",
+    text: "Games, 3D worlds and training simulations, on phones, computers and headsets.",
   },
   {
     id: "appsylo",
@@ -23,13 +23,37 @@ export const STUDIOS = [
   },
 ] as const;
 
-const [, makx, appsylo] = STUDIOS;
+/** What each partner studio has made, for the solutions page. */
+export const PARTNER_WORK = {
+  makx: {
+    image: "/studios/makx.jpg",
+    alt: "Tap to Thaw, a puzzle of icy blocks on a plate between candles",
+    projects: [
+      ["Puzzle Drift", "https://puzzle-drift.akxost.com"],
+      ["Tap to Thaw", "https://tap-to-thaw.akxost.com"],
+      ["Chrono Explorers", "https://chrono.akxost.com"],
+    ],
+    all: "https://demos.akxost.com/#makx",
+  },
+  appsylo: {
+    image: "/studios/appsylo.jpg",
+    alt: "Verve open on a phone, helping someone start a conversation",
+    projects: [
+      ["Xpresseato", "https://www.xpresseato.com"],
+      ["TaxHelpdesk", "https://taxhelpdesk.in"],
+      ["Verve", "https://verve.akxost.com"],
+    ],
+    all: "https://demos.akxost.com/#appsylo",
+  },
+} as const;
 
-/** Work that now lives with the studio that makes it. */
+/** Games and apps left this site. Their old pages open the project itself. */
 export const MOVED: Record<string, string> = {
-  akxost: `${makx.href}/projects/akxost-world`,
-  "chrono-explorers": `${makx.href}/projects/chrono-explorers`,
-  "ice-climber-clicker": `${makx.href}/projects/ice-climber`,
+  akxost: "/world",
+  "chrono-explorers": "https://chrono.akxost.com",
+  "ice-climber-clicker": "https://ice-climber.akxost.com",
+  xpresseato: "https://www.xpresseato.com",
+  "routine-forge": "https://demos.akxost.com/routine-forge",
   ...Object.fromEntries(
     [
       "frost-runner",
@@ -39,12 +63,11 @@ export const MOVED: Record<string, string> = {
       "blizzard-market",
       "puzzle-drift",
       "squad-rescue-relay",
-    ].map((slug) => [slug, `${makx.href}/projects/${slug}`]),
+      "carpool",
+      "verve",
+      "relume",
+      "flair",
+      "voxa",
+    ].map((slug) => [slug, `https://${slug}.akxost.com`]),
   ),
-  ...Object.fromEntries(
-    ["xpresseato", "carpool", "verve", "relume", "flair", "voxa"].map(
-      (slug) => [slug, `${appsylo.href}/portfolio`],
-    ),
-  ),
-  "routine-forge": `${appsylo.href}/products`,
 };

@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import { Closing } from "@/components/studio/closing";
 import pages from "@/components/studio/pages.module.css";
+import { Partners } from "@/components/studio/partners";
 import { SolutionTour } from "@/components/studio/solution-tour";
 import styles from "@/components/studio/studio.module.css";
 import { StudioPage } from "@/components/studio/studio-page";
@@ -28,6 +29,7 @@ export default function SolutionsPage() {
             </p>
           </header>
           <SolutionTour />
+          <Partners />
         </div>
         <Closing href="/work" label="See our work" />
       </main>

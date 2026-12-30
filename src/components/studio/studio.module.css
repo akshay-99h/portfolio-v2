@@ -253,6 +253,25 @@
   opacity: 1;
 }
 
+.lights {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+}
+
+.lights canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* Colours only the dot of the "i", where the ideas leave from. */
+.spark {
+  background: linear-gradient(var(--ember) 34.5%, #fff 34.5%);
+  background-clip: text;
+  color: transparent;
+}
+
 .hero {
   align-items: center;
   display: flex;

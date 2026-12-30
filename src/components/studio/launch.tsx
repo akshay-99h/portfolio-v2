@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { drawingSide, STORY } from "./content";
+import { FirstLights } from "./first-lights";
 import { Sky } from "./sky";
 import { StoryBoard } from "./story-board";
 import { createStoryLine } from "./story-line";
@@ -73,6 +74,7 @@ export function Launch() {
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const dawn = useRef(0);
+  const idea = useRef<HTMLSpanElement>(null);
   const [phase, setPhase] = useState(0);
   const [crossing, setCrossing] = useState(false);
 
@@ -170,10 +172,17 @@ export function Launch() {
   return (
     <div className={styles.night} ref={root} data-night>
       <Sky dawn={dawn} />
+      <FirstLights dawn={dawn} idea={idea} />
       <section className={styles.hero} aria-labelledby="hero-title">
         <h1 id="hero-title">
           <span>
-            <span>From first idea</span>
+            <span>
+              From first{" "}
+              <span className={styles.spark} ref={idea}>
+                i
+              </span>
+              dea
+            </span>
           </span>{" "}
           <span>
             <span>to first customers</span>
