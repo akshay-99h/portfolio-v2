@@ -94,13 +94,59 @@
   font-weight: 700;
   gap: 0.55rem;
   letter-spacing: -0.01em;
-  margin-right: auto;
   min-height: 44px;
 }
 
 .mark {
   height: 1.4rem;
   width: auto;
+}
+
+.switch {
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  margin: 0 auto 0 -1.9rem;
+  width: 44px;
+}
+
+.switch:hover {
+  background: rgb(130 150 255 / 0.18);
+}
+
+.studios {
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgb(4 7 24 / 0.55);
+  color: var(--ink);
+  inset: 4.5rem auto auto max(1rem, calc((100vw - 80rem) / 2));
+  margin: 0;
+  padding: 0.7rem;
+  position: fixed;
+  width: 17rem;
+}
+
+.studios p {
+  font-weight: 600;
+  padding: 0.4rem 0.8rem 0.5rem;
+}
+
+.studios a {
+  align-items: center;
+  border-radius: 10px;
+  display: flex;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding-inline: 0.8rem;
+}
+
+.studios a:hover,
+.studios a[aria-current] {
+  background: var(--day);
 }
 
 .nav {
@@ -205,6 +251,25 @@
 
 .sky canvas[data-ready] {
   opacity: 1;
+}
+
+.lights {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+}
+
+.lights canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* Colours only the dot of the "i", where the ideas leave from. */
+.spark {
+  background: linear-gradient(var(--ember) 34.5%, #fff 34.5%);
+  background-clip: text;
+  color: transparent;
 }
 
 .hero {
@@ -912,6 +977,16 @@
   .headerInner {
     gap: 0.6rem;
     height: 4.25rem;
+  }
+
+  .switch {
+    margin-left: -0.5rem;
+    width: 32px;
+  }
+
+  .headerAction {
+    padding-inline: 0.9rem;
+    white-space: nowrap;
   }
 
   .menuButton {

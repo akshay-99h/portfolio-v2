@@ -1,11 +1,12 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CubeMark } from "@/components/layout/brand-wordmark";
+import { STUDIOS } from "@/lib/studios";
 import { NAV } from "./content";
 import styles from "./studio.module.css";
 
@@ -59,6 +60,26 @@ export function SiteHeader() {
           <CubeMark className={styles.mark} />
           AKXOST
         </Link>
+        <button
+          type="button"
+          className={styles.switch}
+          popoverTarget="studios-menu"
+          aria-label="Our other studios"
+        >
+          <ChevronDown size={20} aria-hidden="true" />
+        </button>
+        <div id="studios-menu" popover="auto" className={styles.studios}>
+          <p>Our three studios</p>
+          {STUDIOS.map(({ id, label, name, href }) => (
+            <a
+              key={id}
+              href={href}
+              aria-current={id === "akxost" ? "true" : undefined}
+            >
+              <strong>{label}</strong> {name}
+            </a>
+          ))}
+        </div>
         <nav aria-label="Main" className={styles.nav}>
           {NAV.map(({ href, label }) => (
             <Link

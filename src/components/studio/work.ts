@@ -17,8 +17,8 @@ export const WORK_GROUPS: {
   products: Product[];
 }[] = [
   {
-    title: "For everyday life",
-    text: "Small moments, made easier.",
+    title: "For people and communities",
+    text: "Easier days, and better ways to gather.",
     products: [
       {
         slug: "roamline",
@@ -28,67 +28,6 @@ export const WORK_GROUPS: {
         image: "/work/roamline.jpg",
         alt: "Roamline's home page, with a glowing travel route across a globe at night",
         color: "#cdd4ff",
-      },
-      {
-        slug: "verve",
-        name: "Verve",
-        text: "Better words for the moment before you press send.",
-        href: "https://verve.akxost.com/",
-        image: "/work/verve.jpg",
-        alt: "Verve's home page, with a suggested first message ready to send",
-        color: "#ffd3c8",
-      },
-      {
-        slug: "relume",
-        name: "Relume",
-        text: "Prompts and small rituals for couples finding their way back.",
-        href: "https://relume.akxost.com/",
-        image: "/work/relume.jpg",
-        alt: "Relume's home page, with a line for couples where two circles meet",
-        color: "#fbdcc2",
-      },
-      {
-        slug: "flair",
-        name: "Flair",
-        text: "Openers for new friends, new rooms and first speeches.",
-        href: "https://flair.akxost.com/",
-        image: "/work/flair.jpg",
-        alt: "Flair's home page, with conversation starters on a stack of name badges",
-        color: "#cfd8ff",
-      },
-      {
-        slug: "voxa",
-        name: "Voxa",
-        text: "Profiles and captions that sound like you on a good day.",
-        href: "https://voxa.akxost.com/",
-        image: "/work/voxa.jpg",
-        alt: "Voxa's home page, with a caption under each holiday photo",
-        color: "#bfe6da",
-      },
-    ],
-  },
-  {
-    title: "To play, learn and gather",
-    text: "Worlds to explore and places to meet.",
-    products: [
-      {
-        slug: "chrono-explorers",
-        name: "Chrono Explorers",
-        text: "Children repair broken worlds by solving puzzles that adjust as they play.",
-        href: "https://chrono.akxost.com/",
-        image: "/work/chrono-explorers.jpg",
-        alt: "The Chrono Explorers home page, with a broken bridge on a floating island",
-        color: "#ffe19a",
-      },
-      {
-        slug: "akxost",
-        name: "AKXOST World",
-        text: "A 3D city in your browser. Drive it, walk it, or fly to the next island.",
-        href: "/world",
-        image: "/work/akxost-world.jpg",
-        alt: "A white sports car outside the garage in AKXOST World",
-        color: "#17323a",
-        dark: true,
       },
       {
         slug: "open-circuit",
@@ -180,9 +119,9 @@ export function product(slug: string) {
 
 const FEATURED = [
   "roamline",
-  "chrono-explorers",
+  "open-circuit",
   "big-buck-real-estates",
-  "verve",
+  "pressroom",
 ];
 export const FEATURED_PRODUCTS = PRODUCTS.filter(({ slug }) =>
   FEATURED.includes(slug),

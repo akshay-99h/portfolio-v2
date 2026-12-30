@@ -82,11 +82,11 @@ export const SOLUTIONS = [
       "Campaigns and outreach, with the results reported",
     ],
     proof: {
-      name: "Verve",
-      href: "https://verve.akxost.com/",
-      note: "lets visitors try the product before they sign up.",
-      image: "/work/verve.jpg",
-      alt: "Verve's home page, with a suggested first message ready to send",
+      name: "Big Buck",
+      href: "https://bigbuck.akxost.com/",
+      note: "lets buyers search first, and follows up every enquiry.",
+      image: "/work/big-buck.jpg",
+      alt: "Big Buck's home page, with a property search over a Bengaluru street",
     },
   },
   {
@@ -180,7 +180,7 @@ export const SOLUTION_AREAS = [
       "Design that everyone can use",
     ],
     shape: "screens",
-    proof: ["roamline", "verve"],
+    proof: ["roamline", "tokenmax"],
   },
   {
     title: "Run your business in one place",
@@ -216,7 +216,8 @@ export const SOLUTION_AREAS = [
       "Product configurators and building walkthroughs",
     ],
     shape: "gamepad",
-    proof: ["chrono-explorers", "akxost"],
+    proof: [],
+    studio: "makx",
   },
   {
     title: "Stay secure and online",
@@ -240,7 +241,7 @@ export const SOLUTION_AREAS = [
       "Hackathons, workshops and communities",
     ],
     shape: "growth",
-    proof: ["open-circuit", "flair"],
+    proof: ["open-circuit", "garima-setu"],
   },
 ] as const;
 
